@@ -25,6 +25,22 @@
     PAD: 1100,           // a bouncy gumdrop: exactly two beats in the air, more than twice as high as a jump
   };
 
+  /*
+   * Each reindeer has one skill. THE RULE: a quick tap does exactly the same for everybody, and a skill only ever adds something on top,
+   * so a level that can be finished can be finished by all of them (tests/skills.js checks that).
+   *   lucky   Rudolph: one bump per run does not count       speedy  Comet: the whole game runs faster, music included (done in main.js, not here)
+   *   spring  Prancer: keep holding and he jumps higher       twirl   Dancer: one more jump in the air      magnet  Cupid: stars fly to him
+   */
+  const SKILL = {
+    ZIP: 1.1,            // Comet's speed
+    SAFE: 2 * BEAT_PX,   // how far Rudolph cannot be hurt after his lucky bump
+    // Prancer: a press longer than HOLD counts as holding. While he holds and rises, gravity is only FLOAT as strong.
+    // On the way down it is DROP as strong until he is back at the top of an ordinary jump (TOP): higher, but hardly longer, so he still lands on the beat
+    HOLD: 0.12, FLOAT: .55, DROP: 2, TOP: C.JUMP * C.JUMP / 2 / C.GRAVITY,
+    TWIRL: 640,          // Dancer's second jump, a little smaller than the first
+    MAGNET: 80,          // Cupid: this much further away
+  };
+
   // Hit areas are smaller than the pictures on purpose: near misses should feel like a win.
   // Boxes are [centre x, bottom above base, width, height]. r = circle (spinning things).
   const HAZARDS = {
@@ -234,13 +250,13 @@
     return { t: 'tall', x, y, y0: y, w, h, dir, boxes, sway: 0 };
   }
 
-  function create(L) {
-    return { L, time: 0, x: 0, y: C.GROUND, v: 0, mode: 'run', grounded: true, air: 0, buffer: 0, held: false, dead: false, won: false, stars: new Set(), gifts: new Set(), portal: 0, checkpoint: -1, spin: 0, speed: 1, gear: 0, bonked: new Map(), again: false };      // again = just flattened someone, so he may jump once more in the air
+  function create(L, skill) {
+    return { skill: skill || null, luck: skill === 'lucky' ? 1 : 0, safe: -1, twirl: false, rise: false, since: 9, from: 0, L, time: 0, x: 0, y: C.GROUND, v: 0, mode: 'run', grounded: true, air: 0, buffer: 0, held: false, dead: false, won: false, stars: new Set(), gifts: new Set(), portal: 0, checkpoint: -1, spin: 0, speed: 1, gear: 0, bonked: new Map(), again: false };      // again = just flattened someone, so he may jump once more in the air
   }
 
   /** The player standing (or flying) at x, with everything he passed on the way already counted. For tests and ?seek= */
-  function placeAt(L, x) {
-    const s = create(L); s.x = x;
+  function placeAt(L, x, skill) {
+    const s = create(L, skill); s.x = x;
     while (s.portal < L.portals.length && L.portals[s.portal].x <= x) s.mode = L.portals[s.portal++].mode;
     while (s.gear < L.speeds.length && L.speeds[s.gear].x <= x) s.speed = L.speeds[s.gear++].k;
     while (s.checkpoint + 1 < L.checkpoints.length && L.checkpoints[s.checkpoint + 1] <= x) s.checkpoint++;
@@ -283,6 +299,34 @@
 
   const overGround = (L, x) => { for (const [a, b] of L.ground) if (x >= a - 12 && x <= b + 12) return true; return false; };
 
+  /** The floor he lands on when he goes from height `was` to height `to` at x, or null. stood = he was standing a moment ago. */
+  function floorAt(L, x, was, to, stood) {
+    let floor = null;
+    if (overGround(L, x) && was <= C.GROUND + 14 && to >= C.GROUND) floor = C.GROUND;
+    for (const p of L.platforms) {
+      if (x < p.x0 - 10 || x > p.x1 + 10) continue;
+      const y = surface(p, x), rides = stood && p.sink && Math.abs(was - y) < 4;      // rides = goes down together with the floe, instead of falling after it in tiny hops
+      if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.ice || p.floe ? 18 : 6) && to >= y)) && (floor === null || y < floor)) floor = y;
+    }
+    return floor;
+  }
+  /** Will he touch down so soon that this tap is really meant for the next jump from the ground, or for a high bounce off an enemy? Then Dancer keeps the twirl. */
+  function landsSoon(s) {
+    let { x, y, v } = s;
+    for (let t = 0; t < C.BUFFER; t += C.STEP) { x += C.SPEED * s.speed * C.STEP; v += C.GRAVITY * C.STEP; const was = y; y += v * C.STEP; if (v >= 0 && (floorAt(s.L, x, was, y, false) !== null || overHead(s, x, y))) return true; }
+    return false;
+  }
+  function overHead(s, x, y) {
+    const b = body({ mode: 'run', x, y });
+    return s.L.enemies.some((m, i) => { if (!STOMP[m.move] || s.bonked.has(i) || Math.abs(m.x - x) > m.reach) return false; const at = enemyAt(m, x); return at && touches(b, m, x, at) && b.b < at.y - Math.max(...m.boxes.map(q => q[1] + q[3])) * .4; });
+  }
+  /** Something hit him. Rudolph's lucky nose saves him once per run: from then on nothing can hurt him for a moment. */
+  function saved(s, out, by) {
+    if (s.x < s.safe) { s.safe = Math.max(s.safe, s.x + 24); return true; }               // never let it run out in the middle of something
+    if (!s.luck) return false;
+    s.luck--; s.safe = s.x + SKILL.SAFE; out.push({ e: 'lucky', by }); return true;
+  }
+
   /**
    * Advance one fixed step. input: { held, pressed } - pressed is true only on the step the
    * finger goes down, so holding does not make him bounce. Returns things that happened.
@@ -297,7 +341,7 @@
     if (L.def.chase && s.x >= L.def.chase.from * BEAT_PX && back < L.def.chase.from * BEAT_PX) out.push({ e: 'chase' });
 
     while (s.portal < L.portals.length && s.x >= L.portals[s.portal].x) {
-      s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0; s.again = false;
+      s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0; s.again = false; s.twirl = s.skill === 'twirl'; s.rise = false;
       out.push({ e: 'portal', mode: s.mode });
     }
 
@@ -313,29 +357,24 @@
       if (s.y > C.GROUND) { s.y = C.GROUND; s.v = 0; }
       if (s.y < C.CEILING + 86) { s.y = C.CEILING + 86; s.v = Math.max(0, s.v); }
     } else {
-      s.buffer = input.pressed ? C.BUFFER : s.buffer - dt;
+      s.buffer = input.pressed ? C.BUFFER : s.buffer - dt; s.since += dt; if (!input.held) s.rise = false;
       if (s.buffer > 0 && (s.grounded || s.air < C.COYOTE || s.again)) {
-        const air = !s.grounded && s.again; s.v = -C.JUMP; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; out.push({ e: 'jump', air });
+        const air = !s.grounded && s.again; s.v = -C.JUMP; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; s.since = 0; s.rise = s.skill === 'spring'; s.from = s.y; out.push({ e: 'jump', air });
+      } else if (input.pressed && s.twirl && !s.grounded && s.since > .1 && !landsSoon(s)) {
+        s.v = -SKILL.TWIRL; s.air = 1; s.buffer = 0; s.since = 0; s.twirl = false; out.push({ e: 'jump', air: true, twirl: true });
       }
-      const was = s.y, stood = s.grounded;
-      s.v += C.GRAVITY * dt; s.y += s.v * dt;
-      let floor = null;
-      if (s.v >= 0) {
-        if (overGround(L, s.x) && was <= C.GROUND + 14 && s.y >= C.GROUND) floor = C.GROUND;
-        for (const p of L.platforms) {
-          if (s.x < p.x0 - 10 || s.x > p.x1 + 10) continue;
-          const y = surface(p, s.x), rides = stood && p.sink && Math.abs(was - y) < 4;      // rides = goes down together with the floe, instead of falling after it in tiny hops
-          if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.ice || p.floe ? 18 : 6) && s.y >= y)) && (floor === null || y < floor)) floor = y;
-        }
-      }
+      const was = s.y, stood = s.grounded, floats = s.rise && s.v < 0 && s.since > SKILL.HOLD, drops = s.skill === 'spring' && s.v > 0 && s.y < s.from - SKILL.TOP;
+      s.v += C.GRAVITY * (floats ? SKILL.FLOAT : drops ? SKILL.DROP : 1) * dt; s.y += s.v * dt;
+      if (s.y < C.CEILING + 28) { s.y = C.CEILING + 28; s.v = Math.max(0, s.v); }           // nobody leaves the top of the screen
+      const floor = s.v >= 0 ? floorAt(L, s.x, was, s.y, stood) : null;
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
-        s.y = floor; s.v = 0; s.grounded = true; s.air = 0; s.again = false;
+        s.y = floor; s.v = 0; s.grounded = true; s.air = 0; s.again = false; s.twirl = s.skill === 'twirl';
       } else { s.grounded = false; s.air += dt; }
       // Bouncy gumdrops work by themselves as soon as a hoof touches one, however he gets there
       for (let i = 0; i < L.pads.length; i++) {
         const q = L.pads[i]; if (Math.abs(q.x - s.x) > 34 || s.y < q.y - 26 || s.y > q.y + 12 || s.v < -C.JUMP) continue;
-        s.v = -q.v; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; out.push({ e: 'bounce', i, x: q.x, y: q.y });
+        s.v = -q.v; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; s.rise = false; s.since = 0; out.push({ e: 'bounce', i, x: q.x, y: q.y });
       }
     }
 
@@ -343,7 +382,7 @@
     for (const h of L.hazards) {
       if (h.x + h.w < b.l) continue;
       if (h.x - h.w > b.r) break;
-      if (touches(b, h, s.x)) { s.dead = true; out.push({ e: 'crash', by: h.t }); return out; }
+      if (touches(b, h, s.x) && !saved(s, out, h.t)) { s.dead = true; out.push({ e: 'crash', by: h.t }); return out; }
     }
     for (let i = 0; i < L.enemies.length; i++) {
       const m = L.enemies[i]; if (Math.abs(m.x - s.x) > m.reach) continue;
@@ -351,20 +390,27 @@
       const at = enemyAt(m, s.x); if (!at || !touches(b, m, s.x, at)) continue;
       const tall = STOMP[m.move] ? Math.max(...m.boxes.map(q => q[1] + q[3])) : 0;
       if (tall && s.mode === 'run' && s.v > 0 && b.b < at.y - tall * .4) {      // came down on its head
-        s.bonked.set(i, s.x); s.v = -(s.held || s.buffer > 0 ? C.JUMP : C.BOUNCE); s.grounded = false; s.air = 1; s.buffer = 0; s.again = true;
+        s.bonked.set(i, s.x); s.v = -(s.held || s.buffer > 0 ? C.JUMP : C.BOUNCE); s.grounded = false; s.air = 1; s.buffer = 0; s.again = true; s.since = 0; s.rise = s.skill === 'spring'; s.from = s.y;
         out.push({ e: 'bonk', i, x: at.x, y: at.y - tall, n: s.bonked.size }); continue;
       }
+      if (saved(s, out, m.t)) continue;
       s.dead = true; out.push({ e: 'crash', by: m.t, enemy: i }); return out;
     }
-    if (s.y > C.GROUND + (L.def.water ? C.LAKE : C.PIT_DEPTH)) { s.dead = true; out.push({ e: 'crash', by: L.def.water ? 'lake' : 'pit' }); return out; }
+    if (s.y > C.GROUND + (L.def.water ? C.LAKE : C.PIT_DEPTH)) {
+      const by = L.def.water ? 'lake' : 'pit';
+      if (s.luck) { saved(s, out, by); s.y = C.GROUND; s.v = -C.PAD; s.again = true; s.since = 0; return out; }      // lucky: shot straight back out (from the top of the hole, or a fast fall would count twice), with one more jump to steer with
+      s.dead = true; out.push({ e: 'crash', by }); return out;
+    }
 
     const cy = (b.t + b.b) / 2;
     for (const [list, got, e] of [[L.stars, s.stars, 'star'], [L.gifts, s.gifts, 'gift']]) {
+      const pull = s.skill === 'magnet' && e === 'star' ? SKILL.MAGNET : 0;
       for (let i = 0; i < list.length; i++) {
         const o = list[i];
-        if (o.x < s.x - 90) continue;
-        if (o.x > s.x + 90) break;
-        if (!got.has(i) && Math.abs(o.x - s.x) < o.r + 22 && Math.abs(o.y - cy) < o.r + 34) { got.add(i); out.push({ e, i, x: o.x, y: o.y }); }
+        if (o.x < s.x - 90 - pull) continue;
+        if (o.x > s.x + 90 + pull) break;
+        const dx = Math.abs(o.x - s.x), dy = Math.abs(o.y - cy);
+        if (!got.has(i) && dx < o.r + 22 + pull && dy < o.r + 34 + pull) { got.add(i); out.push({ e, i, x: o.x, y: o.y, pulled: dx >= o.r + 22 || dy >= o.r + 34 }); }
       }
     }
     while (s.checkpoint + 1 < L.checkpoints.length && s.x >= L.checkpoints[s.checkpoint + 1]) { s.checkpoint++; out.push({ e: 'checkpoint', i: s.checkpoint }); }
@@ -373,5 +419,5 @@
   }
 
   const copy = s => ({ ...s, stars: new Set(s.stars), gifts: new Set(s.gifts), bonked: new Map(s.bonked) });
-  return { C, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, surface, fallen, LET_GO, FALL, copy, touches };
+  return { C, SKILL, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, surface, fallen, LET_GO, FALL, copy, touches };
 });

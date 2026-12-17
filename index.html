@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/game/icons/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Reindeer Dash">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main id="stage">
@@ -54,6 +54,10 @@
   <section id="heroes" class="screen" hidden>
     <h2>Pick your reindeer</h2>
     <div id="herd"></div>
+    <div id="show">
+      <div class="stage"><canvas id="demo" aria-hidden="true"></canvas><span id="finger" aria-hidden="true">👆</span></div>
+      <div class="about" aria-live="polite"><h3 id="power"></h3><p id="does"></p><button id="choose" class="go2"></button></div>
+    </div>
   </section>
 
   <section id="wait" class="screen" hidden><h2 id="waitName"></h2><p>Knitting the next level…</p><div class="bar"><i id="waitFill"></i></div></section>
@@ -61,7 +65,7 @@
   <section id="crash" class="screen" hidden aria-live="polite"><h2 id="crashTitle"></h2><p id="crashInfo"></p><p id="crashTip" class="tip"></p></section>
 
   <section id="pause" class="screen" hidden><div class="card">
-    <h2>Paused</h2><p id="pauseInfo"></p>
+    <h2>Paused</h2><p id="pauseInfo"></p><p id="pauseSkill"></p>
     <div class="row"><button id="resume" style="--c:var(--green)">▶ Keep going</button><button id="again" class="alt">↻ Start over</button><button id="home1">⌂ Levels</button></div>
     <div class="row" style="margin-top:14px"><button class="small" data-toggle="music"></button><button class="small" data-toggle="sound"></button></div>
   </div></section>
@@ -73,7 +77,7 @@
 
   <p id="rotate" class="on">↻ Turn your phone sideways for a bigger view</p>
 </main>
-<script src="src/sim.js?v=8"></script>
+<script src="src/sim.js?v=9"></script>
 <script src="levels/snowflake-summit.js?v=3"></script>
 <script src="levels/tinsel-town.js?v=3"></script>
 <script src="levels/frosty-forest.js?v=3"></script>
@@ -81,8 +85,8 @@
 <script src="levels/candy-cane-canyon.js?v=2"></script>
 <script src="levels/frostbite-caverns.js?v=1"></script>
 <script src="levels/thin-ice.js?v=1"></script>
-<script src="src/audio.js?v=8"></script>
-<script src="src/render.js?v=10"></script>
-<script src="src/main.js?v=8"></script>
+<script src="src/audio.js?v=9"></script>
+<script src="src/render.js?v=11"></script>
+<script src="src/main.js?v=9"></script>
 </body>
 </html>

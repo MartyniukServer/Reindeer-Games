@@ -3,7 +3,7 @@
 ## Quick start
 - Static site. No build step, no packages, no server code. Live: https://martyniukserver.github.io/Reindeer-Games/ (GitHub Pages serves `main`; a push goes live in a minute or two).
 - Play locally: double-click `index.html`, or use the `reindeer-dash` preview (port 8137).
-- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (about ten minutes for all levels, normal and Turbo), `node tests/checkpoints.js` and `node tests/enemies.js`.
+- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (about ten minutes for all levels, normal and Turbo), `node tests/checkpoints.js`, `node tests/enemies.js` and then `node tests/skills.js` (it uses the solutions that `solve.js` writes).
 - After changing any file that browsers cache, raise its `?v=` number in `index.html` (pictures: `VERSION` in `src/render.js`).
 
 ## Architecture
@@ -21,6 +21,7 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution-<level id>.json` and `-turbo.json`. One level only: `node tests/solve.js tinsel`, one course only: add `turbo` or `normal` |
 | `tests/checkpoints.js` | Proves practice checkpoints never trap the player |
 | `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
+| `tests/skills.js` | Proves the reindeer's skills are fair on every level. One level only: `node tests/skills.js thin-ice` |
 
 ### Enemies
 Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened, the player bounces (higher when holding) and may jump once more in the air (`s.again`). Without that second jump, landings on Turbo lead straight into the next obstacle. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), swoop (bat: dives to height `h` where you meet), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
@@ -37,11 +38,21 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - `chase: { from, to }` = giant snowball behind him, drawn only. It falls into the first gap after `from`, so there must be one.
 - A yeti's throw must start close enough to be seen: keep the thing he throws within about 2.3 beats of him.
 
+### A skill for every reindeer
+- `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
+- **The rule: a quick tap does exactly the same for everybody, and a skill only adds something on top.** So one set of levels fits all. Keep to it with any new skill, and run `tests/skills.js`.
+- Rudolph `lucky`: one bump per run does not count (`saved`), then 2 beats in which nothing hurts; out of a hole he is thrown back up. His nose glows until it is used.
+- Comet `speedy`: time runs 1.1 times as fast (`rush()` in `main.js`), on top of the chosen speed. So Comet's tap windows are 10% shorter (about 120 ms at the tightest on Turbo): the one skill that makes things harder.
+- Prancer `spring`: holding longer than 0.12 s rises a third higher, then comes down quicker. The jump's LENGTH is what matters: a full hold is 1.58 beats, and versions of 1.62 or longer got stuck on Turbo when every jump was held.
+- Dancer `twirl`: one more jump in the air. A tap just before landing (on the ground or on an enemy) does not use it (`landsSoon`).
+- Cupid `magnet`: stars within 80 px more fly over.
+- Character screen: `View.demo` runs the real rules and drawing on short courses (`SHOW`) in a small canvas.
+
 ### Three speeds
 - `PACES` in `src/main.js`: Easy 1, Fast 1.25, Turbo 1.5. The number multiplies time itself (`acc += dt * pace.k`), so the course and the jumps stay identical and only tap windows shrink. The music follows.
 - Turbo builds the level with its `extra` list too: `Sim.build(def, true)`. Extras need 1.5 beats of room on both sides (jump to jump) and only pictures from that level's pack.
 - Records: Easy under the level id (as before the speeds existed), others under `id@fast`, `id@turbo`. The chosen speed is remembered (`save.pace`).
-- Hint signs are only shown on Easy (the owner asked for this).
+- Hint signs are only shown on Easy (the owner asked for this). The same goes for the sign with the reindeer's skill, at the start of the first attempt.
 - Music: Easy = `pump`, Fast and Turbo = `rave` in `src/audio.js` (kick on every beat, the rest dips on each kick, chord stabs on Fast, quick notes on Turbo, two quiet bars when a `musicbox` part starts). Deep tunes are played an octave higher there, or the bass hides them.
 
 ### Bouncy gumdrops, speed arches, foreground
@@ -73,7 +84,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, three speeds, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

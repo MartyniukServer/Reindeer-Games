@@ -64,11 +64,11 @@
    */
   const AIR = [[-450, 'jump-1'], [-150, 'jump-2'], [180, 'jump-3'], [480, 'jump-4'], [1e9, 'jump-5']];
   const HEROES = {
-    rudolph: { name: 'Rudolph', dir: 'bordered/rudolph/', count: { gallop: 30, run: 8, fly: 8, crash: 8, victory: 7 }, leap: 0, air: [[-250, 'run-4'], [260, 'run-5'], [560, 'run-7'], [1e9, 'run-8']], fly: { climb: [2], up: [7], level: [3, 4, 5], down: [6] }, dizzy: [7, 8] },
-    comet:   { name: 'Comet', head: 30, tall: 66,   dir: 'bordered/comet/',   count: { gallop: 30, jump: 5, fly: 8, crash: 7, victory: 4 }, leap: .5, air: AIR, fly: { climb: [6], up: [6], level: [2, 3, 4, 7], down: [8, 5] } },
-    prancer: { name: 'Prancer', head: 30, tall: 66, dir: 'bordered/prancer/', count: { gallop: 30, jump: 5, fly: 8, crash: 6, victory: 6 }, leap: .6, air: AIR, fly: { climb: [1], up: [2], level: [3, 4, 5, 6], down: [7, 8] } },
-    dancer:  { name: 'Dancer', head: 30, tall: 66,  dir: 'bordered/dancer/',  count: { gallop: 30, jump: 5, fly: 7, crash: 5, victory: 5 }, leap: .42, air: AIR, fly: { climb: [1], up: [1], level: [2, 3, 4, 5, 6], down: [7] } },
-    cupid:   { name: 'Cupid', head: 30, tall: 66,   dir: 'bordered/cupid/',   count: { gallop: 30, jump: 5, fly: 10, crash: 6, victory: 6 }, leap: .58, air: AIR, fly: { climb: [6, 7], up: [8], level: [1, 2, 3, 4, 5], down: [9, 10] } },
+    rudolph: { name: 'Rudolph', skill: 'lucky', icon: '🔴', power: 'Lucky Nose', short: 'One free bump', does: 'His glowing nose saves him from one bump in every run!', tip: 'Your lucky nose saves you once!', dir: 'bordered/rudolph/', count: { gallop: 30, run: 8, fly: 8, crash: 8, victory: 7 }, leap: 0, air: [[-250, 'run-4'], [260, 'run-5'], [560, 'run-7'], [1e9, 'run-8']], fly: { climb: [2], up: [7], level: [3, 4, 5], down: [6] }, dizzy: [7, 8] },
+    comet:   { name: 'Comet', skill: 'speedy', icon: '💨', power: 'Super Speed', short: 'Fastest of all', does: 'Runs faster than everyone, and the music speeds up too!', tip: 'Hold on tight, Comet is FAST!', head: 30, tall: 66,   dir: 'bordered/comet/',   count: { gallop: 30, jump: 5, fly: 8, crash: 7, victory: 4 }, leap: .5, air: AIR, fly: { climb: [6], up: [6], level: [2, 3, 4, 7], down: [8, 5] } },
+    prancer: { name: 'Prancer', skill: 'spring', icon: '⬆️', power: 'High Jump', short: 'Hold for higher', does: 'A quick tap is a normal jump. Keep holding to go much higher!', tip: 'HOLD to jump higher!', head: 30, tall: 66, dir: 'bordered/prancer/', count: { gallop: 30, jump: 5, fly: 8, crash: 6, victory: 6 }, leap: .6, air: AIR, fly: { climb: [1], up: [2], level: [3, 4, 5, 6], down: [7, 8] } },
+    dancer:  { name: 'Dancer', skill: 'twirl', icon: '🌀', power: 'Air Twirl', short: 'Jumps twice', does: 'Tap again while in the air to twirl into a second jump!', tip: 'Tap again in the air to TWIRL!', head: 30, tall: 66,  dir: 'bordered/dancer/',  count: { gallop: 30, jump: 5, fly: 7, crash: 5, victory: 5 }, leap: .42, air: AIR, fly: { climb: [1], up: [1], level: [2, 3, 4, 5, 6], down: [7] } },
+    cupid:   { name: 'Cupid', skill: 'magnet', icon: '🧲', power: 'Star Magnet', short: 'Pulls in stars', does: 'Stars that are close by fly over all by themselves!', tip: 'Stars fly to you!', head: 30, tall: 66,   dir: 'bordered/cupid/',   count: { gallop: 30, jump: 5, fly: 10, crash: 6, victory: 6 }, leap: .58, air: AIR, fly: { climb: [6, 7], up: [8], level: [1, 2, 3, 4, 5], down: [9, 10] } },
   };
   let hero = HEROES.rudolph;
   const drawings = h => Object.entries(h.count).flatMap(([move, n]) => seq(h.dir + move, n));
@@ -254,7 +254,7 @@
   const SIZE = { 'fishhut-1': 140, 'fishhut-2': 136, tackle: 92, 'lantern-post': 122, 'ice-arch': 150, 'ice-peaks': 170, 'ice-peaks-2': 160, 'boulder-1': 78, 'boulder-2': 84, 'boulder-3': 80, 'reeds-1': 88, 'reeds-2': 76, 'reeds-3': 92, 'berries-1': 92, 'berries-2': 78, island: 84, glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
-  let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {};
+  let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {}, twirlAt = -9, luckyAt = -9, puff = 0;
 
   function init(canvas) {
     cv = canvas; g = cv.getContext('2d', { alpha: false });
@@ -283,11 +283,17 @@
 
   /** React to what the simulation reports. */
   function happened(ev, s) {
-    if (ev.e === 'jump' && ev.air) for (let i = 0; i < 6; i++) spark({ pic: 'items/star', n: 1, x: s.x, y: s.y - 10, vx: Math.cos(i / 6 * 6.28) * 150, vy: Math.sin(i / 6 * 6.28) * 110, size: 20, life: .35 });      // second jump after a bonk
+    if (ev.twirl) twirlAt = now;
+    if (ev.e === 'lucky') {                                              // Rudolph's nose saves him: a red flash, and the glow is gone
+      luckyAt = now; shake = reduced ? 0 : .5; spark({ seq: 'burst', n: 8, x: s.x + 34, y: Math.min(s.y, G) - 46, size: 170, life: .45 });
+      for (let i = 0; i < 16; i++) spark({ im: 'items/star', x: s.x + 40, y: Math.min(s.y, G) - 60, vx: Math.cos(i * .393) * 340 + 200, vy: Math.sin(i * .393) * 340, size: 24, life: .6, vr: 6 });
+    }
+    if (ev.pulled) spark({ im: 'items/star', x: ev.x, y: ev.y, to: true, size: 40, life: .22 });       // Cupid: the star flies over
+    if (ev.e === 'jump' && ev.air) for (let i = 0; i < 6; i++) spark({ im: 'items/star', x: s.x, y: s.y - 10, vx: Math.cos(i / 6 * 6.28) * 150, vy: Math.sin(i / 6 * 6.28) * 110, size: 20, life: .35 });      // second jump after a bonk
     if (ev.e === 'jump') spark({ seq: 'dust', n: 8, x: s.x - 20, y: s.y - 12, size: 46, life: .38 });
     if (ev.e === 'land') spark({ seq: 'dust', n: 8, x: s.x - 6, y: s.y - 12, size: ev.hard ? 62 : 44, life: .36 });
     if (ev.e === 'star' || ev.e === 'gift') {
-      spark({ seq: 'star', n: 7, x: ev.x, y: ev.y, size: ev.e === 'gift' ? 120 : 54, life: .34, alpha: .8 });
+      if (!ev.pulled) spark({ seq: 'star', n: 7, x: ev.x, y: ev.y, size: ev.e === 'gift' ? 120 : 54, life: .34, alpha: .8 });
       if (ev.e === 'gift') for (let i = 0; i < 14; i++) spark({ im: 'items/star', x: ev.x, y: ev.y, vx: (rnd(i) - .5) * 520, vy: -rnd(i + 5) * 420, g: 900, size: 20, life: .9, vr: 6 });
     }
     if (ev.e === 'bounce') { padHit[ev.i] = now; spark({ seq: 'star', n: 7, x: ev.x, y: ev.y - 40, size: 96, life: .34, alpha: .9 }); }
@@ -661,15 +667,24 @@
     }
     else { n = hero.air.find(([v]) => s.v < v)[1]; tilt = Math.max(-.2, Math.min(.16, s.v / 3600)); }
     const im = pic(n); if (!im) { g.fillStyle = '#b51d30'; g.fillRect(px - 25, s.y - 80, 50, 80); return; }
-    if (flying || (s.speed > 1 && s.mode === 'run')) { const t = img['effects/trail']; if (t) { g.globalAlpha = .85; g.save(); g.translate(px - 34, s.y - 44); g.rotate(tilt * .6 + .28); put(t, -104, -26 + Math.sin(time * 20) * 2, 118, 60); g.restore(); g.globalAlpha = 1; } }
+    if (flying || ((s.speed > 1 || s.skill === 'speedy') && s.mode === 'run')) { const t = img['effects/trail']; if (t) { g.globalAlpha = .85; g.save(); g.translate(px - 34, s.y - 44); g.rotate(tilt * .6 + .28); put(t, -104, -26 + Math.sin(time * 20) * 2, 118, 60); g.restore(); g.globalAlpha = 1; } }
     let under = null; for (const [a, b] of s.L.ground) if (s.x >= a && s.x <= b) under = G;
     for (const p of s.L.platforms) { const y = Sim.surface(p, s.x); if (s.x >= p.x0 && s.x <= p.x1 && s.y <= y + 4 && (under === null || y < under)) under = y; }
     if (s.mode === 'run' && under !== null) { g.globalAlpha = .22; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(px + 4, under + 3, 46 * Math.max(.4, 1 - (under - s.y) / 260), 7, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-    g.save(); g.translate(px, s.y - 48 - lift); g.rotate(tilt); bold(hero.dir + n, -82, -62, 165, 125); g.restore();
+    const turn = (now - twirlAt) / .42; if (turn < 1 && !s.grounded && !reduced) tilt += Math.PI * 2 * turn * (2 - turn);        // Dancer: once all the way round
+    if (s.rise && s.v < 0 && s.since > Sim.SKILL.HOLD && now - puff > .035) { puff = now; spark({ im: 'items/star', x: s.x - 14 + rnd(now * 60) * 28, y: s.y - 8, vy: 150, vx: 60, size: 17, life: .4, vr: 5 }); }      // Prancer: sparks while holding lifts him
+    const blink = s.x < s.safe && !reduced && Math.sin(time * 38) > .2;
+    g.save(); g.translate(px, s.y - 48 - lift); g.rotate(tilt); if (blink) g.globalAlpha = .45; bold(hero.dir + n, -82, -62, 165, 125); g.globalAlpha = 1;
+    if (s.luck) {                                                       // the lucky nose glows for as long as it still works
+      const x = flying ? 63.5 : 50, y = flying ? -11 : -15.5, r = 30 + Math.sin(time * 5) * 5, glow = g.createRadialGradient(x, y, 2, x, y, r);
+      glow.addColorStop(0, 'rgba(255,214,170,1)'); glow.addColorStop(.16, 'rgba(255,60,34,.95)'); glow.addColorStop(.42, 'rgba(255,30,18,.62)'); glow.addColorStop(1, 'rgba(255,24,14,0)'); g.fillStyle = glow; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    g.restore();
   }
 
-  function particles(cam, dt) {
+  function particles(cam, dt, s) {
     for (const p of parts) {
+      if (p.to) { const k = Math.min(1, dt / Math.max(dt, p.life - p.t)); p.x += (s.x + 10 - p.x) * k; p.y += (s.y - 45 - p.y) * k; }       // flies to the reindeer, wherever he has got to
       p.t += dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
       const k = p.t / p.life; if (k >= 1) continue;
       const im = p.seq ? img[`effects/${p.seq}-${Math.min(p.n, 1 + Math.floor(k * p.n))}`] : img[p.im]; if (!im) continue;
@@ -695,8 +710,8 @@
     g.globalAlpha = 1;
   }
 
-  function hint(L, s) {
-    const b = s.x / C.BEAT_PX, h = L.def.hints.find(q => b >= q.from && b < q.to); if (!h || s.dead || s.won) return;
+  function hint(L, s, tip) {
+    const b = s.x / C.BEAT_PX, h = L.def.hints.find(q => b >= q.from && b < q.to) || (tip && b > .4 && b < 5.4 ? { from: .4, to: 5.4, text: tip } : null); if (!h || s.dead || s.won) return;
     const a = Math.min(1, (b - h.from) * 1.5, (h.to - b) * 1.5);
     g.globalAlpha = Math.max(0, a); g.font = '800 27px "Arial Rounded MT Bold", ui-rounded, "Trebuchet MS", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(h.text).width + 56, x = W / 2, y = 118;
@@ -729,8 +744,42 @@
     g.setTransform(scale, 0, 0, scale, 0, 0);
     if (L.def.chase && !reduced && !s.dead) { const k = s.x / C.BEAT_PX; if (k > L.def.chase.from && k < L.def.chase.to) g.translate(0, Math.sin(time * 46) * 1.3); }      // the ground trembles
     if (shake > 0) { shake -= dt * 3; g.translate(Math.sin(time * 90) * 7 * shake, Math.cos(time * 70) * 5 * shake); }
-    const beat = x / C.BEAT_PX; background(L, cam, time, dt, beat); world(L, s, cam, time, opt, beat, x); chaser(L, cam, x); reindeer(s, px, time); if (L.def.water) water(L, cam, time, true); particles(cam, dt); rush(s, cam); snow(cam, time); if (opt.hints) hint(L, s);
+    const beat = x / C.BEAT_PX; background(L, cam, time, dt, beat); world(L, s, cam, time, opt, beat, x); chaser(L, cam, x); reindeer(s, px, time); if (L.def.water) water(L, cam, time, true); particles(cam, dt, s); rush(s, cam); snow(cam, time); if (opt.hints) hint(L, s, opt.tip);
     if (opt.debug) debug(L, s, cam, fps);
   }
-  window.View = { HEROES, need, ready, init, resize, frame, happened, clear() { parts = []; shake = 0; foe = -1; padHit = {}; }, get fps() { return fps; } };
+  /*
+   * The little stage on the character screen: the real game, on a short course made to show off one skill.
+   * [beat, how long the screen is held in beats] = the taps. Runs round and round.
+   */
+  const SHOW = {
+    lucky:  { beats: 13, taps: [], events: [{ b: 6.5, t: 'spike-double' }], stars: [[9, 60], [9.6, 60], [10.2, 60]] },
+    speedy: { beats: 14, taps: [[4.9, .1], [8.4, .1]], events: [{ b: 5.6, t: 'spike-medium' }, { b: 9.1, t: 'spike-medium' }], stars: [[5, 125], [5.6, 165], [6.2, 125], [8.5, 125], [9.1, 165], [9.7, 125]] },
+    spring: { beats: 14, taps: [[4, .1], [7.6, 1]], events: [], stars: [[4.65, 160], [8.2, 180], [8.45, 222], [8.7, 180]] },
+    twirl:  { beats: 14, taps: [[4.8, .1], [5.75, .1]], events: [{ t: 'gap', b: 5.1, w: 2 }], stars: [[5.4, 160], [6.1, 190], [6.5, 190], [6.9, 160]] },
+    magnet: { beats: 14, taps: [], events: [], stars: [[5, 140], [5.5, 165], [6, 140], [7.5, 150], [8, 170], [8.5, 150]] },
+  };
+  let stage = null;
+  /** What the stage needs on top of the shared pictures. */
+  const needDemo = id => Promise.all([need(null, id), ...['terrain/ground-left', 'terrain/ground-mid', 'terrain/ground-right', 'backgrounds/forest'].map(picture)]);
+  function demo(canvas, id, dt) {
+    const h = HEROES[id], show = SHOW[h.skill], old = [cv, g, W, scale, hero]; if (!img['terrain/ground-mid'] || !img[h.dir + 'gallop-30']) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * ratio), tall = Math.round(canvas.clientHeight * ratio); if (!w || !tall) return;
+    if (canvas.width !== w || canvas.height !== tall) { canvas.width = w; canvas.height = tall; }
+    if (!stage || stage.id !== id) { const L = Sim.build({ beats: show.beats + 12, checkpoints: [0], scenes: [{ b: 0, name: 'forest' }], hints: [], events: [...show.events, ...show.stars.map(([b, h]) => ({ t: 'star', b, h }))] }); stage = { id, L, s: null, acc: 0, time: stage ? stage.time : 0, tap: 0 }; }
+    const q = stage; q.time += dt; q.acc += dt * (h.skill === 'speedy' ? Sim.SKILL.ZIP : 1);
+    cv = canvas; g = canvas.getContext('2d', { alpha: false }); now = q.time; hero = h;
+    const VIEW = 330; scale = tall / VIEW; W = w / scale;                  // shows the lowest part of the world, where everything happens
+    if (!q.s || q.s.x > show.beats * C.BEAT_PX) { q.s = Sim.create(q.L, h.skill); q.s.x = 2.4 * C.BEAT_PX; q.acc = 0; parts = []; twirlAt = luckyAt = -9; puff = 0; ready(q.L, id); }
+    const s = q.s;
+    while (q.acc >= C.STEP) { q.acc -= C.STEP; const b = s.x / C.BEAT_PX, back = b - C.SPEED * C.STEP / C.BEAT_PX, on = show.taps.find(([t, len]) => b >= t && b < t + len); if (on) q.tap = q.time; for (const ev of Sim.step(s, { held: !!on, pressed: !!on && back < on[0] })) happened(ev, s); }
+    const x = s.x + q.acc * C.SPEED, px = W * .3, cam = x - px;
+    g.setTransform(scale, 0, 0, scale, 0, 0); const sky = g.createLinearGradient(0, 0, 0, VIEW); sky.addColorStop(0, '#16265f'); sky.addColorStop(1, '#4b4f9a'); g.fillStyle = sky; g.fillRect(0, 0, W, VIEW);
+    if (shake > 0) shake = 0;
+    g.save(); g.translate(0, VIEW - 478);
+    if (far.forest) strip(far.forest, .35, cam, G - 190, 220);
+    world(q.L, s, cam, q.time, {}, x / C.BEAT_PX, x); reindeer(s, px, q.time); particles(cam, dt, s); snow(cam, q.time); g.restore();
+    [cv, g, W, scale, hero] = old; return { tap: q.time - q.tap < .12 };
+  }
+
+  window.View = { HEROES, need, ready, init, resize, frame, happened, needDemo, demo, newDemo() { stage = null; }, clear() { parts = []; shake = 0; foe = -1; padHit = {}; twirlAt = luckyAt = -9; puff = 0; }, get fps() { return fps; } };
 })();

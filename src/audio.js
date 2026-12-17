@@ -194,6 +194,8 @@
     crack: t => { hiss(sfx, t, .05, .3, 3600, 'bandpass'); hiss(sfx, t + .07, .04, .22, 2500, 'bandpass'); hiss(sfx, t + .34, .34, .12, 1000, 'bandpass'); },      // snap, snap... splosh
     chase: t => { hiss(sfx, t, 2.4, .5, 130, 'lowpass'); osc(sfx, 'triangle', 70, t, 1.8, .3, 42); },
     portal: t => { osc(sfx, 'sine', 240, t, .5, .26, 1100); hiss(sfx, t, .45, .08, 2500, 'bandpass'); },
+    lucky: t => { hiss(sfx, t, .12, .2, 700, 'lowpass'); [76, 83, 88, 95].forEach((m, i) => osc(sfx, 'sine', hz(m), t + .05 + i * .06, .4, .24)); },      // bump... ting-a-ling
+    twirl: t => { osc(sfx, 'triangle', 480, t, .2, .2, 1150); hiss(sfx, t, .24, .12, 2600, 'bandpass'); },
     crash: t => { osc(sfx, 'triangle', 420, t, .42, .32, 70); hiss(sfx, t, .22, .25, 700, 'lowpass'); osc(sfx, 'sine', 620, t + .3, .25, .10, 900); },
     check: t => [79, 84].forEach((m, i) => osc(sfx, 'sine', hz(m), t + i * .09, .3, .18)),
     click: t => osc(sfx, 'triangle', 520, t, .07, .18, 780),

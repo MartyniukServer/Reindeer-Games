@@ -63,13 +63,24 @@ button[aria-pressed="false"] { --c: #5b6377; }
 .level .won { position: absolute; right: 12px; top: 9px; height: 52px; } .go2 { --c: var(--green); }
 /* ---- pick your reindeer */
 #herd { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 2vmin, 20px); }
-.hero { flex-direction: column; gap: 6px; width: clamp(104px, min(17vw, 34vh), 210px); padding: 16px 8px 12px; font-size: clamp(15px, 2vmin + 8px, 24px); --c: var(--blue); }
-.hero img { height: clamp(96px, min(22vw, 40vh), 250px); max-width: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }
+#heroes { overflow-y: auto; justify-content: safe center; touch-action: pan-y; }
+.hero { flex-direction: column; gap: 2px; width: clamp(112px, min(18vw, 36vh), 230px); padding: 14px 8px 13px; font-size: clamp(16px, 2vmin + 8px, 25px); --c: var(--blue); touch-action: manipulation; }
+.hero .power { font-size: .78em; color: #ffe08a; white-space: nowrap; } .hero .power i { font-style: normal; } .hero small { font-size: clamp(12px, .62em, 16px); color: #fff3dc; min-height: 1.1em; }
+.hero img { height: clamp(72px, min(16vw, 25vh), 190px); margin-bottom: 3px; max-width: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4)); }
 button.hero[aria-pressed="false"] { --c: var(--blue); } button.hero[aria-pressed="true"] { --c: var(--green); outline: 4px solid var(--gold); outline-offset: -4px; }
-#wait .bar { width: min(440px, 76vw); } #wait p { margin: 0; text-shadow: 0 2px 4px #000; }
+/* the little stage: shows what the chosen reindeer can do */
+#show { display: flex; align-items: stretch; width: min(1010px, 96vw); border-radius: 24px; overflow: hidden; flex: none; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 7px), linear-gradient(#a51c2e, #7d1020); box-shadow: 0 8px 18px rgba(0, 0, 0, .5); padding: 10px; gap: 14px; }
+#show .stage { position: relative; flex: 1 1 56%; height: clamp(128px, 32vh, 300px); border-radius: 16px; overflow: hidden; background: #2b3a7c; } #demo { display: block; width: 100%; height: 100%; transition: opacity .2s; }
+#show .stage::after { content: ""; position: absolute; inset: 5px; border: 3px dashed var(--cream); border-radius: 12px; pointer-events: none; }
+#finger { position: absolute; left: 20px; top: 16px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 25px; background: rgba(10, 18, 46, .6); border: 3px solid rgba(245, 231, 200, .5); transition: transform .07s; } #finger.on { background: var(--gold); border-color: #fff; transform: scale(1.22); }
+#show .about { flex: 1 1 44%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(5px, 1.3vmin, 14px); padding: 2px 6px; }
+#show h3 { margin: 0; font-size: clamp(20px, 3.6vmin + 6px, 36px); color: #ffe08a; text-shadow: 0 3px 0 #4c0813; } #show p { margin: 0; font-size: clamp(14px, 2vmin + 7px, 22px); line-height: 1.22; }
+#pauseSkill { color: #ffe08a; } #wait .bar { width: min(440px, 76vw); } #wait p { margin: 0; text-shadow: 0 2px 4px #000; }
 #tip { margin: 0; font-size: clamp(13px, 1.6vmin + 7px, 17px); color: #ffe9b0; text-shadow: 0 2px 4px #000; }
-@media (max-height: 420px) { .level { padding: 9px 9px 10px; width: min(40vw, 72vh); } .level p { margin: 4px 0 5px; } .level .small { min-height: 40px; } #levels { gap: 5px; } #levels h2 { display: none; } .hero { padding: 12px 8px 10px; } }
-@media (orientation: portrait) and (max-width: 700px) { #rotate.on { display: block; } #title { background-size: auto 50%; background-position: 56% 0; } #title::before { inset: 36% 0 0; background: linear-gradient(transparent, var(--navy) 21%); } #menu { margin-bottom: 62px; } .level { width: min(330px, 78vw); } .hero { width: 28vw; } .hero img { height: 30vw; } #levels .top { flex-wrap: wrap; } #speeds { order: 1; width: 100%; justify-content: center; } #loading { margin-bottom: 22vh; } #try { display: none; } }
+@media (max-height: 420px) { .level { padding: 9px 9px 10px; width: min(40vw, 72vh); } .level p { margin: 4px 0 5px; } .level .small { min-height: 40px; } #levels { gap: 5px; } #levels h2 { display: none; } .hero { padding: 10px 8px 9px; } #heroes h2 { font-size: 21px; } #heroes { gap: 7px; } #choose { min-height: 44px; font-size: 18px; } }
+@media (max-height: 365px) { #heroes h2, .hero small { display: none; } .hero { padding: 9px 8px 8px; } .hero img { height: clamp(44px, 17vh, 60px); } #show { padding: 7px; } #show .stage { height: clamp(104px, 34vh, 124px); } #show h3 { font-size: 18px; } #show p { font-size: 13.5px; } #choose { min-height: 40px; font-size: 16px; } #finger { width: 38px; height: 38px; font-size: 20px; } }
+@media (orientation: portrait) and (max-width: 700px) { #rotate.on { display: block; } #title { background-size: auto 50%; background-position: 56% 0; } #title::before { inset: 36% 0 0; background: linear-gradient(transparent, var(--navy) 21%); } #menu { margin-bottom: 62px; } .level { width: min(330px, 78vw); } .hero { width: 28vw; min-width: 0; padding: 12px 4px 11px; } .hero img { height: 19vw; } .hero .power { font-size: 12px; letter-spacing: 0; } .hero small { font-size: 12px; letter-spacing: 0; } #show { flex-direction: column; } #show .stage { flex: none; height: 44vw; } #levels .top { flex-wrap: wrap; } #speeds { order: 1; width: 100%; justify-content: center; } #loading { margin-bottom: 22vh; } #try { display: none; } }
 @media (max-height: 420px) { .card h2 { font-size: 26px; } .card p { margin: .2em 0 .5em; } .go { font-size: 25px; } }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 #hud{transition:opacity .15s} #hud.faint{opacity:.3}
+@media (max-width: 400px), (max-width: 680px) and (max-height: 365px) { .hero .power i { display: none; } }
