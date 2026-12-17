@@ -1,7 +1,7 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
-- [ ] **Build the last six levels** (started Dec 17, Zach: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
+- [ ] **Build the last six levels** (started Dec 17: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
   - [ ] 9 **Workshop Mayhem** — Nutcracker March. Conveyor belts, crushers, swinging hammers, gears; nutcracker, toy robot, elf, jack-in-the-box
   - [ ] 10 **Gingerbread Gauntlet** — Twelve Days of Christmas. Cookie ground, spring pads, crumbling bridges, rolling peppermints, candy saws; gingerbread man, marshmallow, cupcake
   - [ ] 11 **Midnight Express** — Up on the Housetop. Fast rooftop run over chimneys under the moon; cats, owls, falling ornaments
