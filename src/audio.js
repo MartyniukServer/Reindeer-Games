@@ -1,7 +1,7 @@
 /*
  * All music and sounds are generated here: no audio files, nothing to license.
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
- * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892),
+ * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -32,6 +32,9 @@
   // Dance of the Sugar Plum Fairy (Tchaikovsky, The Nutcracker, 1892). Two tiptoe phrases, with an ending of our own that comes to rest.
   const tip = '-:1 G5:.5 E5:.5 G5 F#5  D#5 E5 - D5:.5 D5:.5  D5 C#5:.5 C#5:.5 C#5 C5:.5 C5:.5  C5 B4:.5 E5:.5 C5:.5 E5:.5 B4 ', toe = '-:1 G4:.5 E4:.5 G4 F#4  C5 B4 - ';
   const plum = tune(`${tip} ${toe} G5:.5 G5:.5  G5 F#5:.5 F#5:.5 F#5 E5:.5 E5:.5  E5 D#5:.5 F#5:.5 E5:.5 F#5:.5 D#5  ${tip} ${toe} E5:.5 E5:.5  E5 F#5:.5 F#5:.5 F#5 G5:.5 G5:.5  G5 F#5:.5 D#5:.5 E5:2`);
+  // Carol of the Bells (Leontovych, Shchedryk, 1914). Three beats to a bar in the original; here each of its bars is squeezed into two of our beats.
+  const hark = 'Bb4:.5 A4:.25 Bb4:.25 G4 ', pound = 'D5:.5 C5:.25 D5:.25 Bb4 ', down = (a, b, c) => `${a}:.25 ${a}:.25 ${a}:.5 ${b}:.5 ${c}:.5 `, merry = 'D4:.25 E4:.25 F#4:.25 G4:.25 A4:.5 Bb4:.5  C5:.25 D5:.25 C5:.5 Bb4 ';
+  const bells = tune(`${hark.repeat(8)} ${pound.repeat(4)} ${hark.repeat(4)}  ${down('G5', 'F5', 'Eb5')} ${down('D5', 'C5', 'Bb4')} ${down('C5', 'D5', 'C5')} G4:.5 G4:.5 G4  ${merry} ${merry}  ${hark.repeat(6)} G4:4`);
   /** Every tune the levels can ask for. ch = one chord per bar. */
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
@@ -39,6 +42,7 @@
     deck: { t: deck, ch: 'C C G C C C G C G C Em G C C F C' },
     king: { t: king, ch: 'G G C G G G C G G G C G D D G G' },
     plum: { t: plum, ch: 'Em Em G C Em B Em B Em Em G C Em B Em Em' },
+    bells: { t: bells, ch: 'Gm Gm Eb Cm Gm Bb Eb Cm Gm Cm D D Gm Eb Cm Gm' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 
@@ -50,7 +54,7 @@
       const song = SONGS[p.song], skip = p.skip || 0, up = p.up || 0, end = Math.min(list[i + 1] ? list[i + 1].at : Infinity, p.at + (p.len || song.t.beats - skip));
       const low = song.t.notes.reduce((sum, n) => sum + n.m, 0) / song.t.notes.length < 70;      // a deep tune: techno plays it an octave higher, or the bass would hide it
       for (const n of song.t.notes) { const b = p.at + n.b - skip; if (b >= p.at && b < end) notes.push({ b, m: n.m + up, len: n.len, style: p.style, low }); }
-      song.ch.split(' ').forEach((c, k) => { const b = p.at + k * 4 - skip; if (b >= p.at && b < end) chords.push({ b, at: p.at, root: midi(c[0] + '3') + up, minor: c.endsWith('m'), style: p.style }); });
+      song.ch.split(' ').forEach((c, k) => { const b = p.at + k * 4 - skip; if (b >= p.at && b < end) chords.push({ b, at: p.at, root: midi(c.replace('m', '') + '3') + up, minor: c.endsWith('m'), style: p.style }); });
     });
     notes.sort((a, b) => a.b - b.b);
     // Techno does not like long notes: play them again and again in the off-beat pattern long-short-long

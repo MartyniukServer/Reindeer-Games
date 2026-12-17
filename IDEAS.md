@@ -4,8 +4,9 @@
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
-- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town and Candy Cane Canyon, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
-- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: ice cave, frozen lake, stormy mountain, toy workshop inside, gingerbread village
+- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town, Candy Cane Canyon and Frostbite Caverns, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
+- [ ] **Level 7: Thin Ice** — next on the roadmap. Already in the ice-cave art and not used yet: rolling snowballs in five sizes, a sliding ice cube, the ice gate with a moving shield, tilted ice slabs, and floating icicle ledges (already cut: `terrain/ice-1` to `ice-4`). Only a frozen-lake backdrop is missing
+- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: frozen lake (needed first), stormy mountain, toy workshop inside, gingerbread village
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most? Is Turbo fast enough? (one number per speed: `PACES` in `src/main.js`)
 - [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
 
@@ -23,6 +24,7 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Level 6: Frostbite Caverns**, inside the ice mountain: swooping bats, falling icicles, cracking ice, crystal critters and a yeti, with Carol of the Bells — 2026-12-17
 - [x] **Easy / Fast / Turbo picker** with techno music, extra obstacles on Turbo and separate best scores for each speed — 2026-12-17
 - [x] **Second jump in the air after bonking a bad guy** — 2026-12-17
 - [x] **Fixed: game froze at the finish line** for a short while after the stitching was added — 2026-12-17

@@ -51,6 +51,12 @@
     'cones-tall':   { w: 112, h: 68, boxes: [[0, 0, 64, 26], [-14, 26, 14, 20], [14, 26, 14, 20]] },
     'wheel':        { w: 78, h: 78, r: 27, spin: -2.6 },
     'wheel-spiked': { w: 108, h: 110, r: 41, spin: -2.2 },
+    // Frostbite Caverns
+    'ice-spikes':   { w: 112, h: 85, boxes: [[0, 0, 62, 26], [0, 26, 26, 28]] },      // grow out of the snow while you come closer (only the drawing: by the time you are there they are full size)
+    'icicle':       { w: 56, h: 90, boxes: [[0, 0, 22, 26], [0, 26, 34, 30]], drop: true },      // hangs from the ceiling, falls, and sticks in the ground in front of you
+    'ice-flake':    { w: 80, h: 86, r: 28, spin: 1.3 },
+    'ice-flake-big': { w: 124, h: 133, r: 46, spin: 1, pic: 'ice-flake' },
+    'ice-saw':      { w: 108, h: 106, r: 41, spin: -2.6 },
   };
   /*
    * Enemies. Where one is depends only on how far the player has come (p), never on chance or on a clock,
@@ -59,9 +65,10 @@
    *   walk   back and forth on one spot            slide  waits, then comes at you along the ground
    *   hop    up and down on the beat               throw  stands still and throws things
    *   pop    jumps up out of a box, then ducks     swing  hangs on a rope and swings left and right
+   *   swoop  flies in high, dives to height h where you meet, and climbs away again
    * Everything with a face can be jumped on (STOMP). After that he may jump once more in the air (s.again). Thrown and swinging things always hurt.
    */
-  const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1 };
+  const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1, swoop: 1 };
   const ENEMIES = {
     walker:  { move: 'walk', w: 100, h: 85, boxes: [[0, 0, 34, 44]], range: .42, every: 6 },
     frosty:  { move: 'walk', w: 110, h: 95, boxes: [[0, 0, 36, 50]], range: .5, every: 7 },
@@ -83,6 +90,13 @@
     mint:    { move: 'slide', w: 112, h: 94, boxes: [[0, 0, 48, 50]], speed: .6, lead: 2.6 },
     frosted: { move: 'hop', w: 120, h: 90, boxes: [[0, 0, 40, 44]], every: 2, air: 1.2, high: 165 },
     hangcane: { move: 'swing', w: 66, h: 125, boxes: [[2, 4, 22, 70]], range: .3, every: 3 },
+    // Frostbite Caverns
+    bat:     { move: 'swoop', w: 160, h: 100, boxes: [[0, 12, 42, 36]], speed: .5, lead: 3, high: 200 },
+    crystal: { move: 'walk', w: 110, h: 92, boxes: [[0, 0, 40, 48]], range: .5, every: 6 },
+    hopper:  { move: 'hop', w: 110, h: 92, boxes: [[0, 0, 40, 46]], every: 2, air: 1.2, high: 165 },
+    bigfoot: { move: 'walk', w: 135, h: 133, boxes: [[0, 0, 44, 60]], range: .6, every: 8 },
+    yeti:    { move: 'throw', w: 135, h: 133, boxes: [[0, 0, 44, 60]], ammo: 'iceball', hand: 84 },
+    iceball: { move: 'ball', w: 46, h: 45, r: 17, up: 20, speed: .8 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
@@ -102,11 +116,12 @@
     }
     if (m.move === 'ball') {
       const x = m.x - m.speed * away; if (x > m.from) return null;                                   // still in his hand
-      const k = (m.from - x) / (m.from - m.x), hand = 58;
+      const k = (m.from - x) / (m.from - m.x), hand = m.hand || 58;
       const h = m.h0 === 0 ? (k < .5 ? hand * (1 - k * k * 4) : Math.abs(Math.sin((k - .5) * 9)) * 9 * Math.max(0, 1 - (k - .5) * 1.6)) : hand + (m.h0 - hand) * Math.min(1, k * 1.8);
       return { x, y: m.y - h, dir: -1, step: k };
     }
     if (m.move === 'swing') { const a = Math.sin(away / m.every * Math.PI * 2); return { x: m.x + a * m.range, y: m.y - Math.abs(a) * 7, dir: -1, tilt: -a }; }
+    if (m.move === 'swoop') { const k = Math.min(1, Math.abs(away) / m.lead); return { x: m.x - m.speed * away, y: m.y - m.high * k * k, dir: -1, k: Math.sign(away) * k }; }
     if (m.move === 'pop') return { x: m.x, y: m.y, dir: -1, pose: away < -430 ? 'shut' : away < -370 ? 'peek' : away < -150 ? 'up' : away < -100 ? 'peek' : away < 60 ? 'hat' : 'scared' };
     return { x: m.x, y: m.y, dir: -1 };
   }
@@ -129,7 +144,7 @@
         if (m.move === 'hop' || m.move === 'pop') m.reach = 60; else m.reach = m.range ? m.range + 90 : 170;
         L.enemies.push(m);
         // throws: [beat where you meet the ball, height it flies at]. 0 = rolls along the ground, 100 = stay low
-        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES[m.ammo || 'ball'], t: m.ammo || 'ball', x: px(at), y: base, h0: h, from: x - 26, by: m, reach: 170 });
+        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES[m.ammo || 'ball'], t: m.ammo || 'ball', x: px(at), y: base, h0: h, from: x - 26, by: m, reach: 170, hand: m.hand });
       } else if (e.t === 'pines') {
         // Flying gate: a tall pine from below, a giant ice spike from above, e.y is the middle of the opening
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, hh = C.GROUND - bottom;
@@ -147,6 +162,8 @@
         L.speeds.push({ x, k: e.k });                      // 1 = normal. The music follows the player, so it speeds up too
       } else if (e.t === 'ledge') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ledge: true });
+      } else if (e.t === 'ice') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ice: true });      // cracks under his feet and falls once he is gone, so it is always solid when it matters
       } else if (e.t === 'plank') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, plank: true });
       } else if (e.t === 'gate') {
@@ -154,6 +171,11 @@
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2;
         if (bottom < C.GROUND - 20) L.hazards.push(tallSpike(x, C.GROUND, C.GROUND - bottom, 1));
         if (top > C.CEILING + 20) L.hazards.push(tallSpike(x, C.CEILING, top - C.CEILING, -1));
+      } else if (e.t === 'stal') {
+        // Narrow way through a cave: ice growing up from the ground, an icicle hanging down, e.y is the middle of the opening
+        const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, hh = C.GROUND - bottom, w = hh * .905;
+        if (hh > 40) L.hazards.push({ t: 'stalagmite', x, y: C.GROUND, y0: C.GROUND, w, h: hh, sway: 0, boxes: [[0, 0, w * .62, hh * .3], [-w * .06, hh * .3, w * .4, hh * .38], [0, hh * .68, w * .14, hh * .25]] });
+        if (top > C.CEILING + 20) L.hazards.push({ ...tallSpike(x, C.CEILING, top - C.CEILING, -1), pic: 'icicle' });
       } else if (e.t === 'chimneys') {
         // Flying gate: a tall chimney from below, a big ornament hanging from above, e.y is the middle of the opening
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, o = HAZARDS['ornament-big'];
@@ -205,7 +227,13 @@
     return s.mode === 'fly' ? { l: s.x - 24, r: s.x + 26, t: s.y - 72, b: s.y - 26 } : { l: s.x - 18, r: s.x + 20, t: s.y - 78, b: s.y - 5 };
   }
 
+  /** Falling icicles: let go this many beats before you get there, and take this long to fall. */
+  const LET_GO = 2.8 * BEAT_PX, FALL = .9 * BEAT_PX;
+  /** 0 = still hanging, 1 = stuck in the ground. Like everything here it depends on how far the player has come, not on time. */
+  const fallen = (h, x) => Math.max(0, Math.min(1, (x - h.x + LET_GO) / FALL));
+
   function hazardY(h, x) {
+    if (h.drop) { const top = C.CEILING + h.h - 18, k = fallen(h, x); return top + (h.y0 - top) * k * k; }
     return h.sway ? h.y0 + Math.sin(x / BEAT_PX / h.swayBeats * Math.PI * 2) * h.sway : h.y0;
   }
 
@@ -261,7 +289,7 @@
       let floor = null;
       if (s.v >= 0) {
         if (overGround(L, s.x) && was <= C.GROUND + 14 && s.y >= C.GROUND) floor = C.GROUND;
-        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof || p.hill || p.ledge ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
+        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof || p.hill || p.ledge || p.ice ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
       }
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
@@ -308,5 +336,5 @@
   }
 
   const copy = s => ({ ...s, stars: new Set(s.stars), gifts: new Set(s.gifts), bonked: new Map(s.bonked) });
-  return { C, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, copy, touches };
+  return { C, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, fallen, LET_GO, FALL, copy, touches };
 });

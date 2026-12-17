@@ -1,0 +1,117 @@
+/*
+ * Level 6: Frostbite Caverns. Inside the ice mountain: bats, falling icicles, cracking ice and a grumpy yeti.
+ * Same beat-based format as elf-village.js (moves are explained in src/sim.js, ENEMIES), plus:
+ *   icicle                  hangs from the ceiling, falls before you get there and sticks in the ground: jump over it
+ *   ice-spikes              grow out of the snow as you come closer
+ *   bat(b)                  dives at your feet: jump over it or land on it     high(b)  a bat at head height: stay down
+ *   ice(b, w, h)            bridge of ice blocks, w beats wide. Cracks under you and falls when you have gone
+ *   stal(b, y, gap)         flying gate: stalagmite below, icicle above, y = middle of the opening
+ *   crystal, bigfoot        walk back and forth          hopper   a crystal critter that hops on the spot
+ *   yeti + throws           throws balls of ice. [beat, 0] rolls along the ground: jump. [beat, 100] flies high: stay down
+ * jump(n, ...) = tap ON beat n. The only level so far with two flights.
+ */
+(function (root, level) {
+  if (typeof module === 'object' && module.exports) module.exports = level;
+  else (root.Levels = root.Levels || []).push(level);
+})(typeof self !== 'undefined' ? self : this, (function () {
+  const jump = (n, t, o) => ({ b: n + .66, t, ...o });
+  const arc = (n, h) => ({ b: n + .66, t: 'arc', h });
+  const gap = (b, w) => ({ b, t: 'gap', w });
+  const ice = (b, w, h) => ({ b, t: 'ice', w, h });
+  const star = (b, h) => ({ b, t: 'star', h });
+  const line = (b, n, h, rise) => ({ b, t: 'line', n, h, rise });
+  const gift = (b, h) => ({ b, t: 'gift', h });
+  const high = b => ({ b, t: 'bat', h: 92 });
+  const stal = (b, y, gap) => ({ b, t: 'stal', y, gap });
+  const flake = (b, h, sway) => ({ b, t: 'ice-flake-big', h, sway, swayBeats: 4 });
+  return {
+    id: 'frostbite-caverns', name: 'Frostbite Caverns', beats: 180, cave: true,
+    checkpoints: [0, 32, 64, 89, 112, 133, 154],
+    hints: [
+      { from: 11.6, to: 16, text: 'Icicles fall! Jump when they land' },
+      { from: 23.8, to: 27.6, text: 'High bat: stay DOWN!' },
+      { from: 38, to: 42, text: 'Cracking ice! Hop across' },
+      { from: 62.5, to: 68, text: 'HOLD to fly up  •  LET GO to drop' },
+    ],
+    music: [
+      { at: 0, song: 'bells', len: 32, style: 'musicbox' },
+      { at: 32, song: 'bells', skip: 16, len: 32 },
+      { at: 64, song: 'bells', len: 24, style: 'musicbox' },
+      { at: 88, song: 'bells', skip: 16, len: 24, style: 'big' },
+      { at: 112, song: 'bells', len: 20, style: 'musicbox' },
+      { at: 132, song: 'bells', skip: 16, style: 'big' },
+    ],
+    scenes: [{ b: 0, name: 'icecave' }, { b: 32, name: 'grotto' }, { b: 63, name: 'windcave' }, { b: 87, name: 'icehall' }, { b: 111, name: 'windcave' }, { b: 131, name: 'yetiden' }],
+    events: [
+      // 1. Into the mountain - crystal critters, the first icicles and the first bats
+      line(3.5, 4, 50),
+      jump(7, 'ice-spikes'), arc(7),
+      jump(10, 'crystal'), arc(10),
+      jump(14, 'icicle'),
+      jump(17, 'icicle'), arc(17),
+      jump(20, 'crystal', { first: 1 }), arc(20),
+      jump(23, 'bat'), arc(23),
+      high(27), line(26, 5, 45),
+      jump(30, 'ice-spikes'), arc(30),
+
+      // 2. Crystal grotto - across the cracking ice
+      jump(34, 'hopper'), arc(34),
+      jump(37, 'icicle'), arc(37),
+      gap(40.25, 10.5),
+      ice(40.25, 2.5, 0), arc(42, 15), ice(43.3, 2, 25), arc(45, 45), ice(45.95, 2, 50), gift(48.55, 208), ice(48.4, 2.35, 0),
+      jump(53, 'crystal'), arc(53),
+      jump(55.5, 'crystal', { first: 1 }), arc(55.5),
+      high(59), line(58, 5, 45),
+      jump(61, 'ice-spikes'), arc(61),
+
+      // 3. The narrow way - flying between ice and ice
+      { b: 64, t: 'fly' },
+      line(65.5, 4, 140, 12),
+      stal(69, 250, 215), star(69, 180),
+      stal(72.5, 300, 208), star(72.5, 130),
+      { b: 76, t: 'bat', h: 170 }, line(75.4, 3, 70),
+      stal(79.5, 215, 205), star(79.5, 215),
+      flake(83, 85, 25), gift(83, 300),
+      stal(86.3, 262, 205), star(86.3, 168),
+
+      // 4. The great ice hall - here is the yeti
+      { b: 88, t: 'run' },
+      jump(91, 'icicle'), arc(91),
+      jump(93.5, 'icicle'), arc(93.5),
+      jump(99, 'yeti', { throws: [[96.66, 0]] }), arc(96), arc(99),
+      jump(102, 'ice-flake'), arc(102),
+      jump(105, 'bat'), arc(105),
+      jump(107.5, 'hopper'), arc(107.5),
+      line(109.6, 4, 50),
+
+      // 5. Deeper still - bats in the dark
+      { b: 112, t: 'fly' },
+      line(113.5, 3, 130, 15),
+      stal(116.5, 225, 200), star(116.5, 205),
+      { b: 119.8, t: 'bat', h: 90 }, line(119.2, 3, 230),
+      stal(123, 300, 198), star(123, 130),
+      { b: 126.4, t: 'ice-saw', h: 130, sway: 35, swayBeats: 4 }, line(125.8, 3, 50),
+      stal(129.8, 235, 198), star(129.8, 195),
+
+      // 6. The yeti's den - everything at once, and out into the light
+      { b: 132, t: 'run' },
+      jump(135, 'crystal'), arc(135),
+      jump(137.5, 'icicle'), arc(137.5),
+      gap(140.25, 12.4),
+      ice(140.25, 2.5, 0), arc(142, 15), ice(143.3, 2, 30), arc(145, 50), ice(145.95, 1.8, 60), arc(147, 70), ice(148.2, 1.8, 30), gift(150.3, 190), ice(150.5, 2.15, 0),
+      jump(155, 'bigfoot'), arc(155),
+      high(159), line(158, 5, 45),
+      jump(161.5, 'icicle'), arc(161.5),
+      jump(169.5, 'yeti', { throws: [[164.66, 0], [167.16, 0]] }), arc(164), arc(166.5), arc(169.5),
+      jump(173, 'ice-spikes'), arc(173),
+      line(175.3, 8, 50),
+    ],
+    // Only on Turbo: more to jump, filling the quiet moments
+    extra: [
+      jump(8.5, 'ice-spikes'), jump(12, 'ice-spikes'), jump(15.5, 'ice-spikes'), jump(18.5, 'icicle'), jump(21.5, 'ice-spikes'), jump(25, 'icicle'), jump(28.5, 'icicle'), jump(32, 'icicle'),
+      jump(35.5, 'ice-spikes'), jump(38.5, 'ice-spikes'), jump(57, 'icicle'),
+      jump(97.5, 'ice-spikes'), jump(100.5, 'icicle'), jump(103.5, 'ice-spikes'),
+      jump(156.8, 'ice-spikes'), jump(168, 'ice-spikes'), jump(171.2, 'icicle'),
+    ],
+  };
+})());

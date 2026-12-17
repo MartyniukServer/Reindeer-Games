@@ -2,10 +2,10 @@
  * Does every danger really hurt? Run:  node tests/enemies.js
  * Runs straight into each hazard and enemy of every level without ever jumping, one at a time on flat ground.
  * Then lands on each enemy from above: everything with a face must be flattened, flying and swinging things must still hurt.
- * Things you are meant to run under (hopping bunny with up:true, high snowballs, low ornaments) must NOT hurt.
+ * Things you are meant to run under (hopping bunny with up:true, high snowballs, high bats, low ornaments) must NOT hurt.
  */
 const Sim = require('../src/sim.js'), fs = require('fs'), path = require('path');
-const under = e => e.up || e.t === 'ornament' || e.t === 'wreath' || e.t === 'hangcane' || (e.h >= 150 && !!Sim.ENEMIES[e.t]), seen = new Set(); let bad = 0;
+const under = e => e.up || e.t === 'ornament' || e.t === 'wreath' || e.t === 'hangcane' || (e.h >= 150 && !!Sim.ENEMIES[e.t]) || (e.t === 'bat' && e.h >= 80), seen = new Set(); let bad = 0;
 function hits(e, throws) {
   const L = Sim.build({ beats: 24, checkpoints: [0], events: [{ ...e, b: 14, h: e.t === 'ornament' || under(e) ? e.h || 0 : 0, throws }] }), s = Sim.create(L);
   while (!s.won) { const c = Sim.step(s, { held: false, pressed: false }).find(x => x.e === 'crash'); if (c) return c.by; }

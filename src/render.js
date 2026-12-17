@@ -43,6 +43,12 @@
       ...from('scenery', 'canes-1', 'canes-2', 'lolly-1', 'lolly-2', 'gumdrops-1', 'gumdrops-2', 'gingerbread', 'candy-tree'), ...seq('enemies/gumdrop-walk', 6), ...seq('enemies/runner-walk', 7), ...seq('enemies/mint-walk', 4),
       ...from('enemies', 'gumdrop-dizzy', 'mint-crouch', 'mint-laugh', 'frosted-sit', 'frosted-up', 'frosted-rest', 'frosted-dizzy'),
     ],
+    'frostbite-caverns': [
+      'backgrounds/ice-cave', ...from('terrain', 'cave-left', 'cave-mid', 'cave-right'), ...seq('terrain/crack', 4), ...from('hazards', 'iceball', 'icicle', 'ice-flake', 'stalagmite', 'ice-saw'), ...seq('hazards/ice-spikes', 5),
+      ...from('scenery', 'glow', 'glow-lit', 'crystals-1', 'crystals-2', 'mound-1', 'mound-2', 'pillar-1', 'pillar-2', 'ruin', 'stack-1', 'stack-2', 'cave-arch', 'cave-arch-2', 'crystal-rock', 'stalagmites'), ...seq('scenery/hang', 4),
+      ...from('effects', 'gust-1', 'gust-2', 'shard-1', 'shard-2'), ...seq('enemies/bat-fly', 7), ...seq('enemies/bat-dive', 7), ...seq('enemies/crystal-walk', 7), ...seq('enemies/yeti-walk', 8), ...seq('enemies/yeti-idle', 2), ...seq('enemies/yeti-wind', 2), ...seq('enemies/yeti-laugh', 2),
+      ...from('enemies', 'bat-laugh', 'bat-shout', 'crystal-push', 'crystal-up', 'crystal-top', 'crystal-land', 'crystal-rest', 'crystal-sit', 'crystal-dizzy', 'yeti-throw', 'yeti-shock'),
+    ],
   };
 
   /*
@@ -155,7 +161,7 @@
   /** Work out once per level where things stand, and build its tall chimneys. Call after its pictures are loaded. */
   function ready(L, who) {
     hero = HEROES[who] || HEROES.rudolph; mix = {};
-    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge) && p.x0 <= x && p.x1 >= x).map(p => p.y));
+    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge || p.ice) && p.x0 <= x && p.x1 >= x).map(p => p.y));
     for (const p of L.portals) p.base = top(p.x);
     L.signs = L.checkpoints.map(top);
     L.skins = L.ground.map(([a]) => SCENES[sceneAt(L, Math.max(0, a / C.BEAT_PX))].ground);
@@ -174,16 +180,17 @@
   const warm = new Set(), far = {}, NAVY = '#101f4d';
   const TINT = {
     mountains: ['#14245a', .34, true], hills: ['#16306b', .42], forest: [NAVY, .40], 'mountains-near': ['#3a1c5e', .40], 'town-far': ['#2a1a56', .22], 'town-near': ['#1c1448', .34],
-    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40],
+    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46],
   };
   /** Get a freshly loaded picture ready for its job: scenery gets darker, dangers get their edge. */
   function polish(name, im) {
     const [dir, n] = name.split('/');
     if (dir === 'scenery' && /^(canes|lolly|gumdrops|ginger|candy)/.test(n)) far[name] = tint(im, '#54429c', .42);          // candy country: hazy violet, so red and white things in front stand out
+    else if (dir === 'scenery' && /^(glow|crystal|mound|pillar|ruin|stack|cave|stalag|hang)/.test(n)) far[name] = tint(im, '#1d1458', n === 'glow-lit' ? .25 : .56);      // deep in the cave: dark violet, so bright ice in front stands out
     else if (dir === 'scenery') far[name] = tint(im, NAVY, /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
     if (dir === 'scenery') far[name] = soften(far[name], 3.2);
     if (dir === 'backgrounds') far[n] = soften(TINT[n] ? tint(im, ...TINT[n]) : im, /^(sky|aurora)/.test(n) ? 1.8 : 4);
-    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = outline(im);
+    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal-|stalag/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice: the warm rim is a little wider there
     if (/^objects.gumdrop/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
     if (dir === 'stitched') edge[name] = shadow(im);
     if (dir === 'items') edge[name] = outline(im, '#4a1440', 0, 4);
@@ -192,7 +199,7 @@
   // Repeatable randomness: the scenery is the same on every attempt
   const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' };
+  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' };
   const SCENES = {
     forest:    { ...NIGHT, forest: 1, props: ['pine-1', 'pine-2', 'pine-3', 'pine-4', 'rock', 'pine-1'] },
     mountains: { ...NIGHT, aurora: .25, props: ['pine-4', 'rock', 'igloo', 'pine-2', 'rock'] },
@@ -216,6 +223,12 @@
     striped:   { ...CANDY, day: 1, clouds: 1, props: ['canes-1', 'gumdrops-2', 'canes-2'] },
     sugarsky:  { ...CANDY, dusk: 1, crescent: 1, late: .35, props: ['lolly-2', 'lolly-1'] },
     sweetnight: { ...CANDY, sky: 1, moon: 1, aurora: .7, late: .62, lamps: 1, props: ['gingerbread', 'canes-2', 'candy-tree', 'lolly-1', 'gumdrops-1', 'gingerbread', 'canes-1'] },
+    // Level 6, all inside the mountain. violet and aqua = the colour of the light, hang = rocks on the ceiling
+    icecave:   { ...CAVE, hang: 1, props: ['crystals-1', 'mound-1', 'stalagmites', 'glow', 'stack-1', 'cave-arch-2', 'mound-2'] },
+    grotto:    { ...CAVE, violet: 1, hang: 1, props: ['glow', 'crystals-2', 'crystal-rock', 'glow', 'crystals-1', 'stalagmites'] },
+    windcave:  { ...CAVE, aqua: 1, wind: 1, hang: 1, props: [] },
+    icehall:   { ...CAVE, aqua: .5, props: ['pillar-1', 'glow', 'pillar-2', 'ruin', 'pillar-1', 'cave-arch'] },
+    yetiden:   { ...CAVE, violet: 1, hang: 1, props: ['cave-arch', 'stack-2', 'glow', 'stalagmites', 'crystal-rock', 'ruin'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
     frosthills: { ...FROST, fair: 1, clouds: 1, props: ['bush-2', 'pine-3', 'fence-1', 'pine-4', 'bush-1'] },
@@ -223,7 +236,7 @@
     treetops:   { ...FROST, fair: 1, aurora: 1, wind: 1, props: [] },
     grove:      { ...FROST, fair: 1, aurora: .7, lamps: 1, props: ['tree-1', 'bush-1', 'tree-2', 'hut', 'tree-3', 'bush-3'] },
   };
-  const SIZE = { cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
+  const SIZE = { glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
   let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {};
@@ -279,13 +292,13 @@
 
   function sceneAt(L, b) { let cur = L.def.scenes[0]; for (const s of L.def.scenes) if (b >= s.b) cur = s; return cur.name; }
 
-  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
+  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
   function background(L, cam, time, dt, beat) {
     const b = (cam + W * .5) / C.BEAT_PX, sc = SCENES[sceneAt(L, b)];
     for (const k of LAYERS) { const want = sc[k] || 0; mix[k] = mix[k] === undefined ? want : Math.abs(want - mix[k]) < .01 ? want : mix[k] + (want - mix[k]) * Math.min(1, dt * 1.6); }
     const fade = (k, draw) => { if (mix[k] > .02) { g.globalAlpha = mix[k]; draw(); g.globalAlpha = 1; } };
     g.fillStyle = '#0d2350'; g.fillRect(0, 0, W, H);
-    if (mix.dusk < .98) strip(far.sky, .02, cam, 0, 340);
+    if (mix.dusk < .98 && mix.cave < .98) strip(far.sky, .02, cam, 0, 340);
     fade('dusk', () => strip(far['sky-dusk'], .02, cam, 0, 400));
     fade('day', () => strip(far['sky-day'], .02, cam, 0, 400));
     fade('aurora', () => strip(far.aurora, .035, cam + time * 60, 0, 300));
@@ -308,8 +321,16 @@
     fade('canyon', () => strip(far.canyon, .2, cam, G - 252, 266));
     fade('fair', () => strip(far.fairisle, .22, cam, G - 184, 206));
     fade('woods', () => strip(far.woods, .36, cam, G - 196, 218));
+    fade('cave', () => strip(far['ice-cave'], .18, cam, 20, G));
+    if (mix.hang > .02) {                                                // rocks and icicles far up on the ceiling, a little nearer than the cave wall
+      const gap = 260, left = cam * .34; g.globalAlpha = mix.hang;
+      for (let i = Math.floor((left - 300) / gap); i * gap < left + W + 300; i++) { const im = far['scenery/hang-' + (1 + Math.floor(rnd(i + 70) * 4))]; if (!im) continue; const h = 120 + rnd(i + 5) * 60, w = h * im.width / im.height; put(im, i * gap - left - w / 2 + rnd(i + 8) * 60, 34, w, h); }
+      g.globalAlpha = 1;
+    }
+    for (const [k, colour] of [['violet', 'rgba(74,22,132,.34)'], ['aqua', 'rgba(6,58,104,.40)']]) fade(k, () => { g.fillStyle = colour; g.fillRect(0, 0, W, G + 20); });
     const deep = g.createLinearGradient(0, G - 12, 0, G + 40); deep.addColorStop(0, 'rgba(9,20,52,0)'); deep.addColorStop(1, '#091434'); g.fillStyle = deep; g.fillRect(0, G - 12, W, H);
     if (mix.canyon > .02) { const syrup = g.createLinearGradient(0, G - 12, 0, G + 50); syrup.addColorStop(0, 'rgba(74,12,62,0)'); syrup.addColorStop(1, '#3d0a36'); fade('canyon', () => { g.fillStyle = syrup; g.fillRect(0, G - 12, W, H); }); }
+    if (mix.cave > .02) { const lake = g.createLinearGradient(0, G - 12, 0, H); lake.addColorStop(0, 'rgba(8,40,96,0)'); lake.addColorStop(.35, '#0a3f86'); lake.addColorStop(1, '#04163f'); fade('cave', () => { g.fillStyle = lake; g.fillRect(0, G - 12, W, H); }); }
     fade('townNear', () => strip(far['town-near'], .42, cam, G - 142, 150));
     if (mix.lamps > .02) {                                              // lamp posts joined by strings of lights
       const P = .55, step = 300, left = cam * P, lamp = far['scenery/lamp']; g.globalAlpha = mix.lamps;
@@ -320,7 +341,7 @@
       g.globalAlpha = 1;
     }
     if (mix.wind > .02) for (let i = 0; i < 4; i++) {                   // gusts blowing past high above the trees
-      const im = img['effects/wind-' + (1 + i % 2)], span = W + 460, x = span - (cam * .3 + time * (150 + i * 35) + i * 370) % span - 230; if (!im) continue;
+      const im = img[(mix.cave > .5 ? 'effects/gust-' : 'effects/wind-') + (1 + i % 2)], span = W + 460, x = span - (cam * .3 + time * (150 + i * 35) + i * 370) % span - 230; if (!im) continue;
       g.globalAlpha = mix.wind * .4; g.save(); g.translate(x, 110 + (i * 83) % 250); g.scale(-1, 1); put(im, -85, -36, 170, 170 * im.height / im.width); g.restore(); g.globalAlpha = 1;
     }
     // Trees and houses, half speed
@@ -328,10 +349,11 @@
     for (let i = Math.floor((left - 220) / gap); i * gap < left + W + 220; i++) {
       const worldB = (i * gap / P + W * .3) / C.BEAT_PX; if (worldB < 0) continue;
       const list = SCENES[sceneAt(L, worldB)].props; if (!list.length) continue;
-      const n = list[Math.floor(rnd(i) * list.length)], im = far['scenery/' + n];
+      const n = list[mix.cave > .5 ? i % list.length : Math.floor(rnd(i) * list.length)], im = far['scenery/' + n];
       if (!im) continue;
       const h = SIZE[n] * (.88 + rnd(i + 50) * .24), w = h * im.width / im.height;
-      put(im, i * gap + (rnd(i + 20) - .5) * 80 - left - w / 2, G + 8 - h, w, h);
+      const x = i * gap + (rnd(i + 20) - .5) * 80 - left - w / 2; put(im, x, G + 8 - h, w, h);
+      const lit = n === 'glow' && far['scenery/glow-lit']; if (lit) { g.globalAlpha = reduced ? .3 : .6 * Math.pow(1 - (beat / 2 - Math.floor(beat / 2)), 1.5); put(lit, x, G + 8 - h, w, h); g.globalAlpha = 1; }      // crystals light up with the music
     }
     const veil = g.createLinearGradient(0, G - 330, 0, G); veil.addColorStop(0, 'rgba(18,12,62,0)'); veil.addColorStop(.45, 'rgba(18,12,62,.22)'); veil.addColorStop(1, 'rgba(18,12,62,.34)'); g.fillStyle = veil; g.fillRect(0, G - 330, W, 340);      // quieter scenery where the action is
     if (mix.late > .02) { g.globalAlpha = mix.late * .62; g.fillStyle = '#1b0f45'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }          // evening falls over everything behind the player
@@ -369,20 +391,22 @@
         for (; x < b; x += w) row(mid, x, w + .6);
         g.restore();
       }
-      if (l && x0 > -80) row(l, x0 - 6, cap);
-      if (r && x1 < W + 80) row(r, x1 + 6 - cap, cap);
+      if (l && x0 > -30 - cap) row(l, x0 - 6, cap);
+      if (r && x1 < W + 30 + cap) row(r, x1 + 6 - cap, cap);
     }
     g.restore();
   }
 
   /** The drawing for an enemy that has just been landed on, and the one for an enemy that has just stopped the player. */
-  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', snowman: 'shock', crate: 'scared', mint: 'laugh' };
-  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4' };
-  const STEPS = { walker: 7, runner: 7, gumdrop: 6 }, HOP = { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' };          // walking drawings (the rest have 8), and the frosted gumdrop's three poses
+  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh' };
+  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4' };
+  const LOOK = { thrower: 'elf', hopper: 'crystal', bigfoot: 'yeti' }, look = m => `enemies/${LOOK[m.t] || m.t}-`;      // enemies that share their drawings with another one
+  const BALL = { ball: 'snowball-thrown' };
+  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7 }, HOP = { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' };          // walking drawings (the rest have 8), and the frosted gumdrop's three poses
 
   /** Landed on: squashed flat for a moment, then he tumbles off the screen. */
   function flattened(m, t, cam) {
-    const at = Sim.enemyAt(m, m.bonkedAt), x = at.x - cam, name = `enemies/${m.ammo ? 'elf' : m.t}-${FLAT[m.t] || 'walk-1'}`; if (x < -200 || t > 1.6) return;
+    const at = Sim.enemyAt(m, m.bonkedAt), x = at.x - cam, name = look(m) + (FLAT[m.t] || 'walk-1'); if (x < -200 || t > 1.6) return;
     const squash = t < .2, k = Math.max(0, t - .2), y = at.y + 5 - 330 * k + 1150 * k * k; if (y > H + 160) return;
     g.save(); g.translate(x + k * 130, y); if (!squash) { g.translate(0, -m.h * .3); g.rotate(k * 7); g.translate(0, m.h * .3); }
     const sy = squash ? .38 : Math.min(.85, .38 + k * 3); g.scale(1.45 - sy * .45, sy); bold(name, -m.w / 2, -m.h, m.w, m.h); g.restore();
@@ -399,10 +423,10 @@
       g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
     }
     if (m.move === 'ball') {
-      g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); bold(m.by.ammo ? 'hazards/parcel' : 'hazards/snowball-thrown', -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
+      g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); bold('hazards/' + (BALL[m.t] || m.t), -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
     }
     const hit = s.dead && (i === foe || (L.enemies[foe] && L.enemies[foe].by === m)), beat = p / C.BEAT_PX;
-    let pose, w = m.w, h = m.h, bounce = 0, smoke = 0, dir = at.dir;
+    let pose, w = m.w, h = m.h, tilt = 0, bounce = 0, smoke = 0, dir = at.dir;
     if (m.move === 'walk') {
       const n = STEPS[m.t] || 8, gone = at.step * 4 * m.range / m.every * (n === 8 ? .8 : 1), turning = Math.abs(at.x - m.x) > m.range * .94;
       pose = turning && m.t === 'walker' ? 'stand' : 'walk-' + (1 + Math.floor(gone / 11) % n);
@@ -414,22 +438,24 @@
       if (m.t === 'mint' && at.pose === 'slide' && !hit) {              // the peppermint tucks in its feet and rolls
         g.save(); g.translate(x, at.y + 4 - m.h * .46); g.rotate(-at.step / (m.h * .46)); bold('hazards/wheel', -m.h * .46, -m.h * .46, m.h * .92, m.h * .92); g.restore(); return;
       }
+    } else if (m.move === 'swoop') {                                    // flaps while he is high up, stretches out to dive, and screams just before you meet
+      const near = Math.abs(at.k); pose = near > .8 ? 'fly-' + (1 + Math.floor(time * 14) % 7) : at.k > -.3 && at.k < -.1 ? 'shout' : 'dive-' + (1 + Math.floor(time * 12) % 7); tilt = at.k * -.35;
     } else if (m.move === 'hop') pose = at.pose === 'air' ? (at.k < .12 ? 'push' : at.k < .36 ? 'up' : at.k < .68 ? 'top' : 'land') : at.k < .2 ? 'rest' : at.k > .78 ? 'push' : 'sit';
     else {
       pose = 'idle-' + (1 + Math.floor(beat) % 2);
       for (const b of m.balls || []) { const d = p - (b.x - (b.from - b.x) / b.speed); if (d > -200 && d < 120) pose = d < -90 ? 'wind-1' : d < 0 ? 'wind-2' : 'throw'; }
-      if (p > m.x - 70) pose = m.ammo ? 'idle-2' : 'shock';
+      if (p > m.x - 70) pose = m.t === 'thrower' ? 'idle-2' : 'shock';
     }
     if (hit) {                                                          // snowmen find it funny, small animals see stars
       const jolly = GLAD[m.t] !== 'dizzy'; smoke = 0; pose = GLAD[m.t] || 'laugh-' + (1 + Math.floor(time * 7) % 2); dir = -1;
-      if (jolly) bounce = Math.abs(Math.sin(time * 11)) * 5; if (m.t === 'frosty') { w = 120; h = 100; }
+      if (jolly && m.move !== 'swoop') bounce = Math.abs(Math.sin(time * 11)) * 5; if (m.t === 'frosty') { w = 120; h = 100; }
     }
     if (m.t === 'frosted' && HOP[pose]) pose = HOP[pose];
-    if (!s.dead || hit) { g.globalAlpha = .2; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, m.y + 3, w * .34, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (!s.dead || hit) { g.globalAlpha = .2; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, (m.move === 'swoop' ? G : m.y) + 3, w * .34, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     if (smoke && !s.dead) for (let i = 0; i < 4; i++) {                 // puffs from the train's funnel
       const k = (time * 1.5 + i / 4) % 1, d = img['effects/dust-3'], z = 20 + k * 30; if (d) { g.globalAlpha = (1 - k) * .75 * smoke; put(d, x - 46 + k * 80 - z / 2, at.y - 72 - k * 46 - z / 2, z, z * d.height / d.width); g.globalAlpha = 1; }
     }
-    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); bold(`enemies/${m.ammo ? 'elf' : m.t}-${pose}`, -w / 2, -h, w, h); g.restore();
+    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); if (tilt && !hit) { g.translate(0, -h / 2); g.rotate(tilt); g.translate(0, h / 2); } bold(look(m) + pose, -w / 2, -h, w, h); g.restore();
   }
 
   /** A fat gold arrowhead: this way! */
@@ -438,12 +464,34 @@
     g.beginPath(); g.moveTo(-r * .5, -r); g.lineTo(r * .5, 0); g.lineTo(-r * .5, r); g.strokeStyle = '#5a1230'; g.lineWidth = r * .95; g.stroke(); g.strokeStyle = '#ffd54a'; g.lineWidth = r * .55; g.stroke(); g.restore(); g.globalAlpha = 1;
   }
 
+  /** A bridge of ice blocks. Each cracks when he is on it and drops into the lake when he has passed. */
+  function cracking(q, cam, p) {
+    const n = Math.max(1, Math.round((q.x1 - q.x0) / 118)), w = (q.x1 - q.x0) / n, k = w / 252;
+    for (let i = 0; i < n; i++) {
+      const x0 = q.x0 + i * w, gone = p - x0 - w - 26, on = p > x0 - 14, drop = Math.max(0, gone) / C.SPEED, y = q.y - 33 * k + 60 * drop + 900 * drop * drop; if (y > H + 20) continue;
+      const im = img['terrain/crack-' + (gone > 34 ? 4 : gone > 0 ? 3 : on ? 2 : 1)], shake = on && gone <= 0 && !reduced ? Math.sin(p * .5) * 1.2 : 0; put(im, x0 - cam - 4 * k + shake, y, 266 * k, 146 * k);
+    }
+  }
+  /** An icicle on the ceiling: trembles, falls, and sticks in the ground in a puff of snow. A dark spot shows where it will land. */
+  function icicle(h, x, y, p, time) {
+    const k = Sim.fallen(h, p), soon = p - h.x + Sim.LET_GO, w = h.w, tremble = k === 0 && soon > -190 && !reduced ? Math.sin(time * 70) * 2.2 : 0, since = p - h.x + Sim.LET_GO - Sim.FALL;
+    if (soon > -260) { const z = Math.min(1, (soon + 260) / 400); g.globalAlpha = .34 * z; g.fillStyle = '#060b2a'; g.beginPath(); g.ellipse(x, h.y0 + 4, 10 + 20 * z, 3 + 4 * z, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (k > 0 && k < 1) for (let i = -1; i < 2; i++) { g.globalAlpha = .5; g.strokeStyle = '#dff4ff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + i * 15, y - h.h - 8 - Math.abs(i) * 8); g.lineTo(x + i * 15, y - h.h - 8 - 46 * k); g.stroke(); g.globalAlpha = 1; }
+    bold('hazards/icicle', x - w / 2 + tremble, y - h.h + 18, w, h.h);
+    if (since > 0 && since < 150) {                                      // it has just landed
+      const d = img['effects/dust-' + (1 + Math.floor(since / 150 * 8))]; if (d) put(d, x - 46, h.y0 - 40, 92, 92 * d.height / d.width);
+      for (let i = 0; i < 4; i++) { const t = since / C.SPEED, im = img['effects/shard-' + (1 + i % 2)], vx = (i - 1.5) * 130; if (im) { g.globalAlpha = 1 - since / 150; g.save(); g.translate(x + vx * t, h.y0 - 30 - 260 * t + 700 * t * t); g.rotate(t * 9 * (i - 1.5)); g.drawImage(im, -7, -12, 14, 24); g.restore(); g.globalAlpha = 1; } }
+    }
+  }
+
   function world(L, s, cam, time, opt, beat, p) {
+    const here = p;
     const skinAt = x => SCENES[sceneAt(L, x / C.BEAT_PX)].ground;
     L.ground.forEach(([a, b], i) => { if (b - cam > -60 && a - cam < W + 60) L.skins[i] === 'houses' ? house(a - cam, b - cam, G, 0, beat, a) : slab(a - cam, b - cam, G, false, L.skins[i]); });
     // Knitted ceiling over the flying section
     const fly = L.portals.find(p => p.mode === 'fly'), run = L.portals.find(p => p.mode === 'run');
-    if (fly && run) { const a = fly.x + 200 - cam, b = run.x - 120 - cam; if (b > -60 && a < W + 60) {
+    if (L.def.cave) slab(-400 - cam, L.length + 3000 - cam, C.CEILING, true, 'cave');       // under the mountain there is a ceiling all the way
+    else if (fly && run) { const a = fly.x + 200 - cam, b = run.x - 120 - cam; if (b > -60 && a < W + 60) {
       const skin = skinAt(fly.x + 640);
       if (skin !== 'houses') slab(a, b, C.CEILING, true, skin);
       else for (let x = a, i = 0; x < b; x += 160, i++) if (x > -170 && x < W + 10) lights(x, 52, x + 160, 52, 10, 5, i * 5, beat, 38);     // over the town the ceiling is a string of lights
@@ -453,8 +501,10 @@
       if (p.x1 < cam - 40 || p.x0 > cam + W + 40) continue;
       if (p.ledge) { slab(p.x0 - cam, p.x1 - cam, p.y, false, 'stripe'); continue; }
       if (p.hill) { slab(p.x0 - cam, p.x1 - cam, p.y, false, skinAt(p.x0), true); continue; }
+      if (p.ice) { cracking(p, cam, here); continue; }
       if (p.plank) { const im = img['terrain/plank'], n = Math.max(1, Math.round((p.x1 - p.x0) / 170)), w = (p.x1 - p.x0) / n; for (let i = 0; i < n; i++) put(im, p.x0 - cam + i * w - 2, p.y - 8, w + 4, 47); continue; }
-      if (p.roof) { house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; } put(img['terrain/platform-' + p.size], p.x0 - cam, p.y - 9, p.x1 - p.x0, 62);
+      if (p.roof) { house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; }
+      put(img['terrain/platform-' + p.size], p.x0 - cam, p.y - 9, p.x1 - p.x0, 62);
     }
     if (opt.practice) L.checkpoints.forEach((x, i) => { if (i && x > cam - 60 && x < cam + W + 60) { g.globalAlpha = i <= s.checkpoint ? 1 : .75; put(img['objects/sign'], x - cam - 42, L.signs[i] - 90, 84, 95); g.globalAlpha = 1; } });
 
@@ -478,7 +528,10 @@
     for (const h of L.hazards) {
       if (h.x < cam - 160) continue; if (h.x > cam + W + 160) break;
       const y = Sim.hazardY(h, p), x = h.x - cam;
-      if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); bold('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
+      if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); if (h.pic) { g.scale(1, -1); bold('hazards/' + h.pic, -h.w / 2, -16, h.w, h.h + 18); } else bold('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
+      else if (h.drop) icicle(h, x, y, p, time);
+      else if (h.t === 'ice-spikes') { const k = Math.max(0, Math.min(.999, (p - h.x + 5.2 * C.BEAT_PX) / (2.6 * C.BEAT_PX))), n = 'hazards/ice-spikes-' + (1 + Math.floor(k * 5)), im = img[n]; if (im) bold(n, x - im.width / 4, y + 7 - im.height / 2, im.width / 2, im.height / 2); }
+      else if (h.t === 'stalagmite') bold('hazards/stalagmite', x - h.w / 2, G + 8 - h.h, h.w, h.h);
       else if (h.t === 'stack') bold(h.pic, x - h.art.width / 4, G + 10 - h.art.height / 2, h.art.width / 2, h.art.height / 2);
       else if (h.t === 'lolly') bold(h.pink ? 'hazards/lolly-pink' : 'hazards/lolly', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
       else if (h.t === 'clock') bold('hazards/clock', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
@@ -488,7 +541,7 @@
         g.strokeStyle = '#2a0714'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -20); g.lineTo(0, top); g.stroke(); g.strokeStyle = '#f2bd45'; g.lineWidth = 3; g.setLineDash([7, 3]); g.stroke(); g.setLineDash([]);
         bold(h.pic, -h.w / 2, y - h.h, h.w, h.h); g.restore();
       }
-      else if (h.r) { g.save(); g.translate(x, y - h.h / 2); g.rotate(time * h.spin); bold('hazards/' + h.t, -h.w / 2, -h.h / 2, h.w, h.h); g.restore(); }
+      else if (h.r) { g.save(); g.translate(x, y - h.h / 2); g.rotate(time * h.spin); bold('hazards/' + (h.pic || h.t), -h.w / 2, -h.h / 2, h.w, h.h); g.restore(); }
       else bold('hazards/' + h.t, x - h.w / 2, y - h.h + 6, h.w, h.h);
     }
     for (let i = 0; i < L.enemies.length; i++) if (Math.abs(L.enemies[i].x - cam - W / 2) < W / 2 + 700) enemy(L, i, s, p, cam, time);

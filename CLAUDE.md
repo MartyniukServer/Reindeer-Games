@@ -23,7 +23,13 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
 
 ### Enemies
-Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened, the player bounces (higher when holding) and may jump once more in the air (`s.again`). Without that second jump, landings on Turbo lead straight into the next obstacle. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened, the player bounces (higher when holding) and may jump once more in the air (`s.again`). Without that second jump, landings on Turbo lead straight into the next obstacle. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), swoop (bat: dives to height `h` where you meet), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+
+### Frostbite Caverns (level 6)
+- `cave: true` in a level file = knitted ceiling over the whole level. It is the only level with two flights, so never assume one `fly` and one `run` portal.
+- Falling icicles (`drop` in `HAZARDS`): `fallen(h, x)` and `hazardY` work out the fall from the player's x. Growing ice spikes and cracking ice (`ice` platforms) are only drawn that way: the rules see full-size spikes and solid ice.
+- Everything is blue on blue here, so dangers get a wider orange rim (`polish`) and the scenery a dark violet tint.
+- `LOOK` in `render.js`: enemies that share drawings (hopper = crystal, bigfoot = yeti).
 
 ### Three speeds
 - `PACES` in `src/main.js`: Easy 1, Fast 1.25, Turbo 1.5. The number multiplies time itself (`acc += dt * pace.k`), so the course and the jumps stay identical and only tap windows shrink. The music follows.
@@ -37,7 +43,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -58,7 +64,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo. Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, three speeds, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, three speeds, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files
