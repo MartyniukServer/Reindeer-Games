@@ -1,7 +1,9 @@
 """
 Turn the full-size pieces in assets/cut into the small WebP files the game loads.
 
-    python tools/build_game_art.py --out assets/game
+    python tools/build_game_art.py --out assets/game             everything for the menus and level 1
+    python tools/build_game_art.py --out assets/game --tinsel-town   pictures for level 2
+    python tools/build_game_art.py --out some/folder --caverns       pictures for level 4, ready for when it is built
 
 Like cut_assets.py this only ever creates new files, so give it an empty folder.
 Sprites are saved at 2x the size the game draws them, so they stay sharp on phones.
@@ -120,6 +122,202 @@ def recolour_portal():
     return Image.fromarray(a)
 
 
+# ---------------------------------------------------------------- Level 4: Frostbite Caverns (made early, not used by the game yet)
+
+def gradient_sky(stops, keep_stars):
+    """The midnight knit re-dyed from top to bottom. stops: [(height 0-1, (r, g, b)), ...]"""
+    a = np.asarray(resize(load('backgrounds/sky-midnight').convert('RGB'), h=620)).astype(np.float32)
+    lum = a.mean(2); knit = nd.gaussian_filter(lum, .6) - nd.gaussian_filter(np.minimum(lum, 70), 14)   # stitches and stars only
+    y = np.linspace(0, 1, a.shape[0]); col = np.stack([np.interp(y, [s[0] for s in stops], [s[1][c] for s in stops]) for c in range(3)], 1)
+    star = np.clip((lum - 95) / 90, 0, 1) * np.interp(y, [0, keep_stars, keep_stars + .25, 1], [1, 1, 0, 0])[:, None]
+    stitch = np.clip(knit, -26, 26)[..., None] / 26
+    out = col[:, None] * (1 + stitch * .30)
+    return Image.fromarray(np.clip(out * (1 - star[..., None]) + np.array([255, 248, 226]) * star[..., None], 0, 255).astype(np.uint8))
+
+
+def cave_wall(x0, x1, dye):
+    """The ice-cave strip is tiny, so it becomes a soft far-away glow with crisp knitting laid over it."""
+    import cut_assets as c
+    s = np.asarray(load('backgrounds/strip-ice-cave').convert('RGB'))[4:96, x0:x1]
+    h = 460; im = Image.fromarray(s).resize((round(s.shape[1] * h / s.shape[0]), h), Image.BICUBIC)
+    a = nd.gaussian_filter(np.asarray(im).astype(np.float32), (7, 7, 0))
+    k = np.asarray(resize(load('backgrounds/sky-midnight').convert('RGB'), h=460)).astype(np.float32).mean(2)
+    k = np.minimum(k, 62); k = k - nd.gaussian_filter(k, 12); reps = -(-a.shape[1] // k.shape[1]); k = np.tile(k, (1, reps))[:, :a.shape[1]]
+    a = a * .62 * np.array(dye) * (1 + np.clip(k / 24, -1, 1)[..., None] * .42)
+    rgba = np.dstack([np.clip(a, 0, 255), np.full(a.shape[:2], 255)]).astype(np.uint8)
+    return Image.fromarray(c.make_seamless(rgba, overlap=range(240, 420, 12))).convert('RGB')
+
+
+def dye(im, colour, amount):
+    a = np.asarray(im).astype(np.float32).copy(); l = a[..., :3].mean(2, keepdims=True) / 255
+    a[..., :3] = a[..., :3] * (1 - amount) + np.array(colour) * (.25 + l * 1.15) * amount
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def wrap_row(width, height, pieces, bottom):
+    """Lay pieces side by side on a strip whose right edge continues at its left edge."""
+    row = Image.new('RGBA', (width, height))
+    for name, x, h, flip in pieces:
+        im = resize(load(name), h=h); im = im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+        y = height - h if bottom else 0
+        for dx in (0, -width):
+            layer = Image.new('RGBA', row.size)
+            if x + dx + im.width > 0 and x + dx < width:
+                layer.paste(im, (x + dx, y)); row.alpha_composite(layer)
+    return row
+
+
+def blue_ground():
+    """Same knitted ground in ice blue: only the red yarn changes colour."""
+    for part in ('left', 'mid', 'right'):
+        im = Image.open(os.path.join(ROOT, 'assets', 'game', 'terrain', f'ground-{part}.webp')).convert('RGBA'); a = np.asarray(im).copy()
+        hsv = np.asarray(Image.fromarray(a[..., :3]).convert('HSV')).astype(np.int32).copy()
+        red = ((hsv[..., 0] > 232) | (hsv[..., 0] < 12)) & (hsv[..., 1] > 90)
+        soft = nd.gaussian_filter(red.astype(np.float32), .8)[..., None]
+        hsv[..., 0] = 152; hsv[..., 1] = np.clip(hsv[..., 1] * .92, 0, 255); hsv[..., 2] = np.clip(hsv[..., 2] * 1.02, 0, 255)
+        blue = np.asarray(Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB'))
+        a[..., :3] = (a[..., :3] * (1 - soft) + blue * soft).astype(np.uint8)
+        save(Image.fromarray(a), f'terrain/ice-ground-{part}')
+
+
+def caverns():
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    print('frostbite caverns')
+    save(gradient_sky([(0, (44, 92, 168)), (.35, (122, 140, 200)), (.6, (244, 164, 160)), (.82, (255, 200, 130)), (1, (255, 226, 160))], .06), 'backgrounds/sky-dawn', 74)
+    save(cave_wall(380, 1000, (.62, .86, 1.0)), 'backgrounds/cave', 70)
+    save(cave_wall(900, 1500, (1.0, .80, 1.12)), 'backgrounds/cave-crystal', 70)
+    roof = wrap_row(1700, 300, [('hazards/icicle-row-01', 0, 270, 0), ('hazards/icicles-04', 440, 210, 0), ('hazards/icicles-03', 880, 290, 1), ('hazards/icicle-row-01', 1330, 220, 1)], False)
+    save(dye(roof, (34, 62, 132), .62), 'backgrounds/cave-roof', 78)
+    floor = wrap_row(1900, 380, [('scenery/rock-03', 0, 350, 0), ('hazards/boulders', 380, 200, 0), ('scenery/rock-arch', 720, 330, 0), ('scenery/rock-05', 1160, 240, 1), ('hazards/boulder', 1440, 170, 0), ('scenery/rock-03', 1600, 280, 1)], True)
+    save(dye(floor, (44, 60, 138), .55), 'backgrounds/cave-floor', 78)
+    blue_ground()
+    for i in (2, 3, 4):
+        save(resize(load(f'terrain/platform-hanging-{i:02d}'), w={2: 240, 3: 328, 4: 516}[i]), f'terrain/float-{i}')
+    for out, (src, h) in {
+        'hazards/barrel': ('hazards/barrel', 150), 'hazards/saw': ('hazards/sawblade-peppermint', 150),
+        'objects/spring': ('interactive/spring-pad', 170), 'sky/crescent': ('sky/moon-crescent', 180), 'sky/sun': ('sky/sun', 300),
+        'scenery/crag': ('scenery/rock-03', 360), 'scenery/rock-purple': ('scenery/rock-05', 190), 'scenery/arch': ('scenery/rock-arch', 330),
+        'scenery/pines': ('scenery/px-pines-snowbank', 220), 'scenery/lantern': ('scenery/lantern', 150),
+        'scenery/penguin': ('characters/penguin', 170), 'scenery/polar-bear': ('characters/polar-bear', 190), 'scenery/owl': ('characters/owl', 150),
+        'objects/mine': ('village/mine-entrance', 230),
+    }.items():
+        im = load(src); save(resize(im, h=min(h, round(im.height * 1.6))), out)
+    print(f'caverns total {total / 1e6:.2f} MB')
+
+
+# ---------------------------------------------------------------- Level 2: Tinsel Town
+# There was no rooftop artwork, so the houses are knitted here, one stitch at a time, from little letter patterns.
+
+SW, SH = 16, 14                      # one stitch in pixels (drawn at half size)
+YARN = {'r': (168, 30, 46), 'R': (122, 18, 34), 'g': (30, 104, 66), 'G': (16, 68, 44), 'b': (40, 74, 150), 'B': (24, 46, 104), 'm': (214, 150, 52), 'M': (160, 98, 30),
+        'c': (244, 230, 200), 'w': (255, 206, 96), 'W': (255, 232, 150), 'k': (96, 54, 34), 'K': (64, 34, 24), 'x': (150, 62, 48), 'X': (120, 44, 38), 'n': (30, 30, 78), 'N': (22, 22, 60), 'p': (52, 32, 92), 'P': (38, 24, 72)}
+
+
+def stitch():
+    """Light and shade of a single V-shaped stitch."""
+    y, x = np.mgrid[0:SH * 4, 0:SW * 4].astype(np.float32); x = (x + .5) / (SW * 4); y = (y + .5) / (SH * 4)
+    side = np.where(x < .5, x, 1 - x) * 2                               # 0 outer edge, 1 centre
+    best = np.zeros_like(x)
+    for k in (-1, 0, 1):                                               # neighbours above and below overlap a little
+        along = y - k - .02 - side * .42; d = (along - .30) / .40
+        lobe = np.clip(1 - d * d, 0, 1) * np.clip(1 - ((side - .5) / .56) ** 2, 0, 1); best = np.maximum(best, lobe)
+    im = Image.fromarray((np.sqrt(best) * 255).astype(np.uint8)).resize((SW, SH), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32) / 255
+
+
+def knit(rows, seed=1):
+    """Turn rows of yarn letters into a knitted picture. '.' is see-through."""
+    h, w = len(rows), len(rows[0]); assert all(len(r) == w for r in rows), [len(r) for r in rows]
+    shade = np.tile(stitch(), (h, w)); rng = np.random.default_rng(seed)
+    cell = np.array([[YARN.get(ch, (0, 0, 0)) for ch in r] for r in rows], np.float32) * rng.uniform(.93, 1.07, (h, w, 1))
+    alpha = np.array([[0 if ch == '.' else 255 for ch in r] for r in rows], np.float32)
+    glow = np.array([[ch in 'wW' for ch in r] for r in rows], np.float32)
+    big = lambda a: np.repeat(np.repeat(a, SH, 0), SW, 1)
+    g = big(glow); light = (.50 + .62 * shade) * (1 - g) + (.80 + .30 * shade) * g      # lit windows have softer shadows
+    rgb = big(cell) * light[..., None]
+    halo = nd.gaussian_filter(np.pad(g, 60, mode='wrap'), 22)[60:-60, 60:-60][..., None] * .55 * (1 - g[..., None])
+    rgb = rgb + np.array([255, 170, 70]) * halo
+    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), big(alpha)]).astype(np.uint8))
+
+
+WINDOW = ['ccccccccc', 'cwWwkwWwc', 'cWWWkWWWc', 'cwWwkwWwc', 'ckkkkkkkc', 'cwWwkwWwc', 'cWWWkWWWc', 'cwWwkwWwc', 'ccccccccc']
+
+
+def wall(main_yarn, dark, accent, seed):
+    """One beat of house: 20 stitches wide so rows of houses line up with the music."""
+    W, H = 20, 34
+    rows = [[main_yarn] * W for _ in range(H)]
+    def put(y, x, art):
+        for j, line in enumerate(art):
+            for i, ch in enumerate(line):
+                if ch != ' ' and 0 <= y + j < H: rows[y + j][(x + i) % W] = ch
+    zig = lambda y, c: [rows[y + [0, 1, 2, 1][x % 4]].__setitem__(x, c) for x in range(W)]
+    for x in range(W): rows[8][x] = rows[22][x] = dark
+    zig(9, accent)
+    put(12, 5, WINDOW)
+    for x in (1, 17): put(15, x - 1, [' c ', 'ccc', ' c '])
+    zig(24, accent); put(29, 5, WINDOW)
+    for x in (1, 17): put(31, x - 1, [' c ', 'ccc', ' c '])
+    return knit([''.join(r) for r in rows], seed)
+
+
+def snow_of(im, depth):
+    """Lift just the snow off the top of a piece: the pale yarn that is joined to the top edge."""
+    a = np.asarray(im.convert('RGBA')).astype(np.float32); rgb, al = a[..., :3], a[..., 3]
+    pale = (rgb.min(2) > 92) & ((rgb.max(2) - rgb.min(2)) < 88) & (al > 60); pale[depth:] = False
+    pale = nd.binary_closing(np.pad(pale, 8), iterations=5)[8:-8, 8:-8] & (al > 20); pale[depth:] = False
+    lab, n = nd.label(pale); keep = np.isin(lab, np.unique(lab[:max(6, depth // 3)])) & (lab > 0)
+    keep = nd.binary_fill_holes(keep)
+    yarn = (rgb.max(2) - rgb.min(2) > 96) | (rgb.min(2) < 40)                     # leftover red or dark specks
+    keep &= ~nd.binary_dilation(yarn & (np.arange(len(a))[:, None] > depth * .5), iterations=1)
+    a[..., 3] = al * np.clip(nd.gaussian_filter(keep.astype(np.float32), 1.1) * 1.5 - .25, 0, 1)
+    return Image.fromarray(a.astype(np.uint8)).crop((0, 0, im.width, depth))
+
+
+def house_row(width, height, seed):
+    """Far-away street of peaked knitted houses with their lights on. The right edge continues at the left."""
+    rng = np.random.default_rng(seed); cols, rows_n = width // SW, height // SH
+    grid = [['.'] * cols for _ in range(rows_n)]; x = 0
+    sizes = []
+    while sum(sizes) < cols: sizes.append(int(rng.choice([11, 13, 15, 17])))
+    sizes[-1] -= sum(sizes) - cols
+    if sizes[-1] < 9: sizes[-2] += sizes.pop()
+    for i, w in enumerate(sizes):
+        body = 'npNP'[i % 4]; tall = int(rng.integers(8, rows_n - w // 2 - 3)); top = rows_n - tall
+        for y in range(top, rows_n):
+            for c in range(x, x + w): grid[y][c] = body
+        for k in range(w // 2 + 1):                                    # snowy peak
+            for c in range(x + k, x + w - k):
+                y = top - 1 - k
+                if 0 <= y: grid[y][c] = 'c' if k > w // 2 - 3 or c in (x + k, x + k + 1, x + w - k - 1, x + w - k - 2) else body
+        for wy in range(top + 1, rows_n - 3, 5):                       # windows
+            for wx in range(x + 2, x + w - 3, 4):
+                if rng.random() < .72:
+                    for j in range(3):
+                        for c in range(2): grid[wy + j][wx + c] = 'w' if j else 'W'
+        x += w
+    return knit([''.join(r) for r in grid], seed)
+
+
+def tinsel_town():
+    print('tinsel town')
+    save(gradient_sky([(0, (26, 18, 66)), (.35, (70, 34, 108)), (.62, (168, 62, 118)), (.85, (240, 128, 96)), (1, (255, 176, 110))], .42), 'backgrounds/sky-dusk', 74)
+    for n, (a, b, c) in enumerate([('r', 'R', 'c'), ('g', 'G', 'm'), ('b', 'B', 'c'), ('m', 'M', 'r')], 1):
+        save(wall(a, b, c, n), f'town/wall-{n}', 82)
+    for part in ('left', 'mid', 'right'):
+        g = Image.open(os.path.join(ROOT, 'assets', 'game', 'terrain', f'ground-{part}.webp')); save(snow_of(g, 92), f'town/snow-{part}')
+    brick = [''.join('c' if (y % 3 == 2 or (x + (0 if (y // 3) % 2 else 3)) % 5 == 4) else ('x' if (x * 7 + y // 3 * 5) % 3 else 'X') for x in range(10)) for y in range(30)]
+    save(knit(brick, 9), 'town/chimney', 82)
+    save(snow_of(load('hazards/barrel'), 84), 'town/chimney-snow')
+    for i, k in enumerate((1, 2, 4, 8), 1): save(resize(load(f'collectibles/ornament-{k:02d}'), h=260), f'town/ornament-{i}')
+    save(resize(load('scenery/wreath-emb'), h=120), 'town/wreath'); save(resize(load('hazards/barrel'), h=150), 'hazards/barrel')
+    save(resize(load('sky/moon-crescent'), h=180), 'sky/crescent'); save(resize(load('characters/santa-sleigh'), h=159), 'sky/sleigh')
+    save(house_row(1920, 406, 5), 'backgrounds/town-far', 74)
+    near = wrap_row(1800, 300, [('scenery/tree-decorated-01', 0, 270, 0), ('village/px-cabin', 190, 220, 0), ('village/cabin', 520, 200, 0), ('scenery/tree-decorated-05', 900, 250, 0), ('village/workshop-and-barn', 1090, 190, 0), ('scenery/pine-03', 1640, 230, 0)], True)
+    save(near, 'backgrounds/town-near', 78)
+    print(f'tinsel town total {total / 1e6:.2f} MB')
+
+
 def main():
     print('rudolph')
     animate_by_head('run', 8, 'run', .64, (228, 70, 140, 100), (330, 250), (190, 62))
@@ -188,4 +386,4 @@ def main():
 if __name__ == '__main__':
     if '--out' in sys.argv:
         OUT = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
-    main()
+    (caverns if '--caverns' in sys.argv else tinsel_town if '--tinsel-town' in sys.argv else main)()

@@ -1,0 +1,17 @@
+{
+  "name": "Reindeer Dash",
+  "short_name": "Reindeer Dash",
+  "description": "Tap to jump, hold to fly. Help Rudolph dash to the finish!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c1a3d",
+  "theme_color": "#0c1a3d",
+  "categories": ["games", "kids"],
+  "icons": [
+    { "src": "assets/game/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/game/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/game/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

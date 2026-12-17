@@ -12,8 +12,12 @@
 <meta property="og:description" content="Tap to jump, hold to fly. Help Rudolph dash to the finish!">
 <meta property="og:image" content="https://martyniukserver.github.io/Reindeer-Games/assets/game/screens/share.jpg">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/game/items/star.webp?v=1">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/game/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/game/icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Reindeer Dash">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="stage">
@@ -30,34 +34,42 @@
     <div id="loading"><p>Knitting the sweaters…</p><div class="bar"><i id="loadFill"></i></div></div>
     <div id="menu" hidden>
       <p id="best"></p>
-      <div class="row"><button id="play" class="go">▶ PLAY</button><button id="practice" class="alt">Practice</button></div>
+      <div class="row"><button id="play" class="go">▶ PLAY</button><a class="btn alt" href="classic.html#santa">🎅 Santa Delivery</a></div>
       <div class="row">
-        <a class="btn small" href="classic.html#santa">🎅 Santa Delivery</a>
         <button class="small" data-toggle="music"></button><button class="small" data-toggle="sound"></button>
         <button id="full" class="small alt" hidden>⛶ Full screen</button>
+        <button id="install" class="small alt" hidden>📲 Add to phone</button>
       </div>
+      <p id="tip" hidden></p>
     </div>
+  </section>
+
+  <section id="levels" class="screen" hidden>
+    <h2>Pick a level</h2>
+    <div id="cards"></div>
+    <button id="back" class="small">⌂ Title</button>
   </section>
 
   <section id="crash" class="screen" hidden aria-live="polite"><h2 id="crashTitle"></h2><p id="crashInfo"></p><p id="crashTip" class="tip"></p></section>
 
   <section id="pause" class="screen" hidden><div class="card">
     <h2>Paused</h2><p id="pauseInfo"></p>
-    <div class="row"><button id="resume" style="--c:var(--green)">▶ Keep going</button><button id="again" class="alt">↻ Start over</button><button id="home1">⌂ Home</button></div>
+    <div class="row"><button id="resume" style="--c:var(--green)">▶ Keep going</button><button id="again" class="alt">↻ Start over</button><button id="home1">⌂ Levels</button></div>
     <div class="row" style="margin-top:14px"><button class="small" data-toggle="music"></button><button class="small" data-toggle="sound"></button></div>
   </div></section>
 
   <section id="win" class="screen" hidden><div class="card">
     <img id="medal" alt="Medal"><h2 id="winTitle"></h2><p id="winInfo"></p><p id="winTip"></p>
-    <div class="row"><button id="replay" style="--c:var(--green)">▶ Play again</button><button id="home2" class="alt">⌂ Home</button></div>
+    <div class="row"><button id="next" style="--c:var(--green)"></button><button id="replay" class="alt">↻ Play again</button><button id="home2">⌂ Levels</button></div>
   </div></section>
 
   <p id="rotate" class="on">↻ Turn your phone sideways for a bigger view</p>
 </main>
-<script src="src/sim.js?v=1"></script>
-<script src="levels/snowflake-summit.js?v=1"></script>
-<script src="src/audio.js?v=1"></script>
-<script src="src/render.js?v=1"></script>
-<script src="src/main.js?v=1"></script>
+<script src="src/sim.js?v=2"></script>
+<script src="levels/snowflake-summit.js?v=2"></script>
+<script src="levels/tinsel-town.js?v=2"></script>
+<script src="src/audio.js?v=2"></script>
+<script src="src/render.js?v=2"></script>
+<script src="src/main.js?v=2"></script>
 </body>
 </html>

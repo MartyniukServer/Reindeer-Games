@@ -3,21 +3,24 @@
   'use strict';
   const $ = id => document.getElementById(id), C = Sim.C;
   const query = new URLSearchParams(location.search), DEBUG = query.has('debug');
-  const level = window.Levels[0], L = Sim.build(level);
+  const worlds = window.Levels.map(def => Sim.build(def));
+  let L = worlds[0], level = L.def;
 
   // ---- saved on this device only. If storage is blocked the game still works.
   const KEY = 'reindeerDash.v1';
   let save = { best: {}, music: true, sound: true };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* private mode */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
-  const record = () => save.best[level.id] = save.best[level.id] || { percent: 0, practice: 0, stars: 0, gifts: 0, wins: 0 };
+  const record = (id = level.id) => save.best[id] = save.best[id] || { percent: 0, practice: 0, stars: 0, gifts: 0, wins: 0 };
+  const medalFor = (w, stars, gifts) => stars >= w.stars.length * .9 && gifts === 3 ? 'medal-gold' : stars >= w.stars.length * .6 ? 'medal-silver' : 'medal-bronze';
 
   let state = 'loading', s = Sim.create(L), practice = false, attempt = 0, crashes = 0, checkpoint = null;
   let held = false, pressed = false, acc = 0, last = 0, clock = 0, endedAt = 0, starRun = 0;
 
   const percent = () => Math.min(100, Math.floor(s.x / L.length * 100));
-  const show = name => { for (const p of document.querySelectorAll('.screen')) p.hidden = p.id !== name; $('hud').hidden = !(name === null || name === 'crash'); };
+  const show = name => { for (const p of document.querySelectorAll('.screen')) p.hidden = p.id !== name; $('hud').hidden = !(name === null || name === 'crash'); $('rotate').hidden = name === 'levels' || name === 'win'; };
 
+  function choose(i) { L = worlds[i] || worlds[0]; level = L.def; s = Sim.create(L); View.ready(L); Sound.score(level.music); }
   function begin(isPractice) {
     practice = isPractice; attempt = 0; crashes = 0; checkpoint = null; restart();
   }
@@ -36,8 +39,25 @@
   }
   function home() { state = 'title'; Sound.stop(); s = Sim.create(L); checkpoint = null; title(); show('title'); }
   function title() {
-    const r = record();
-    $('best').textContent = r.wins ? `★ Finished!  Best: ${r.stars}/${L.stars.length} stars, ${r.gifts}/3 presents` : r.percent ? `Best so far: ${r.percent}%` : 'Help Rudolph dash to the finish!';
+    const won = worlds.filter(w => record(w.def.id).wins).length, stars = worlds.reduce((n, w) => n + record(w.def.id).stars, 0), all = worlds.reduce((n, w) => n + w.stars.length, 0);
+    $('best').textContent = won ? `★ ${stars}/${all} stars   •   ${won} of ${worlds.length} levels finished` : 'Help Rudolph dash to the finish!';
+  }
+
+  /** The level picker: one picture card per level file, so a new level shows up here by itself. */
+  function levels() {
+    state = 'title'; const box = $('cards'); box.textContent = '';
+    const add = (parent, tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; parent.append(e); return e; };
+    worlds.forEach((w, i) => {
+      const r = record(w.def.id), card = add(box, 'div', 'level'), go = add(card, 'button', 'pic');
+      go.style.backgroundImage = `url(assets/game/screens/level-${w.def.id}.webp?v=1)`; go.setAttribute('aria-label', `Play ${w.def.name}`);
+      add(go, 'b', 'num', String(i + 1));
+      if (r.wins) { const m = add(go, 'img', 'won'); m.src = `assets/game/ui/${medalFor(w, r.stars, r.gifts)}.webp?v=1`; m.alt = 'Medal'; }
+      add(go, 'span', 'name', w.def.name);
+      add(card, 'p', '', r.wins ? `★ ${r.stars}/${w.stars.length}   🎁 ${r.gifts}/3` : r.percent ? `Best so far: ${r.percent}%` : 'New!');
+      const row = add(card, 'div', 'row'), play = add(row, 'button', 'small go2', '▶ Play'), prac = add(row, 'button', 'small alt', 'Practice');
+      press(go, () => { choose(i); begin(false); }, true); press(play, () => { choose(i); begin(false); }, true); press(prac, () => { choose(i); begin(true); }, true);
+    });
+    show('levels');
   }
   function pause() { if (state !== 'play') return; state = 'paused'; held = false; Sound.pause(); $('pauseInfo').textContent = `${practice ? 'Practice' : 'Attempt ' + attempt}  •  ${percent()}%`; show('pause'); }
   function resume() { if (state !== 'paused') return; state = 'play'; held = pressed = false; show(null); Sound.resume(); }
@@ -56,13 +76,14 @@
     if (practice) r.practice = 100;
     else { r.percent = 100; r.wins++; r.stars = Math.max(r.stars, n); r.gifts = Math.max(r.gifts, s.gifts.size); }
     store(); state = 'won'; endedAt = clock; Sound.stop(); Sound.play('win');
-    const medal = practice ? 'trophy' : n >= all * .9 && s.gifts.size === 3 ? 'medal-gold' : n >= all * .6 ? 'medal-silver' : 'medal-bronze';
+    const medal = practice ? 'trophy' : medalFor(L, n, s.gifts.size), next = worlds[worlds.indexOf(L) + 1];
     setTimeout(() => {
       if (state !== 'won') return;
       $('medal').src = `assets/game/ui/${medal}.webp?v=1`;
       $('winTitle').textContent = practice ? 'Practice complete!' : 'You did it!';
       $('winInfo').textContent = `★ ${n}/${all} stars    🎁 ${s.gifts.size}/3 presents`;
-      $('winTip').textContent = practice ? 'Now try the full run with PLAY!' : medal === 'medal-gold' ? `Gold medal! Finished on attempt ${attempt}.` : `Attempt ${attempt}. Get 90% of the stars and all 3 presents for gold!`;
+      $('winTip').textContent = practice ? 'Now try the full run!' : medal === 'medal-gold' ? `Gold medal! Finished on attempt ${attempt}.` : `Attempt ${attempt}. Get 90% of the stars and all 3 presents for gold!`;
+      $('next').hidden = !next || practice; if (next) $('next').textContent = `${next.def.name} ▶`;
       show('win');
     }, 1700);
   }
@@ -119,7 +140,7 @@
   stage.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; e.preventDefault(); down(); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, up);
   for (const n of ['contextmenu', 'selectstart', 'dragstart']) stage.addEventListener(n, e => e.preventDefault());
-  stage.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  stage.addEventListener('touchmove', e => { if (!e.target.closest('#levels')) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', e => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       if (state === 'title' || state === 'won' || state === 'paused') return;   // let Space press the focused button
@@ -130,26 +151,44 @@
   addEventListener('blur', up);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
-  const click = (id, fn) => $(id).addEventListener('click', () => { Sound.unlock(); Sound.play('click'); document.activeElement?.blur(); fn(); });
-  click('play', () => begin(false)); click('practice', () => begin(true));
-  click('pauseBtn', pause); click('resume', resume); click('again', () => { Sound.resume(); checkpoint = null; restart(); });
-  click('home1', () => { Sound.resume(); home(); }); click('home2', home); click('replay', () => { checkpoint = null; begin(false); });
+  /** Buttons. big = starts or resumes play, so it is also the moment to fill the phone's screen. */
+  const press = (el, fn, big) => el.addEventListener('click', () => { Sound.unlock(); Sound.play('click'); if (big) fill(); document.activeElement?.blur(); fn(); });
+  const click = (id, fn, big) => press($(id), fn, big);
+  click('play', levels); click('back', home);
+  click('pauseBtn', pause); click('resume', resume, true); click('again', () => { Sound.resume(); checkpoint = null; restart(); }, true);
+  click('home1', () => { Sound.resume(); Sound.stop(); levels(); }); click('home2', levels); click('replay', () => begin(false), true);
+  click('next', () => { choose(worlds.indexOf(L) + 1); begin(false); }, true);
+
+  // ---- full screen. Browsers only allow it during a tap, so pressing Play does it.
+  const root = document.documentElement, touch = matchMedia('(pointer: coarse)').matches, apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  const askFull = root.requestFullscreen || root.webkitRequestFullscreen, isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const canFull = touch && !installed && !!askFull && (document.fullscreenEnabled || document.webkitFullscreenEnabled) === true;
+  async function fill(force) {
+    if (!canFull || isFull() || (save.full === false && !force)) return;
+    try { await askFull.call(root, { navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape'); } catch (e) { /* the phone said no: play on in the normal page */ }
+  }
+  const fullButton = () => { $('full').textContent = isFull() ? '⛶ Exit full screen' : '⛶ Full screen'; };
+  $('full').hidden = !canFull; fullButton();
+  $('full').addEventListener('click', () => { const on = !isFull(); save.full = on; store(); if (on) fill(true); else (document.exitFullscreen || document.webkitExitFullscreen).call(document); });
+  for (const n of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(n, () => { fullButton(); if (!isFull()) pause(); });   // Back button or swipe: wait for the player
+  // Home-screen icon: opens like an app, always full screen
+  let install = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); install = e; $('install').hidden = false; });
+  addEventListener('appinstalled', () => { $('install').hidden = true; });
+  $('install').addEventListener('click', async () => { if (!install) return; install.prompt(); await install.userChoice; install = null; $('install').hidden = true; });
+  if (touch && !installed && !canFull) { $('tip').hidden = false; $('tip').textContent = apple ? 'For full screen: tap Share, then Add to Home Screen' : 'For full screen: open this page in Chrome'; }
+
   function toggles() {
     for (const b of document.querySelectorAll('[data-toggle]')) { const on = save[b.dataset.toggle]; b.setAttribute('aria-pressed', on); b.textContent = (b.dataset.toggle === 'music' ? '♫ Music ' : '🔔 Sounds ') + (on ? 'on' : 'off'); }
     Sound.set(save.music, save.sound);
   }
   for (const b of document.querySelectorAll('[data-toggle]')) b.addEventListener('click', () => { Sound.unlock(); save[b.dataset.toggle] = !save[b.dataset.toggle]; store(); toggles(); });
-  const full = $('full');
-  if (matchMedia('(pointer: coarse)').matches && document.documentElement.requestFullscreen) {
-    full.hidden = false;
-    full.addEventListener('click', () => document.documentElement.requestFullscreen().then(() => screen.orientation?.lock?.('landscape')).catch(() => {}));
-  }
-
   // ---- testing: window.__game.replay(solution) plays a recorded winning run
   let robot = null;
   window.__game = {
-    get state() { return { state, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, attempt, practice, fps: View.fps }; },
-    replay(sol, inPractice) { let i = 0; begin(!!inPractice); robot = { next() { const a = sol.actions[Math.floor(i / sol.every)] === '1', first = i % sol.every === 0; i++; return { held: a, pressed: a && first && s.mode === 'run' }; } }; },
+    get state() { return { state, level: level.id, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, attempt, practice, fps: View.fps }; },
+    replay(sol, inPractice) { let i = 0; choose(worlds.findIndex(w => w.def.id === sol.level)); begin(!!inPractice); robot = { next() { const a = sol.actions[Math.floor(i / sol.every)] === '1', first = i % sol.every === 0; i++; return { held: a, pressed: a && first && s.mode === 'run' }; } }; },
     stopRobot() { robot = null; },
     /** Move the game on by this many seconds at once (used when the browser pauses hidden pages). */
     skip(sec) { for (let i = 0; i < sec * 60; i++) advance(1 / 60); return this.state; },
@@ -157,6 +196,6 @@
 
   View.init($('game'));
   const fit = () => View.resize();
-  addEventListener('resize', fit); fit(); toggles(); requestAnimationFrame(tick);
-  View.load(p => { $('loadFill').style.transform = `scaleX(${p})`; }).then(() => { state = 'title'; title(); $('loading').hidden = true; $('menu').hidden = false; $('play').focus({ preventScroll: true }); if (query.has('seek')) begin(query.has('practice')); });
+  addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('game')); fit(); toggles(); requestAnimationFrame(tick);
+  View.load(p => { $('loadFill').style.transform = `scaleX(${p})`; }).then(() => { state = 'title'; title(); $('loading').hidden = true; $('menu').hidden = false; $('play').focus({ preventScroll: true }); choose((+query.get('level') || 1) - 1); if (query.has('seek')) begin(query.has('practice')); });
 })();

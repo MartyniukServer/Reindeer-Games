@@ -12,12 +12,13 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | File | Job |
 |---|---|
 | `src/sim.js` | Rules and physics only. Fixed 120 steps a second. Runs in the browser and in Node. Returns events (jump, land, star, portal, crash, win) |
-| `levels/snowflake-summit.js` | The level as data, placed in musical beats (120 BPM, 160 px per beat) |
-| `src/render.js` | Canvas drawing. Reads the sim, never changes it. World is always 540 units tall |
-| `src/audio.js` | All sound is synthesized. Public-domain carols, scheduled from the player's beat |
-| `src/main.js` | Loop, input, menus, saving (`localStorage` key `reindeerDash.v1`) |
+| `levels/*.js` | One file per level, as data placed in musical beats (120 BPM, 160 px per beat). Script order in `index.html` is the level order; the picker builds itself from them |
+| `src/render.js` | Canvas drawing. Reads the sim, never changes it. World is always 540 units tall. Scenes are layer strengths that crossfade; `View.ready(level)` must run for each level |
+| `src/audio.js` | All sound is synthesized. Public-domain carols in `SONGS`; each level lists which parts play when (`music`) |
+| `src/main.js` | Loop, input, menus, level picker, full screen, saving (`localStorage` key `reindeerDash.v1`) |
+| `manifest.json` | Makes "Add to phone" / Add to Home Screen open full screen, sideways |
 | `classic.html` | The previous game (3 old courses + Santa Delivery) unchanged except a Back link. `#santa` starts Santa mode. Uses the SVGs in `assets/{backgrounds,characters,collectibles,obstacles,portals,terrain}` |
-| `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution.json` |
+| `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution-<level id>.json`. One level only: `node tests/solve.js tinsel` |
 | `tests/checkpoints.js` | Proves practice checkpoints never trap the player |
 
 ### Artwork pipeline
@@ -30,10 +31,11 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Hazards get their dark edge and warm glow in `render.js` (`outline`), not in the files.
 
 ## Testing helpers
-- `?debug=1` hitboxes, beat, frame rate. `?seek=90` start at beat 90 (add `&practice=1`).
-- Console: `__game.replay(await (await fetch('tests/solution.json')).json())` plays a winning run. `__game.skip(5)` moves on 5 seconds. `__game.state` reports.
+- `?debug=1` hitboxes, beat, frame rate. `?level=2&seek=90` start level 2 at beat 90 (add `&practice=1`).
+- Console: `__game.replay(await (await fetch('tests/solution-tinsel-town.json')).json())` plays a winning run. `__game.skip(5)` moves on 5 seconds. `__game.state` reports.
 
 ## Gotchas
+- Full screen only works from a tap, so Play, Resume and Next all ask for it. iPhone Safari cannot do it at all: those players get the Add to Home Screen tip instead. Chrome's `--headless=new` always refuses full screen; test it with Playwright's `chrome-headless-shell`.
 - The art tools never overwrite. To rebuild, move the old output folder away first. Reason: Acronis Active Protection treats a script that rewrites many pictures as ransomware and freezes it.
 - Browsers pause animation in hidden tabs, so use `__game.skip` for automated checks.
 - Source sheets 16, 17 and 42 were not cut (duplicates / cream-paper reference sheets). Sheets 10, 11, 38, 45, 46, 47, 48 are mock-ups; 46 is the title screen.

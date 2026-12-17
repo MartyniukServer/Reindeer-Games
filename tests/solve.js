@@ -1,10 +1,11 @@
 /*
- * A robot player. Run:  node tests/solve.js
+ * A robot player. Run:  node tests/solve.js            (all levels)
+ *                      node tests/solve.js tinsel     (only levels whose file name contains "tinsel")
  *
  * It tries every sensible choice (tap or not, hold or not) all the way through each level.
  *  - proves the level CAN be finished, or says exactly where it is impossible
  *  - measures how forgiving each jump is: how long the window to tap is, in milliseconds
- *  - writes tests/solution.json, a set of button presses that wins, for replaying in a browser
+ *  - writes tests/solution-<level>.json, a set of button presses that wins, for replaying in a browser
  */
 const fs = require('fs'), path = require('path');
 const Sim = require('../src/sim.js');
@@ -17,7 +18,7 @@ function advance(s, action) {          // action: 1 = tap/hold, 0 = nothing
   for (let i = 0; i < EVERY; i++) Sim.step(n, { held: !!action, pressed: !!action && i === 0 && n.mode === 'run' });
   return n;
 }
-const key = s => s.mode === 'fly' ? `f${Math.round(s.y / 3)},${Math.round(s.v / 20)}` : `r${Math.round(s.y)},${Math.round(s.v / 10)},${s.grounded ? 1 : 0},${Math.round(s.air * 30)},${Math.round(Math.max(0, s.buffer) * 30)}`;
+const key = s => s.mode === 'fly' ? `f${Math.round(s.y / 3)},${Math.round(s.v / 20)}` : `r${Math.round(s.y / 2)},${Math.round(s.v / 20)},${s.grounded ? 1 : 0},${Math.round(s.air * 30)},${Math.round(Math.max(0, s.buffer) * 30)}`;
 
 function solve(level) {
   const L = Sim.build(level);
@@ -43,6 +44,7 @@ function solve(level) {
     }
     if (won) { layers.push(next); return { L, layers, won }; }
     if (!next.size) return { L, layers, furthest };
+    for (const n of layer.values()) n.s.stars = n.s.gifts = null;     // only the newest layer needs its star list: saves gigabytes
     layer = next; layers.push(next);
   }
 }
@@ -58,20 +60,20 @@ function tapWindows(L, layers) {
   const out = [];
   let i = 0;
   while (i < layers.length) {
-    let good = 0, first = null, last = null;
+    let good = 0, first = null, last = null, must = false;
     for (; i < layers.length; i++) {
       const g = [...layers[i].values()].find(n => n.s.grounded && n.s.mode === 'run' && n.safe);
-      if (!g) { if (good) break; continue; }
+      if (!g) { if (good) { must = true; break; } continue; }   // out of road: he had to jump by now
       const jumpOk = layers[i + 1]?.get(key(advance(g.s, 1)))?.safe;
       if (jumpOk) { good++; first = first ?? g.s.x; last = g.s.x; } else if (good) break;
     }
-    if (good) out.push({ from: first, to: last, ms: Math.round(good * EVERY * C.STEP * 1000) });
+    if (good && must) out.push({ from: first, to: last, ms: Math.round(good * EVERY * C.STEP * 1000) });
   }
   return out;
 }
 
 let failed = false;
-for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f => f.endsWith('.js'))) {
+for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f => f.endsWith('.js') && f.includes(process.argv[2] || ''))) {
   const level = require('../levels/' + file), t0 = Date.now();
   const r = solve(level);
   if (!r.won) { failed = true; console.log(`FAIL ${level.name}: impossible after beat ${beat(r.furthest)}`); continue; }
@@ -85,6 +87,6 @@ for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f
   // Room to spare while flying: spread of safe heights at each gate
   const fly = r.layers.map(l => { const ys = [...l.values()].filter(n => n.safe && n.s.mode === 'fly').map(n => n.s.y); return ys.length ? { x: [...l.values()][0].s.x, room: Math.max(...ys) - Math.min(...ys) } : null; }).filter(Boolean).sort((a, b) => a.room - b.room);
   if (fly.length) console.log(`     narrowest flying spot: beat ${beat(fly[0].x)} with ${Math.round(fly[0].room)}px of room`);
-  fs.writeFileSync(path.join(__dirname, 'solution.json'), JSON.stringify({ level: level.id, every: EVERY, actions: acts.join('') }));
+  fs.writeFileSync(path.join(__dirname, `solution-${level.id}.json`), JSON.stringify({ level: level.id, every: EVERY, actions: acts.join('') }));
 }
 process.exit(failed ? 1 : 0);

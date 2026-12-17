@@ -28,6 +28,10 @@
       { from: 94, to: 106, text: 'HOLD to fly up  •  LET GO to drop' },
       { from: 150, to: 154, text: 'Back to running... final sprint!' },
     ],
+    music: [
+      { at: 0, song: 'jingle-verse' }, { at: 64, song: 'jingle-chorus' },
+      { at: 96, song: 'jingle-verse', skip: 8, style: 'musicbox' }, { at: 152, song: 'jingle-chorus', style: 'big' },
+    ],
     scenes: [
       { b: 0, name: 'forest' }, { b: 35, name: 'mountains' }, { b: 64, name: 'village' },
       { b: 97, name: 'aurora' }, { b: 123, name: 'canyon' }, { b: 151, name: 'finale' },

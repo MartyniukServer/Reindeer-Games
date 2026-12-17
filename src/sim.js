@@ -35,6 +35,10 @@
     'boulder':      { w: 92, h: 60, boxes: [[0, 0, 52, 42]] },
     'candy-cane':   { w: 58, h: 95, boxes: [[-8, 0, 16, 66], [4, 52, 24, 22]] },
     'snowflake':    { w: 92, h: 92, r: 32, spin: 1.6 },
+    'barrel':       { w: 57, h: 74, boxes: [[0, 0, 38, 54]] },
+    'chimney':      { w: 60, h: 66, boxes: [[0, 0, 42, 48]] },
+    'ornament':     { w: 78, h: 100, r: 31, up: 39 },               // hangs on a string; h in the level = height of its bottom
+    'ornament-big': { w: 106, h: 136, r: 43, up: 53 },
     'peppermint':   { w: 64, h: 64, r: 23, spin: -3 },
   };
   const PLATFORM_W = { 1: 72, 2: 120, 3: 164, 4: 258 };
@@ -54,6 +58,13 @@
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2;
         if (bottom < C.GROUND - 20) L.hazards.push(tallSpike(x, C.GROUND, C.GROUND - bottom, 1));
         if (top > C.CEILING + 20) L.hazards.push(tallSpike(x, C.CEILING, top - C.CEILING, -1));
+      } else if (e.t === 'chimneys') {
+        // Flying gate: a tall chimney from below, a big ornament hanging from above, e.y is the middle of the opening
+        const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, o = HAZARDS['ornament-big'];
+        if (bottom < C.GROUND - 20) L.hazards.push({ t: 'stack', x, y: C.GROUND, y0: C.GROUND, w: 80, h: C.GROUND - bottom, sway: 0, boxes: [[0, 0, 60, C.GROUND - bottom - 6]] });
+        if (!e.open) L.hazards.push({ t: 'ornament-big', x, y: top, ...o, y0: top, sway: e.sway || 0, swayBeats: e.swayBeats || 4 });
+      } else if (e.t === 'roof') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, roof: e.c || 1 });
       } else if (e.t === 'platform') {
         L.platforms.push({ x0: x, x1: x + PLATFORM_W[e.size], y: base, size: e.size });
       } else if (e.t === 'gap') L.gaps.push([x, x + px(e.w)]);
@@ -93,7 +104,7 @@
   function touches(b, h, x) {
     const y = hazardY(h, x);
     if (h.r) {
-      const cx = h.x, cy = y - h.h / 2;
+      const cx = h.x, cy = y - (h.up || h.h / 2);
       const dx = cx - Math.max(b.l, Math.min(cx, b.r)), dy = cy - Math.max(b.t, Math.min(cy, b.b));
       return dx * dx + dy * dy < h.r * h.r;
     }
@@ -138,7 +149,7 @@
       let floor = null;
       if (s.v >= 0) {
         if (overGround(L, s.x) && was <= C.GROUND + 14 && s.y >= C.GROUND) floor = C.GROUND;
-        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + 6 && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
+        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
       }
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
