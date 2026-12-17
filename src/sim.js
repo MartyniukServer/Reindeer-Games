@@ -40,19 +40,72 @@
     'ornament':     { w: 78, h: 100, r: 31, up: 39 },               // hangs on a string; h in the level = height of its bottom
     'ornament-big': { w: 106, h: 136, r: 43, up: 53 },
     'peppermint':   { w: 64, h: 64, r: 23, spin: -3 },
+    'snowball-giant': { w: 92, h: 88, r: 36, spin: -1.1 },
   };
+  /*
+   * Enemies. Where one is depends only on how far the player has come (p), never on chance or on a clock,
+   * so each is in the same place on every attempt and tests/solve.js can prove the level is fair.
+   * b in the level file is where player and enemy MEET; everything before and after is worked out from that.
+   *   walk   back and forth on one spot            slide  waits, then comes at you along the ground
+   *   hop    up and down on the beat               throw  stands still and throws snowballs
+   */
+  const ENEMIES = {
+    walker:  { move: 'walk', w: 100, h: 85, boxes: [[0, 0, 34, 44]], range: .42, every: 6 },
+    frosty:  { move: 'walk', w: 110, h: 95, boxes: [[0, 0, 36, 50]], range: .5, every: 7 },
+    penguin: { move: 'slide', w: 120, h: 90, boxes: [[2, 0, 56, 32]], speed: .65, lead: 2.4 },
+    bunny:   { move: 'hop', w: 100, h: 85, boxes: [[0, 0, 36, 42]], every: 2, air: 1.2, high: 165 },
+    snowman: { move: 'throw', w: 100, h: 105, boxes: [[0, 0, 36, 54]] },
+    ball:    { move: 'ball', w: 40, h: 40, r: 15, up: 18, speed: .8 },
+  };
+  const wrap = (v, m) => ((v % m) + m) % m;
+  /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
+  function enemyAt(m, p) {
+    const away = p - m.x;                                   // negative: the player has not got there yet
+    if (m.move === 'walk') {
+      const u = wrap(away / m.every - .25, 1), right = (u < .5 ? -1 : 1) * m.first;
+      return { x: m.x + m.first * (4 * Math.abs(u - .5) - 1) * m.range, y: m.y, dir: right, step: Math.abs(away) };
+    }
+    if (m.move === 'slide') {
+      if (away < -m.lead) return { x: m.x + m.speed * m.lead, y: m.y, dir: -1, pose: away < -m.lead - 70 ? 'walk' : 'crouch', step: Math.abs(away) };
+      return { x: m.x - m.speed * away, y: m.y, dir: -1, pose: 'slide', step: away + m.lead };
+    }
+    if (m.move === 'hop') {
+      const rest = m.every - m.air, q = wrap(away + (m.up ? m.air / 2 : -rest / 2), m.every), k = q / m.air;
+      return k < 1 ? { x: m.x, y: m.y - m.high * 4 * k * (1 - k), dir: -1, pose: 'air', k } : { x: m.x, y: m.y, dir: -1, pose: 'sit', k: (q - m.air) / rest };
+    }
+    if (m.move === 'ball') {
+      const x = m.x - m.speed * away; if (x > m.from) return null;                                   // still in his hand
+      const k = (m.from - x) / (m.from - m.x), hand = 58;
+      const h = m.h0 === 0 ? (k < .5 ? hand * (1 - k * k * 4) : Math.abs(Math.sin((k - .5) * 9)) * 9 * Math.max(0, 1 - (k - .5) * 1.6)) : hand + (m.h0 - hand) * Math.min(1, k * 1.8);
+      return { x, y: m.y - h, dir: -1, step: k };
+    }
+    return { x: m.x, y: m.y, dir: -1 };
+  }
   const PLATFORM_W = { 1: 72, 2: 120, 3: 164, 4: 258 };
   const TALL_SPIKE_ASPECT = 301 / 480;
 
   /** Turn the beat-based level file into world coordinates, sorted left to right. */
   function build(level) {
     const px = b => b * BEAT_PX;
-    const L = { def: level, length: px(level.beats), hazards: [], platforms: [], stars: [], gifts: [], portals: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
+    const L = { def: level, length: px(level.beats), hazards: [], platforms: [], enemies: [], stars: [], gifts: [], portals: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
     const star = (b, h) => L.stars.push({ x: px(b), y: C.GROUND - h, r: 30 });
     for (const e of level.events) {
       const x = px(e.b), base = C.GROUND - (e.h || 0);
       if (HAZARDS[e.t]) {
         L.hazards.push({ t: e.t, x, y: base, ...HAZARDS[e.t], y0: base, sway: e.sway || 0, swayBeats: e.swayBeats || 4 });
+      } else if (ENEMIES[e.t]) {
+        const k = ENEMIES[e.t], m = { ...k, t: e.t, x, y: base, first: e.first || -1, up: !!e.up };
+        for (const f of ['range', 'every', 'lead', 'air']) if (k[f]) m[f] = px(e[f] || k[f]);
+        if (e.speed) m.speed = e.speed;
+        if (m.move === 'hop') m.reach = 60; else m.reach = m.range ? m.range + 90 : 170;
+        L.enemies.push(m);
+        // throws: [beat where you meet the ball, height it flies at]. 0 = rolls along the ground, 100 = stay low
+        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES.ball, t: 'ball', x: px(at), y: base, h0: h, from: x - 26, by: m, reach: 170 });
+      } else if (e.t === 'pines') {
+        // Flying gate: a tall pine from below, a giant ice spike from above, e.y is the middle of the opening
+        const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, hh = C.GROUND - bottom;
+        if (hh > 20) L.hazards.push({ t: 'pine', x, y: C.GROUND, y0: C.GROUND, w: hh * .62, h: hh, sway: 0, boxes: [[0, 0, hh * .34, hh * .4], [0, hh * .4, hh * .24, hh * .3], [0, hh * .7, hh * .1, hh * .22]] });
+        if (top > C.CEILING + 20 && !e.open) L.hazards.push(tallSpike(x, C.CEILING, top - C.CEILING, -1));
       } else if (e.t === 'gate') {
         // Two giant ice spikes, one up and one down, with an opening centred on e.y
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2;
@@ -65,6 +118,8 @@
         if (!e.open) L.hazards.push({ t: 'ornament-big', x, y: top, ...o, y0: top, sway: e.sway || 0, swayBeats: e.swayBeats || 4 });
       } else if (e.t === 'roof') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, roof: e.c || 1 });
+      } else if (e.t === 'hill') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, hill: true });
       } else if (e.t === 'platform') {
         L.platforms.push({ x0: x, x1: x + PLATFORM_W[e.size], y: base, size: e.size });
       } else if (e.t === 'gap') L.gaps.push([x, x + px(e.w)]);
@@ -78,7 +133,7 @@
     let from = -2000;
     for (const [a, b] of L.gaps.sort((p, q) => p[0] - q[0])) { L.ground.push([from, a]); from = b; }
     L.ground.push([from, L.length + 4000]);
-    for (const k of ['hazards', 'platforms', 'stars', 'gifts', 'portals']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
+    for (const k of ['hazards', 'enemies', 'platforms', 'stars', 'gifts', 'portals']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
     return L;
   }
 
@@ -101,17 +156,17 @@
     return h.sway ? h.y0 + Math.sin(x / BEAT_PX / h.swayBeats * Math.PI * 2) * h.sway : h.y0;
   }
 
-  function touches(b, h, x) {
-    const y = hazardY(h, x);
+  function touches(b, h, x, at) {
+    const y = at ? at.y : hazardY(h, x), hx = at ? at.x : h.x;
     if (h.r) {
-      const cx = h.x, cy = y - (h.up || h.h / 2);
+      const cx = hx, cy = y - (h.up || h.h / 2);
       const dx = cx - Math.max(b.l, Math.min(cx, b.r)), dy = cy - Math.max(b.t, Math.min(cy, b.b));
       return dx * dx + dy * dy < h.r * h.r;
     }
-    const dir = h.dir || 1;
+    const dir = h.dir || 1;                                // -1 = hangs from above, its boxes reach downwards
     for (const [ox, up, w, hh] of h.boxes) {
       const lo = y - dir * up, hi = y - dir * (up + hh);
-      if (b.r > h.x + ox - w / 2 && b.l < h.x + ox + w / 2 && b.b > Math.min(lo, hi) && b.t < Math.max(lo, hi)) return true;
+      if (b.r > hx + ox - w / 2 && b.l < hx + ox + w / 2 && b.b > Math.min(lo, hi) && b.t < Math.max(lo, hi)) return true;
     }
     return false;
   }
@@ -149,7 +204,7 @@
       let floor = null;
       if (s.v >= 0) {
         if (overGround(L, s.x) && was <= C.GROUND + 14 && s.y >= C.GROUND) floor = C.GROUND;
-        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
+        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof || p.hill ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
       }
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
@@ -162,6 +217,10 @@
       if (h.x + h.w < b.l) continue;
       if (h.x - h.w > b.r) break;
       if (touches(b, h, s.x)) { s.dead = true; out.push({ e: 'crash', by: h.t }); return out; }
+    }
+    for (let i = 0; i < L.enemies.length; i++) {
+      const m = L.enemies[i]; if (Math.abs(m.x - s.x) > m.reach) continue;
+      const at = enemyAt(m, s.x); if (at && touches(b, m, s.x, at)) { s.dead = true; out.push({ e: 'crash', by: m.t, enemy: i }); return out; }
     }
     if (s.y > C.GROUND + C.PIT_DEPTH) { s.dead = true; out.push({ e: 'crash', by: 'pit' }); return out; }
 
@@ -180,5 +239,5 @@
   }
 
   const copy = s => ({ ...s, stars: new Set(s.stars), gifts: new Set(s.gifts) });
-  return { C, HAZARDS, build, create, step, body, hazardY, copy, touches };
+  return { C, HAZARDS, ENEMIES, enemyAt, build, create, step, body, hazardY, copy, touches };
 });

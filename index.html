@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/game/icons/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Reindeer Dash">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="stage">
@@ -34,7 +34,7 @@
     <div id="loading"><p>Knitting the sweaters…</p><div class="bar"><i id="loadFill"></i></div></div>
     <div id="menu" hidden>
       <p id="best"></p>
-      <div class="row"><button id="play" class="go">▶ PLAY</button><a class="btn alt" href="classic.html#santa">🎅 Santa Delivery</a></div>
+      <div class="row"><button id="play" class="go">▶ PLAY</button><button id="pick" class="alt">🦌 Pick your reindeer</button><a class="btn alt" href="classic.html#santa">🎅 Santa Delivery</a></div>
       <div class="row">
         <button class="small" data-toggle="music"></button><button class="small" data-toggle="sound"></button>
         <button id="full" class="small alt" hidden>⛶ Full screen</button>
@@ -45,10 +45,16 @@
   </section>
 
   <section id="levels" class="screen" hidden>
-    <h2>Pick a level</h2>
+    <div class="top"><button id="back" class="small">⌂ Title</button><h2>Pick a level</h2><button id="who" class="small alt" aria-label="Change reindeer"><img id="whoPic" alt=""><span id="whoName"></span> ↻</button></div>
     <div id="cards"></div>
-    <button id="back" class="small">⌂ Title</button>
   </section>
+
+  <section id="heroes" class="screen" hidden>
+    <h2>Pick your reindeer</h2>
+    <div id="herd"></div>
+  </section>
+
+  <section id="wait" class="screen" hidden><h2 id="waitName"></h2><p>Knitting the next level…</p><div class="bar"><i id="waitFill"></i></div></section>
 
   <section id="crash" class="screen" hidden aria-live="polite"><h2 id="crashTitle"></h2><p id="crashInfo"></p><p id="crashTip" class="tip"></p></section>
 
@@ -65,11 +71,12 @@
 
   <p id="rotate" class="on">↻ Turn your phone sideways for a bigger view</p>
 </main>
-<script src="src/sim.js?v=2"></script>
+<script src="src/sim.js?v=3"></script>
 <script src="levels/snowflake-summit.js?v=2"></script>
 <script src="levels/tinsel-town.js?v=2"></script>
-<script src="src/audio.js?v=2"></script>
-<script src="src/render.js?v=2"></script>
-<script src="src/main.js?v=2"></script>
+<script src="levels/frosty-forest.js?v=1"></script>
+<script src="src/audio.js?v=3"></script>
+<script src="src/render.js?v=3"></script>
+<script src="src/main.js?v=3"></script>
 </body>
 </html>

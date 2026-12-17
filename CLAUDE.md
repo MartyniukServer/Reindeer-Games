@@ -3,7 +3,7 @@
 ## Quick start
 - Static site. No build step, no packages, no server code. Live: https://martyniukserver.github.io/Reindeer-Games/ (GitHub Pages serves `main`; a push goes live in a minute or two).
 - Play locally: double-click `index.html`, or use the `reindeer-dash` preview (port 8137).
-- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (about a minute) and `node tests/checkpoints.js`.
+- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (a few minutes for all levels), `node tests/checkpoints.js` and `node tests/enemies.js`.
 - After changing any file that browsers cache, raise its `?v=` number in `index.html` (pictures: `VERSION` in `src/render.js`).
 
 ## Architecture
@@ -13,16 +13,21 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 |---|---|
 | `src/sim.js` | Rules and physics only. Fixed 120 steps a second. Runs in the browser and in Node. Returns events (jump, land, star, portal, crash, win) |
 | `levels/*.js` | One file per level, as data placed in musical beats (120 BPM, 160 px per beat). Script order in `index.html` is the level order; the picker builds itself from them |
-| `src/render.js` | Canvas drawing. Reads the sim, never changes it. World is always 540 units tall. Scenes are layer strengths that crossfade; `View.ready(level)` must run for each level |
+| `src/render.js` | Canvas drawing. Reads the sim, never changes it. World is always 540 units tall. Scenes are layer strengths that crossfade. Pictures load in packs (`CORE`, then `PACKS[level id]`, then the chosen reindeer): `View.need(level, hero)`, then `View.ready(level, hero)`. Every new picture must be listed in a pack. `HEROES` lists the playable reindeer |
 | `src/audio.js` | All sound is synthesized. Public-domain carols in `SONGS`; each level lists which parts play when (`music`) |
-| `src/main.js` | Loop, input, menus, level picker, full screen, saving (`localStorage` key `reindeerDash.v1`) |
+| `src/main.js` | Loop, input, menus, level picker, reindeer picker, full screen, saving (`localStorage` key `reindeerDash.v1`) |
 | `manifest.json` | Makes "Add to phone" / Add to Home Screen open full screen, sideways |
 | `classic.html` | The previous game (3 old courses + Santa Delivery) unchanged except a Back link. `#santa` starts Santa mode. Uses the SVGs in `assets/{backgrounds,characters,collectibles,obstacles,portals,terrain}` |
 | `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution-<level id>.json`. One level only: `node tests/solve.js tinsel` |
 | `tests/checkpoints.js` | Proves practice checkpoints never trap the player |
+| `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
+
+### Enemies
+Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Moves: walk (back and forth), slide, hop, throw (balls are separate enemies made from `throws`). Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -42,7 +47,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere. Keep it that way: the players are children.
 
 ## Current state (2026-12-16)
-Working: Snowflake Summit start to finish, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

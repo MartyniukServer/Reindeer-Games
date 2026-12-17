@@ -1,7 +1,7 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
-- [ ] **New characters and a level with the new enemies** — started 2026-12-16 from 18 new pictures (star-sweater and purple-sweater reindeer, girl reindeer, snowman, bunny, penguin, forest backdrop)
+- [ ] **Level 4 from the village artwork** — started 2026-12-16 from 12 new pictures (elves who throw presents, toy train, snowman in a crate, village buildings and backdrop)
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
@@ -12,7 +12,8 @@
 - [ ] Rebuild Santa Delivery with the new knitted artwork (it still uses the old drawings)
 - [ ] Offline play
 - [ ] Unlockable sweaters and trails (rainbow trail is already cut)
-- [ ] Other characters as skins (25 character pieces are cut and waiting)
+- [ ] Unlock reindeer by finishing levels (all five are open from the start for now)
+- [ ] More characters as skins (25 older character pieces are cut and waiting)
 - [ ] Small art leftovers: a yellow cheer mark on victory frames 3 to 5, dark halos on two ringing-bell frames
 - [ ] Back up `assets/source` and `assets/cut` (they are only on the PC)
 
@@ -21,6 +22,8 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Pick your reindeer** (Rudolph, Comet, Prancer, Dancer, Cupid) — 2026-12-16
+- [x] **Level 3: Frosty Forest**, with enemies that walk back and forth, hop, slide and throw snowballs — 2026-12-16
 - [x] **Android full screen** (press Play and it fills the screen, sideways) and home-screen icon — 2026-12-16
 - [x] **Level 2: Tinsel Town** — 2026-12-16
 - [x] **Level picker with medals and best scores** — 2026-12-16

@@ -8,8 +8,9 @@
 
   // ---- saved on this device only. If storage is blocked the game still works.
   const KEY = 'reindeerDash.v1';
-  let save = { best: {}, music: true, sound: true };
+  let save = { best: {}, music: true, sound: true, hero: 'rudolph' };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* private mode */ }
+  if (!View.HEROES[save.hero]) save.hero = 'rudolph';
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   const record = (id = level.id) => save.best[id] = save.best[id] || { percent: 0, practice: 0, stars: 0, gifts: 0, wins: 0 };
   const medalFor = (w, stars, gifts) => stars >= w.stars.length * .9 && gifts === 3 ? 'medal-gold' : stars >= w.stars.length * .6 ? 'medal-silver' : 'medal-bronze';
@@ -18,9 +19,22 @@
   let held = false, pressed = false, acc = 0, last = 0, clock = 0, endedAt = 0, starRun = 0;
 
   const percent = () => Math.min(100, Math.floor(s.x / L.length * 100));
-  const show = name => { for (const p of document.querySelectorAll('.screen')) p.hidden = p.id !== name; $('hud').hidden = !(name === null || name === 'crash'); $('rotate').hidden = name === 'levels' || name === 'win'; };
+  const show = name => { for (const p of document.querySelectorAll('.screen')) p.hidden = p.id !== name; $('hud').hidden = !(name === null || name === 'crash'); $('rotate').hidden = ['levels', 'win', 'heroes', 'wait'].includes(name); };
 
-  function choose(i) { L = worlds[i] || worlds[0]; level = L.def; s = Sim.create(L); View.ready(L); Sound.score(level.music); }
+  function choose(i) { L = worlds[i] || worlds[0]; level = L.def; s = Sim.create(L); Sound.score(level.music); }
+  /** Pick a level and play it as soon as its pictures are here. Only the first time in a level needs a wait. */
+  let going = 0;
+  async function go(i, isPractice) {
+    const mine = ++going, slow = setTimeout(() => show('wait'), 150);
+    choose(i); state = 'title'; $('waitFill').style.transform = 'scaleX(0)'; $('waitName').textContent = level.name;
+    await View.need(L, save.hero, p => { $('waitFill').style.transform = `scaleX(${p})`; });
+    if (mine !== going) return clearTimeout(slow);              // something else was tapped meanwhile
+    View.ready(L, save.hero);
+    await new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 400); });   // let the phone finish unpacking before the music starts
+    clearTimeout(slow); if (mine === going) begin(isPractice);
+  }
+  /** Fetch a level's pictures quietly while the player reads a menu. */
+  const fetchAhead = w => { if (w) View.need(w, save.hero); };
   function begin(isPractice) {
     practice = isPractice; attempt = 0; crashes = 0; checkpoint = null; restart();
   }
@@ -40,24 +54,37 @@
   function home() { state = 'title'; Sound.stop(); s = Sim.create(L); checkpoint = null; title(); show('title'); }
   function title() {
     const won = worlds.filter(w => record(w.def.id).wins).length, stars = worlds.reduce((n, w) => n + record(w.def.id).stars, 0), all = worlds.reduce((n, w) => n + w.stars.length, 0);
-    $('best').textContent = won ? `★ ${stars}/${all} stars   •   ${won} of ${worlds.length} levels finished` : 'Help Rudolph dash to the finish!';
+    $('best').textContent = won ? `★ ${stars}/${all} stars   •   ${won} of ${worlds.length} levels finished` : `Help ${View.HEROES[save.hero].name} dash to the finish!`;
   }
 
   /** The level picker: one picture card per level file, so a new level shows up here by itself. */
+  const add = (parent, tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; parent.append(e); return e; };
   function levels() {
-    state = 'title'; const box = $('cards'); box.textContent = '';
-    const add = (parent, tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; parent.append(e); return e; };
+    going++; state = 'title'; const box = $('cards'); box.textContent = ''; badge();
     worlds.forEach((w, i) => {
-      const r = record(w.def.id), card = add(box, 'div', 'level'), go = add(card, 'button', 'pic');
-      go.style.backgroundImage = `url(assets/game/screens/level-${w.def.id}.webp?v=1)`; go.setAttribute('aria-label', `Play ${w.def.name}`);
-      add(go, 'b', 'num', String(i + 1));
-      if (r.wins) { const m = add(go, 'img', 'won'); m.src = `assets/game/ui/${medalFor(w, r.stars, r.gifts)}.webp?v=1`; m.alt = 'Medal'; }
-      add(go, 'span', 'name', w.def.name);
+      const r = record(w.def.id), card = add(box, 'div', 'level'), pic = add(card, 'button', 'pic');
+      pic.style.backgroundImage = `url(assets/game/screens/level-${w.def.id}.webp?v=1)`; pic.setAttribute('aria-label', `Play ${w.def.name}`);
+      add(pic, 'b', 'num', String(i + 1));
+      if (r.wins) { const m = add(pic, 'img', 'won'); m.src = `assets/game/ui/${medalFor(w, r.stars, r.gifts)}.webp?v=1`; m.alt = 'Medal'; }
+      add(pic, 'span', 'name', w.def.name);
       add(card, 'p', '', r.wins ? `★ ${r.stars}/${w.stars.length}   🎁 ${r.gifts}/3` : r.percent ? `Best so far: ${r.percent}%` : 'New!');
       const row = add(card, 'div', 'row'), play = add(row, 'button', 'small go2', '▶ Play'), prac = add(row, 'button', 'small alt', 'Practice');
-      press(go, () => { choose(i); begin(false); }, true); press(play, () => { choose(i); begin(false); }, true); press(prac, () => { choose(i); begin(true); }, true);
+      press(pic, () => go(i, false), true); press(play, () => go(i, false), true); press(prac, () => go(i, true), true);
     });
     show('levels');
+    const at = worlds.findIndex(w => !record(w.def.id).wins); box.children[at < 0 ? 0 : at].scrollIntoView({ inline: 'center', block: 'nearest' }); fetchAhead(worlds[at < 0 ? 0 : at]);
+  }
+
+  /** Pick your reindeer. The choice is remembered on this device. */
+  const portrait = id => `assets/game/heroes/${id}/portrait.webp?v=1`;
+  function badge() { $('whoPic').src = portrait(save.hero); $('whoName').textContent = View.HEROES[save.hero].name; }
+  function heroes(back) {
+    const box = $('herd'); box.textContent = '';
+    for (const [id, h] of Object.entries(View.HEROES)) {
+      const b = add(box, 'button', 'hero'), im = add(b, 'img'); im.src = portrait(id); im.alt = ''; add(b, 'span', '', h.name); b.setAttribute('aria-pressed', id === save.hero);
+      press(b, () => { save.hero = id; store(); View.need(null, id); for (const o of box.children) o.setAttribute('aria-pressed', o === b); title(); setTimeout(back, 350); });
+    }
+    show('heroes');
   }
   function pause() { if (state !== 'play') return; state = 'paused'; held = false; Sound.pause(); $('pauseInfo').textContent = `${practice ? 'Practice' : 'Attempt ' + attempt}  •  ${percent()}%`; show('pause'); }
   function resume() { if (state !== 'paused') return; state = 'play'; held = pressed = false; show(null); Sound.resume(); }
@@ -77,6 +104,7 @@
     else { r.percent = 100; r.wins++; r.stars = Math.max(r.stars, n); r.gifts = Math.max(r.gifts, s.gifts.size); }
     store(); state = 'won'; endedAt = clock; Sound.stop(); Sound.play('win');
     const medal = practice ? 'trophy' : medalFor(L, n, s.gifts.size), next = worlds[worlds.indexOf(L) + 1];
+    fetchAhead(next);
     setTimeout(() => {
       if (state !== 'won') return;
       $('medal').src = `assets/game/ui/${medal}.webp?v=1`;
@@ -140,7 +168,7 @@
   stage.addEventListener('pointerdown', e => { if (e.target.closest('button,a')) return; e.preventDefault(); down(); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, up);
   for (const n of ['contextmenu', 'selectstart', 'dragstart']) stage.addEventListener(n, e => e.preventDefault());
-  stage.addEventListener('touchmove', e => { if (!e.target.closest('#levels')) e.preventDefault(); }, { passive: false });
+  stage.addEventListener('touchmove', e => { if (!e.target.closest('#levels,#heroes')) e.preventDefault(); }, { passive: false });
   addEventListener('keydown', e => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
       if (state === 'title' || state === 'won' || state === 'paused') return;   // let Space press the focused button
@@ -157,7 +185,8 @@
   click('play', levels); click('back', home);
   click('pauseBtn', pause); click('resume', resume, true); click('again', () => { Sound.resume(); checkpoint = null; restart(); }, true);
   click('home1', () => { Sound.resume(); Sound.stop(); levels(); }); click('home2', levels); click('replay', () => begin(false), true);
-  click('next', () => { choose(worlds.indexOf(L) + 1); begin(false); }, true);
+  click('next', () => go(worlds.indexOf(L) + 1, false), true);
+  click('pick', () => heroes(home)); click('who', () => heroes(levels));
 
   // ---- full screen. Browsers only allow it during a tap, so pressing Play does it.
   const root = document.documentElement, touch = matchMedia('(pointer: coarse)').matches, apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -187,8 +216,8 @@
   // ---- testing: window.__game.replay(solution) plays a recorded winning run
   let robot = null;
   window.__game = {
-    get state() { return { state, level: level.id, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, attempt, practice, fps: View.fps }; },
-    replay(sol, inPractice) { let i = 0; choose(worlds.findIndex(w => w.def.id === sol.level)); begin(!!inPractice); robot = { next() { const a = sol.actions[Math.floor(i / sol.every)] === '1', first = i % sol.every === 0; i++; return { held: a, pressed: a && first && s.mode === 'run' }; } }; },
+    get state() { return { state, level: level.id, hero: save.hero, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, attempt, practice, fps: View.fps }; },
+    async replay(sol, inPractice) { let i = 0; await go(worlds.findIndex(w => w.def.id === sol.level), !!inPractice); robot = { next() { const a = sol.actions[Math.floor(i / sol.every)] === '1', first = i % sol.every === 0; i++; return { held: a, pressed: a && first && s.mode === 'run' }; } }; },
     stopRobot() { robot = null; },
     /** Move the game on by this many seconds at once (used when the browser pauses hidden pages). */
     skip(sec) { for (let i = 0; i < sec * 60; i++) advance(1 / 60); return this.state; },
@@ -197,5 +226,8 @@
   View.init($('game'));
   const fit = () => View.resize();
   addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe($('game')); fit(); toggles(); requestAnimationFrame(tick);
-  View.load(p => { $('loadFill').style.transform = `scaleX(${p})`; }).then(() => { state = 'title'; title(); $('loading').hidden = true; $('menu').hidden = false; $('play').focus({ preventScroll: true }); choose((+query.get('level') || 1) - 1); if (query.has('seek')) begin(query.has('practice')); });
+  View.need(null, save.hero, p => { $('loadFill').style.transform = `scaleX(${p})`; }).then(() => {
+    state = 'title'; title(); $('loading').hidden = true; $('menu').hidden = false; $('play').focus({ preventScroll: true });
+    if (query.has('seek')) go((+query.get('level') || 1) - 1, query.has('practice')); else fetchAhead(worlds.find(w => !record(w.def.id).wins) || worlds[0]);
+  });
 })();

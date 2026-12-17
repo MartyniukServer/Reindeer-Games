@@ -26,7 +26,7 @@ OUT = os.path.join(ROOT, 'assets', 'cut')
 
 # ---------------------------------------------------------------- background removal
 
-def matte_black(rgb, holes=False, floor=14, guard=0, mouth=44):
+def matte_black(rgb, holes=False, floor=14, guard=0, mouth=44, black=4):
     """Remove only the black that is connected to the outside of the picture.
 
     Deleting every black pixel would punch holes in Rudolph's sunglasses and dark yarn,
@@ -48,7 +48,7 @@ def matte_black(rgb, holes=False, floor=14, guard=0, mouth=44):
         idx = np.arange(1, n + 1)
         area = nd.sum(dark, lab, idx)
         mean = nd.mean(m, lab, idx)
-        pick = (area > (250 if holes is True else holes)) & (mean < 4)
+        pick = (area > (250 if holes is True else holes)) & (mean < black)
         if guard:   # never clear black that touches the blue shine of the sunglasses
             lens = nd.binary_dilation((rgb[..., 2].astype(int) > rgb[..., 0].astype(int) + 22) & (m > 45), iterations=5)
             # ...nor the smile, which sits just below them
