@@ -35,6 +35,8 @@
     'boulder':      { w: 92, h: 60, boxes: [[0, 0, 52, 42]] },
     'candy-cane':   { w: 58, h: 95, boxes: [[-8, 0, 16, 66], [4, 52, 24, 22]] },
     'snowflake':    { w: 92, h: 92, r: 32, spin: 1.6 },
+    'mailbox':      { w: 48, h: 84, boxes: [[0, 0, 18, 36], [0, 34, 34, 38]] },
+    'candy-cross':  { w: 124, h: 110, r: 40, spin: 1.6 },
     'barrel':       { w: 57, h: 74, boxes: [[0, 0, 38, 54]] },
     'chimney':      { w: 60, h: 66, boxes: [[0, 0, 42, 48]] },
     'ornament':     { w: 78, h: 100, r: 31, up: 39 },               // hangs on a string; h in the level = height of its bottom
@@ -47,7 +49,8 @@
    * so each is in the same place on every attempt and tests/solve.js can prove the level is fair.
    * b in the level file is where player and enemy MEET; everything before and after is worked out from that.
    *   walk   back and forth on one spot            slide  waits, then comes at you along the ground
-   *   hop    up and down on the beat               throw  stands still and throws snowballs
+   *   hop    up and down on the beat               throw  stands still and throws things
+   *   pop    jumps up out of a box, then ducks     swing  hangs on a rope and swings left and right
    */
   const ENEMIES = {
     walker:  { move: 'walk', w: 100, h: 85, boxes: [[0, 0, 34, 44]], range: .42, every: 6 },
@@ -56,6 +59,14 @@
     bunny:   { move: 'hop', w: 100, h: 85, boxes: [[0, 0, 36, 42]], every: 2, air: 1.2, high: 165 },
     snowman: { move: 'throw', w: 100, h: 105, boxes: [[0, 0, 36, 54]] },
     ball:    { move: 'ball', w: 40, h: 40, r: 15, up: 18, speed: .8 },
+    // Elf Village
+    elf:     { move: 'walk', w: 110, h: 95, boxes: [[0, 0, 34, 50]], range: .5, every: 5 },
+    sprout:  { move: 'walk', w: 115, h: 83, boxes: [[0, 0, 32, 42]], range: .8, every: 6 },
+    thrower: { move: 'throw', w: 110, h: 95, boxes: [[0, 0, 34, 50]], ammo: 'parcel' },
+    parcel:  { move: 'ball', w: 43, h: 44, r: 16, up: 20, speed: .8 },
+    train:   { move: 'slide', w: 165, h: 85, boxes: [[0, 0, 84, 40]], speed: .5, lead: 3 },
+    crate:   { move: 'pop', w: 95, h: 105, boxes: [[0, 0, 46, 44]] },
+    wreath:  { move: 'swing', w: 68, h: 68, r: 28, range: .3, every: 3 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
@@ -79,6 +90,8 @@
       const h = m.h0 === 0 ? (k < .5 ? hand * (1 - k * k * 4) : Math.abs(Math.sin((k - .5) * 9)) * 9 * Math.max(0, 1 - (k - .5) * 1.6)) : hand + (m.h0 - hand) * Math.min(1, k * 1.8);
       return { x, y: m.y - h, dir: -1, step: k };
     }
+    if (m.move === 'swing') { const a = Math.sin(away / m.every * Math.PI * 2); return { x: m.x + a * m.range, y: m.y - Math.abs(a) * 7, dir: -1, tilt: -a }; }
+    if (m.move === 'pop') return { x: m.x, y: m.y, dir: -1, pose: away < -430 ? 'shut' : away < -370 ? 'peek' : away < -150 ? 'up' : away < -100 ? 'peek' : away < 60 ? 'hat' : 'scared' };
     return { x: m.x, y: m.y, dir: -1 };
   }
   const PLATFORM_W = { 1: 72, 2: 120, 3: 164, 4: 258 };
@@ -97,15 +110,20 @@
         const k = ENEMIES[e.t], m = { ...k, t: e.t, x, y: base, first: e.first || -1, up: !!e.up };
         for (const f of ['range', 'every', 'lead', 'air']) if (k[f]) m[f] = px(e[f] || k[f]);
         if (e.speed) m.speed = e.speed;
-        if (m.move === 'hop') m.reach = 60; else m.reach = m.range ? m.range + 90 : 170;
+        if (m.move === 'hop' || m.move === 'pop') m.reach = 60; else m.reach = m.range ? m.range + 90 : 170;
         L.enemies.push(m);
         // throws: [beat where you meet the ball, height it flies at]. 0 = rolls along the ground, 100 = stay low
-        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES.ball, t: 'ball', x: px(at), y: base, h0: h, from: x - 26, by: m, reach: 170 });
+        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES[m.ammo || 'ball'], t: m.ammo || 'ball', x: px(at), y: base, h0: h, from: x - 26, by: m, reach: 170 });
       } else if (e.t === 'pines') {
         // Flying gate: a tall pine from below, a giant ice spike from above, e.y is the middle of the opening
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, hh = C.GROUND - bottom;
         if (hh > 20) L.hazards.push({ t: 'pine', x, y: C.GROUND, y0: C.GROUND, w: hh * .62, h: hh, sway: 0, boxes: [[0, 0, hh * .34, hh * .4], [0, hh * .4, hh * .24, hh * .3], [0, hh * .7, hh * .1, hh * .22]] });
         if (top > C.CEILING + 20 && !e.open) L.hazards.push(tallSpike(x, C.CEILING, top - C.CEILING, -1));
+      } else if (e.t === 'clock') {
+        // A clock tower to fly over
+        const hh = e.h, w = hh * .59; L.hazards.push({ t: 'clock', x, y: C.GROUND, y0: C.GROUND, w, h: hh, sway: 0, boxes: [[0, 0, w * .62, hh * .66], [0, hh * .66, w * .5, hh * .2], [0, hh * .86, w * .16, hh * .1]] });
+      } else if (e.t === 'plank') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, plank: true });
       } else if (e.t === 'gate') {
         // Two giant ice spikes, one up and one down, with an opening centred on e.y
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2;

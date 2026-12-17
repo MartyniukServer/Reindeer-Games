@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const C = Sim.C, H = 540, G = C.GROUND;
-  const ART = 'assets/game/', VERSION = '?v=3';       // raise the number after replacing pictures
+  const ART = 'assets/game/', VERSION = '?v=4';       // raise the number after replacing pictures
   const img = {};
   const seq = (name, n) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`);
   const from = (dir, ...names) => names.map(n => dir + '/' + n);
@@ -30,6 +30,12 @@
       ...from('scenery', 'bush-1', 'bush-2', 'bush-3', 'fence-1', 'fence-2', 'hut', 'tree-1', 'tree-2', 'tree-3'),
       ...seq('enemies/walker-walk', 7), ...seq('enemies/frosty-walk', 8), ...seq('enemies/frosty-laugh', 2), ...seq('enemies/penguin-walk', 4), ...seq('enemies/penguin-slide', 3), ...seq('enemies/snowman-idle', 2), ...seq('enemies/snowman-wind', 2),
       ...from('enemies', 'walker-stand', 'walker-dizzy', 'penguin-crouch', 'penguin-dizzy', 'snowman-throw', 'snowman-laugh', 'snowman-shock', 'bunny-sit', 'bunny-push', 'bunny-up', 'bunny-top', 'bunny-land', 'bunny-rest', 'bunny-dizzy'),
+    ],
+    'elf-village': [
+      ...from('backgrounds', 'sky-dusk', 'village'), ...from('sky', 'crescent', 'sleigh'), ...from('terrain', 'blue-left', 'blue-mid', 'blue-right', 'plank'), ...from('hazards', 'mailbox', 'parcel', 'wreath', 'candy-cross', 'clock'),
+      ...from('scenery', 'house', 'bakery', 'toyshop', 'cottage-1', 'cottage-2', 'xmas-1', 'xmas-2', 'lamps', 'postbox', 'fence-1', 'bush-2', 'bush-3'),
+      ...seq('enemies/elf-walk', 8), ...seq('enemies/elf-idle', 2), ...seq('enemies/elf-wind', 2), ...seq('enemies/elf-laugh', 2), ...seq('enemies/sprout-walk', 8), ...seq('enemies/sprout-laugh', 2), ...seq('enemies/train-roll', 2), ...seq('enemies/crate-up', 2),
+      ...from('enemies', 'elf-throw', 'train-dizzy', 'crate-shut', 'crate-peek', 'crate-hat', 'crate-scared'),
     ],
   };
 
@@ -145,12 +151,12 @@
   const warm = new Set(), far = {}, NAVY = '#101f4d';
   const TINT = {
     mountains: ['#14245a', .34, true], hills: ['#16306b', .42], forest: [NAVY, .40], 'mountains-near': ['#3a1c5e', .40], 'town-far': ['#2a1a56', .22], 'town-near': ['#1c1448', .34],
-    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46],
+    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50],
   };
   /** Get a freshly loaded picture ready for its job: scenery gets darker, dangers get their edge. */
   function polish(name, im) {
     const [dir, n] = name.split('/');
-    if (dir === 'scenery') far[name] = tint(im, NAVY, /cabin|work|lamp|hut/.test(n) ? .22 : .42);
+    if (dir === 'scenery') far[name] = tint(im, NAVY, /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
     if (dir === 'backgrounds' && TINT[n]) far[n] = tint(im, ...TINT[n]);
     if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = outline(im);
   }
@@ -158,7 +164,7 @@
   // Repeatable randomness: the scenery is the same on every attempt
   const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' };
+  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' };
   const SCENES = {
     forest:    { ...NIGHT, forest: 1, props: ['pine-1', 'pine-2', 'pine-3', 'pine-4', 'rock', 'pine-1'] },
     mountains: { ...NIGHT, aurora: .25, props: ['pine-4', 'rock', 'igloo', 'pine-2', 'rock'] },
@@ -171,6 +177,12 @@
     rooftops:  { ...DUSK, ground: 'houses', props: [] },
     townsky:   { sky: 1, moon: 1, clouds: .7, near: 1, townFar: 1, sleigh: 1, ground: 'houses', props: [] },
     square:    { sky: 1, moon: 1, aurora: .55, near: 1, townFar: 1, townNear: 1, lamps: 1, props: [] },
+    // Level 4
+    market:    { ...EVE, props: ['house', 'xmas-2', 'bakery', 'lamps', 'cottage-1', 'xmas-1', 'toyshop', 'postbox'] },
+    station:   { ...EVE, clouds: .8, props: ['cottage-2', 'fence-1', 'lamps', 'cottage-1', 'xmas-2', 'bush-3', 'fence-1', 'postbox'] },
+    toyshop:   { ...EVE, dusk: 0, crescent: 0, sky: 1, moon: 1, props: ['toyshop', 'xmas-1', 'lamps', 'bakery', 'xmas-2', 'house'] },
+    steeples:  { ...EVE, dusk: 0, crescent: 0, sky: 1, aurora: .8, sleigh: 1, props: [] },
+    party:     { ...EVE, dusk: 0, crescent: 0, sky: 1, moon: 1, aurora: .4, lamps: 1, props: ['toyshop', 'xmas-1', 'house', 'xmas-2', 'bakery', 'xmas-1', 'cottage-2'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
     frosthills: { ...FROST, fair: 1, clouds: 1, props: ['bush-2', 'pine-3', 'fence-1', 'pine-4', 'bush-1'] },
@@ -178,7 +190,7 @@
     treetops:   { ...FROST, fair: 1, aurora: 1, wind: 1, props: [] },
     grove:      { ...FROST, fair: 1, aurora: .7, lamps: 1, props: ['tree-1', 'bush-1', 'tree-2', 'hut', 'tree-3', 'bush-3'] },
   };
-  const SIZE = { cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112 };
+  const SIZE = { cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
   let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0;
@@ -227,7 +239,7 @@
 
   function sceneAt(L, b) { let cur = L.def.scenes[0]; for (const s of L.def.scenes) if (b >= s.b) cur = s; return cur.name; }
 
-  const LAYERS = ['sky', 'dusk', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
+  const LAYERS = ['sky', 'dusk', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
   function background(L, cam, time, dt, beat) {
     const b = (cam + W * .5) / C.BEAT_PX, sc = SCENES[sceneAt(L, b)];
     for (const k of LAYERS) { const want = sc[k] || 0; mix[k] = mix[k] === undefined ? want : Math.abs(want - mix[k]) < .01 ? want : mix[k] + (want - mix[k]) * Math.min(1, dt * 1.6); }
@@ -251,6 +263,7 @@
     fade('forest', () => strip(far.forest, .24, cam, G - 150, 160));
     fade('hills', () => strip(far.hills, .3, cam, G - 88, 124));
     fade('townFar', () => strip(far['town-far'], .22, cam, G - 172, 203));
+    fade('village', () => strip(far.village, .2, cam, G - 238, 251));
     fade('fair', () => strip(far.fairisle, .22, cam, G - 184, 206));
     fade('woods', () => strip(far.woods, .36, cam, G - 196, 218));
     const deep = g.createLinearGradient(0, G - 12, 0, G + 40); deep.addColorStop(0, 'rgba(9,20,52,0)'); deep.addColorStop(1, '#091434'); g.fillStyle = deep; g.fillRect(0, G - 12, W, H);
@@ -321,44 +334,55 @@
   function enemy(L, i, s, p, cam, time) {
     const m = L.enemies[i], at = Sim.enemyAt(m, p); if (!at) return;
     const x = at.x - cam; if (x < -150 || x > W + 150) return;
-    if (m.t === 'ball') {
-      g.save(); g.translate(x, at.y - 18); g.rotate(-at.step * 11); hazard('hazards/snowball-thrown', -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
+    if (m.move === 'swing') {                                           // on its rope, up into the sky
+      const top = at.y - m.h + 8; g.strokeStyle = '#2a0714'; g.lineWidth = 7; g.beginPath(); g.moveTo(m.x - cam, -20); g.lineTo(x, top); g.stroke(); g.strokeStyle = '#e0a63c'; g.lineWidth = 4; g.setLineDash([8, 3]); g.stroke(); g.setLineDash([]);
+      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); hazard('hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
+    }
+    if (m.move === 'ball') {
+      g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); hazard(m.by.ammo ? 'hazards/parcel' : 'hazards/snowball-thrown', -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
     }
     const hit = s.dead && (i === foe || (L.enemies[foe] && L.enemies[foe].by === m)), beat = p / C.BEAT_PX;
-    let pose, w = m.w, h = m.h, bounce = 0, dir = at.dir;
+    let pose, w = m.w, h = m.h, bounce = 0, smoke = 0, dir = at.dir;
     if (m.move === 'walk') {
-      const n = m.t === 'walker' ? 7 : 8, gone = at.step * 4 * m.range / m.every, turning = Math.abs(at.x - m.x) > m.range * .94;
+      const n = m.t === 'walker' ? 7 : 8, gone = at.step * 4 * m.range / m.every * (n === 8 ? .8 : 1), turning = Math.abs(at.x - m.x) > m.range * .94;
       pose = turning && m.t === 'walker' ? 'stand' : 'walk-' + (1 + Math.floor(gone / 11) % n);
-    } else if (m.move === 'slide') {
+    } else if (m.move === 'pop') pose = at.pose === 'up' ? 'up-' + (1 + Math.floor(beat * 2) % 2) : at.pose;
+    else if (m.t === 'train') { pose = 'roll-' + (1 + Math.floor(time * 8) % 2); bounce = Math.abs(Math.sin(time * 13)) * 2.5; smoke = at.pose === 'slide' ? 1 : .5; }
+    else if (m.move === 'slide') {
       pose = at.pose === 'walk' ? 'walk-' + (Math.floor(beat * 2) % 2 ? 1 : 3) : at.pose === 'crouch' ? 'crouch' : 'slide-' + (1 + Math.floor(at.step / 42) % 3);
       if (at.pose === 'slide' && !s.dead) { const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d) { g.globalAlpha = .8; put(d, x + 26, at.y - 34, 52, 52 * d.height / d.width); g.globalAlpha = 1; } }
     } else if (m.move === 'hop') pose = at.pose === 'air' ? (at.k < .12 ? 'push' : at.k < .36 ? 'up' : at.k < .68 ? 'top' : 'land') : at.k < .2 ? 'rest' : at.k > .78 ? 'push' : 'sit';
     else {
       pose = 'idle-' + (1 + Math.floor(beat) % 2);
       for (const b of m.balls || []) { const d = p - (b.x - (b.from - b.x) / b.speed); if (d > -200 && d < 120) pose = d < -90 ? 'wind-1' : d < 0 ? 'wind-2' : 'throw'; }
-      if (p > m.x - 70) pose = 'shock';
+      if (p > m.x - 70) pose = m.ammo ? 'idle-2' : 'shock';
     }
     if (hit) {                                                          // snowmen find it funny, small animals see stars
-      const jolly = m.t === 'snowman' || m.t === 'frosty'; pose = m.t === 'snowman' ? 'laugh' : jolly ? 'laugh-' + (1 + Math.floor(time * 7) % 2) : 'dizzy'; dir = -1;
+      const jolly = !['walker', 'bunny', 'penguin', 'train'].includes(m.t); smoke = 0; pose = m.t === 'crate' ? 'up-2' : m.t === 'snowman' ? 'laugh' : jolly ? 'laugh-' + (1 + Math.floor(time * 7) % 2) : 'dizzy'; dir = -1;
       if (jolly) bounce = Math.abs(Math.sin(time * 11)) * 5; if (m.t === 'frosty') { w = 120; h = 100; }
     }
     if (!s.dead || hit) { g.globalAlpha = .2; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, m.y + 3, w * .34, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); hazard(`enemies/${m.t}-${pose}`, -w / 2, -h, w, h); g.restore();
+    if (smoke && !s.dead) for (let i = 0; i < 4; i++) {                 // puffs from the train's funnel
+      const k = (time * 1.5 + i / 4) % 1, d = img['effects/dust-3'], z = 20 + k * 30; if (d) { g.globalAlpha = (1 - k) * .75 * smoke; put(d, x - 46 + k * 80 - z / 2, at.y - 72 - k * 46 - z / 2, z, z * d.height / d.width); g.globalAlpha = 1; }
+    }
+    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); hazard(`enemies/${m.ammo ? 'elf' : m.t}-${pose}`, -w / 2, -h, w, h); g.restore();
   }
 
   function world(L, s, cam, time, opt, beat, p) {
+    const skinAt = x => SCENES[sceneAt(L, x / C.BEAT_PX)].ground;
     L.ground.forEach(([a, b], i) => { if (b - cam > -60 && a - cam < W + 60) L.skins[i] === 'houses' ? house(a - cam, b - cam, G, 0, beat, a) : slab(a - cam, b - cam, G, false, L.skins[i]); });
     // Knitted ceiling over the flying section
     const fly = L.portals.find(p => p.mode === 'fly'), run = L.portals.find(p => p.mode === 'run');
     if (fly && run) { const a = fly.x + 200 - cam, b = run.x - 120 - cam; if (b > -60 && a < W + 60) {
-      const skin = SCENES[sceneAt(L, fly.x / C.BEAT_PX + 4)].ground;
+      const skin = skinAt(fly.x + 640);
       if (skin !== 'houses') slab(a, b, C.CEILING, true, skin);
       else for (let x = a, i = 0; x < b; x += 160, i++) if (x > -170 && x < W + 10) lights(x, 52, x + 160, 52, 10, 5, i * 5, beat, 38);     // over the town the ceiling is a string of lights
     } }
 
     for (const p of L.platforms) {
       if (p.x1 < cam - 40 || p.x0 > cam + W + 40) continue;
-      if (p.hill) { slab(p.x0 - cam, p.x1 - cam, p.y, false, 'green', true); continue; }
+      if (p.hill) { slab(p.x0 - cam, p.x1 - cam, p.y, false, skinAt(p.x0), true); continue; }
+      if (p.plank) { const im = img['terrain/plank'], n = Math.max(1, Math.round((p.x1 - p.x0) / 170)), w = (p.x1 - p.x0) / n; for (let i = 0; i < n; i++) put(im, p.x0 - cam + i * w - 2, p.y - 8, w + 4, 47); continue; }
       if (p.roof) { house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; } put(img['terrain/platform-' + p.size], p.x0 - cam, p.y - 9, p.x1 - p.x0, 62);
     }
     if (opt.practice) L.checkpoints.forEach((x, i) => { if (i && x > cam - 60 && x < cam + W + 60) { g.globalAlpha = i <= s.checkpoint ? 1 : .75; put(img['objects/sign'], x - cam - 42, L.signs[i] - 90, 84, 95); g.globalAlpha = 1; } });
@@ -374,6 +398,7 @@
       const y = Sim.hazardY(h, p), x = h.x - cam;
       if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); hazard('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
       else if (h.t === 'stack') hazard(h.pic, x - h.art.width / 4, G + 10 - h.art.height / 2, h.art.width / 2, h.art.height / 2);
+      else if (h.t === 'clock') hazard('hazards/clock', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
       else if (h.t === 'pine') { const im = img[h.pic]; if (im) { const w = h.h * im.width / im.height; hazard(h.pic, x - w / 2, G + 8 - h.h, w, h.h + 2); } }
       else if (h.up) {                                                  // ornament on its string, swaying a little
         const top = y - h.h + 6; g.save(); g.translate(x, 0); g.rotate(Math.sin(time * 1.6 + h.x) * .012);
@@ -457,7 +482,7 @@
     }
     for (const m of L.enemies) {
       const at = Sim.enemyAt(m, s.x); if (!at) continue;
-      if (m.r) { g.beginPath(); g.arc(at.x - cam, at.y - m.up, m.r, 0, 7); g.stroke(); } else for (const [ox, up, w, hh] of m.boxes) g.strokeRect(at.x + ox - w / 2 - cam, at.y - up - hh, w, hh);
+      if (m.r) { g.beginPath(); g.arc(at.x - cam, at.y - (m.up || m.h / 2), m.r, 0, 7); g.stroke(); } else for (const [ox, up, w, hh] of m.boxes) g.strokeRect(at.x + ox - w / 2 - cam, at.y - up - hh, w, hh);
     }
     g.fillStyle = '#0f0'; g.font = '14px monospace'; g.textAlign = 'left'; g.fillText(`beat ${(s.x / C.BEAT_PX).toFixed(2)}  ${s.mode}  y${s.y.toFixed(0)} v${s.v.toFixed(0)}  ${fps.toFixed(0)}fps  ${cv.width}x${cv.height}`, 12, 74);
   }

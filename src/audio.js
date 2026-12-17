@@ -1,6 +1,6 @@
 /*
  * All music and sounds are generated here: no audio files, nothing to license.
- * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582),
+ * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -25,12 +25,15 @@
   // Good King Wenceslas (tune from Piae Cantiones, 1582). The last line is gently squeezed so the verse is 16 even bars.
   const feast = 'G4 G4 G4 A4  G4 G4 D4:2  E4 D4 E4 F#4  G4:2 G4:2 ', page = 'D5 C5 B4 A4 ';
   const king = tune(`${feast} ${feast}  ${page} B4 A4 G4:2  E4 D4 E4 F#4  G4:2 G4:2  D4 D4 E4 F#4  G4 G4 A4:2  ${page} G4 C5 G4:2`);
+  // Jolly Old Saint Nicholas (trad., 1800s)
+  const nickA = 'E5 E5 E5 E5  D5 D5 D5:2  C5 C5 C5 C5  E5:4  A4 A4 A4 A4  G4 G4 C5:2 ', nick = tune(`${nickA} D5 C5 D5 E5  D5:4  ${nickA} D5 C5 D5 E5  C5:4`);
   /** Every tune the levels can ask for. ch = one chord per bar. */
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
     'jingle-chorus': { t: chorus, ch: 'C C C C F C D G C C C C F C G C' },
     deck: { t: deck, ch: 'C C G C C C G C G C Em G C C F C' },
     king: { t: king, ch: 'G G C G G G C G G G C G D D G G' },
+    nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 
   let notes = [], chords = [];

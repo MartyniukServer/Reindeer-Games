@@ -23,11 +23,11 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
 
 ### Enemies
-Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Moves: walk (back and forth), slide, hop, throw (balls are separate enemies made from `throws`). Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -47,7 +47,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere. Keep it that way: the players are children.
 
 ## Current state (2026-12-16)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

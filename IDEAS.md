@@ -1,11 +1,11 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
-- [ ] **Level 4 from the village artwork** — started 2026-12-16 from 12 new pictures (elves who throw presents, toy train, snowman in a crate, village buildings and backdrop)
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
-- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12
+- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit and Tinsel Town, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
+- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: candy cane canyon, ice cave, frozen lake, stormy mountain, toy workshop inside, gingerbread village
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most?
 
 ## 📋 Backlog
@@ -22,6 +22,7 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Level 4: Elf Village**, with patrolling elves, flying presents, a toy train and a snowman in a crate — 2026-12-16
 - [x] **Pick your reindeer** (Rudolph, Comet, Prancer, Dancer, Cupid) — 2026-12-16
 - [x] **Level 3: Frosty Forest**, with enemies that walk back and forth, hop, slide and throw snowballs — 2026-12-16
 - [x] **Android full screen** (press Play and it fills the screen, sideways) and home-screen icon — 2026-12-16
