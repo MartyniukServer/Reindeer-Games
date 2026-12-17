@@ -1,12 +1,17 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
+- [ ] **Build the last six levels** (started Dec 17, Zach: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
+  - [ ] 9 **Workshop Mayhem** — Nutcracker March. Conveyor belts, crushers, swinging hammers, gears; nutcracker, toy robot, elf, jack-in-the-box
+  - [ ] 10 **Gingerbread Gauntlet** — Twelve Days of Christmas. Cookie ground, spring pads, crumbling bridges, rolling peppermints, candy saws; gingerbread man, marshmallow, cupcake
+  - [ ] 11 **Midnight Express** — Up on the Housetop. Fast rooftop run over chimneys under the moon; cats, owls, falling ornaments
+  - [ ] 12 **Aurora Ascension** — Silent Night. Nearly all flying through northern lights and floating ice islands; wisps, owls, star sprites, crystal gates
+  - [ ] 13 **Sweater Overload** — Christmas medley. Sweater patterns that keep changing, neon speed arrows, lots of run-to-fly switches; sweater monster, angry ornaments, yarn octopus
+  - [ ] 14 **The Night Before Christmas** — Joy to the World. Finale with a bit of every level, ends catching Santa's sleigh at sunrise with fireworks
+  - Each level: cut the art, new enemies and dangers, music, lay it out on the beat, robot proves it on every speed and with every reindeer, play it to the end in a browser, publish, check the live link
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
-- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town, Candy Cane Canyon, Frostbite Caverns, Thin Ice and Blizzard Blitz, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
-- [ ] **Six levels to go** (in this order): Workshop Mayhem, Gingerbread Gauntlet, Midnight Express (rooftops at night), Aurora Ascension (nearly all flying), Sweater Overload, The Night Before Christmas (finale)
-- [ ] **Art to make, next level first: Workshop Mayhem** — one wide picture of Santa's toy workshop inside (2000+ pixels, no characters or words), one sheet of things that move on black (conveyor belt, gears, robot arm, wind-up toys, jack-in-the-box, bouncing ball), one sheet of workshop ground, shelves and toy piles. After that: gingerbread village, rooftops at night. Left over and free to use: the ice gate with a moving shield, tilted ice slabs, small blue sweater blocks
 - [ ] **Hold = higher jump for everybody?** (asked Dec 17) — Prancer has it now, as a try-out. If the kids like it, all five could get it: the robot proved it is safe on every level. A quick tap must stay the normal jump, because with a smaller one none of the levels can be finished
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most? Is Turbo fast enough? (one number per speed: `PACES` in `src/main.js`)
 - [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
