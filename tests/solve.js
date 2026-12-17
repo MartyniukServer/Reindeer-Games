@@ -4,6 +4,7 @@
  *
  * It tries every sensible choice (tap or not, hold or not) all the way through each level.
  *  - proves the level CAN be finished, or says exactly where it is impossible
+ *  - lands on every enemy that can be landed on, and reports any bounce that leaves you no way to go on (TRAP)
  *  - measures how forgiving each jump is: how long the window to tap is, in milliseconds
  *  - writes tests/solution-<level>.json, a set of button presses that wins, for replaying in a browser
  */
@@ -18,23 +19,29 @@ function advance(s, action) {          // action: 1 = tap/hold, 0 = nothing
   for (let i = 0; i < EVERY; i++) Sim.step(n, { held: !!action, pressed: !!action && i === 0 && n.mode === 'run' });
   return n;
 }
-const key = s => s.mode === 'fly' ? `f${Math.round(s.y / 3)},${Math.round(s.v / 20)}` : `r${Math.round(s.y / 2)},${Math.round(s.v / 20)},${s.grounded ? 1 : 0},${Math.round(s.air * 30)},${Math.round(Math.max(0, s.buffer) * 30)}`;
+// Enemies just flattened are part of the situation: one that is gone cannot hurt any more
+const flat = s => { let t = ''; for (const i of s.bonked.keys()) if (s.L.enemies[i].x > s.x - 400) t += '|' + i; return t; };
+const key = s => flat(s) + (s.mode === 'fly' ? `f${Math.round(s.y / 3)},${Math.round(s.v / 20)}` : `r${Math.round(s.y / 2)},${Math.round(s.v / 20)},${s.grounded ? 1 : 0},${Math.round(s.air * 30)},${Math.round(Math.max(0, s.buffer) * 30)}`);
+
+/** Falling towards an enemy: holding the screen now gives a higher bounce, so both choices must be tried. */
+const overEnemy = (L, s) => s.v > 0 && L.enemies.some((m, i) => Sim.STOMP[m.move] && Math.abs(m.x - s.x) < 220 && !s.bonked.has(i));
 
 function solve(level) {
   const L = Sim.build(level);
   let layer = new Map([['start', { s: Sim.create(L), prev: null, a: 0 }]]);
-  const layers = [layer];
+  const layers = [layer], landings = [];
   let furthest = 0;
   while (true) {
     const next = new Map(); let won = null;
     for (const node of layer.values()) {
       // Only taps that actually start a jump matter while running
-      const canAct = node.s.mode === 'fly' || node.s.grounded || node.s.air < C.COYOTE;
+      const canAct = node.s.mode === 'fly' || node.s.grounded || node.s.air < C.COYOTE || overEnemy(L, node.s);
       for (const a of canAct ? [0, 1] : [0]) {
         const s = advance(node.s, a);
         if (s.dead) continue;
         furthest = Math.max(furthest, s.x);
-        const k = key(s), n = { s, prev: node, a, kids: 0 };
+        const k = key(s); if (s.bonked.size > node.s.bonked.size) landings.push({ i: [...s.bonked.keys()].pop(), at: layers.length, k, high: !!a });
+        const n = { s, prev: node, a, kids: 0 };
         // Prefer routes that collect more when two routes reach the same place
         const old = next.get(k);
         if (!old || old.s.stars.size + 5 * old.s.gifts.size < s.stars.size + 5 * s.gifts.size) next.set(k, n);
@@ -42,7 +49,7 @@ function solve(level) {
         if (s.won) won = !won || s.stars.size + 5 * s.gifts.size > won.s.stars.size + 5 * won.s.gifts.size ? n : won;
       }
     }
-    if (won) { layers.push(next); return { L, layers, won }; }
+    if (won) { layers.push(next); return { L, layers, won, landings }; }
     if (!next.size) return { L, layers, furthest };
     for (const n of layer.values()) n.s.stars = n.s.gifts = null;     // only the newest layer needs its star list: saves gigabytes
     layer = next; layers.push(next);
@@ -60,10 +67,11 @@ function tapWindows(L, layers) {
   const out = [];
   let i = 0;
   while (i < layers.length) {
-    let good = 0, first = null, last = null, must = false;
+    let good = 0, first = null, last = null, must = false, was = null;
     for (; i < layers.length; i++) {
       const g = [...layers[i].values()].find(n => n.s.grounded && n.s.mode === 'run' && n.safe);
-      if (!g) { if (good) { must = true; break; } continue; }   // out of road: he had to jump by now
+      if (!g) { if (good) { must = !(advance(was.s, 0).v < 0); break; } continue; }   // out of road: he had to jump by now (unless a bouncy gumdrop did it for him)
+      was = g;
       const jumpOk = layers[i + 1]?.get(key(advance(g.s, 1)))?.safe;
       if (jumpOk) { good++; first = first ?? g.s.x; last = g.s.x; } else if (good) break;
     }
@@ -81,9 +89,12 @@ for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f
   const s = r.won.s, acts = [];
   for (let n = r.won; n.prev; n = n.prev) acts.push(n.a);
   acts.reverse();
-  console.log(`OK   ${level.name}: can be finished. ${(s.x / C.SPEED).toFixed(0)}s long. Best route gets ${s.stars.size}/${r.L.stars.length} stars, ${s.gifts.size}/${r.L.gifts.length} gifts. (${Date.now() - t0} ms to check)`);
+  console.log(`OK   ${level.name}: can be finished. ${s.time.toFixed(0)}s long. Best route gets ${s.stars.size}/${r.L.stars.length} stars, ${s.gifts.size}/${r.L.gifts.length} gifts. (${Date.now() - t0} ms to check)`);
   const tight = tapWindows(r.L, r.layers).filter(w => w.ms < 400).sort((a, b) => a.ms - b.ms);
   console.log('     tightest tap windows: ' + tight.slice(0, 8).map(w => `beat ${beat(w.from)}: ${w.ms}ms`).join(', '));
+  const count = {}; for (const l of r.landings) { const c = count[l.i] = count[l.i] || { ok: 0, bad: 0 }; r.layers[l.at].get(l.k)?.safe ? c.ok++ : c.bad++; }
+  const soft = r.L.enemies.map((m, i) => i).filter(i => Sim.STOMP[r.L.enemies[i].move]), where = i => `${r.L.enemies[i].t} at beat ${beat(r.L.enemies[i].x)}`;
+  console.log(`     jumping on enemies: ${soft.filter(i => count[i]).length} of ${soft.length} can be landed on` + soft.filter(i => count[i]?.bad).map(i => `\n     TRAP ${where(i)}: ${count[i].bad} of ${count[i].bad + count[i].ok} landings lead nowhere`).join(''));
   // Room to spare while flying: spread of safe heights at each gate
   const fly = r.layers.map(l => { const ys = [...l.values()].filter(n => n.safe && n.s.mode === 'fly').map(n => n.s.y); return ys.length ? { x: [...l.values()][0].s.x, room: Math.max(...ys) - Math.min(...ys) } : null; }).filter(Boolean).sort((a, b) => a.room - b.room);
   if (fly.length) console.log(`     narrowest flying spot: beat ${beat(fly[0].x)} with ${Math.round(fly[0].room)}px of room`);

@@ -1,6 +1,7 @@
 /*
  * All music and sounds are generated here: no audio files, nothing to license.
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
+ * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -27,12 +28,16 @@
   const king = tune(`${feast} ${feast}  ${page} B4 A4 G4:2  E4 D4 E4 F#4  G4:2 G4:2  D4 D4 E4 F#4  G4 G4 A4:2  ${page} G4 C5 G4:2`);
   // Jolly Old Saint Nicholas (trad., 1800s)
   const nickA = 'E5 E5 E5 E5  D5 D5 D5:2  C5 C5 C5 C5  E5:4  A4 A4 A4 A4  G4 G4 C5:2 ', nick = tune(`${nickA} D5 C5 D5 E5  D5:4  ${nickA} D5 C5 D5 E5  C5:4`);
+  // Dance of the Sugar Plum Fairy (Tchaikovsky, The Nutcracker, 1892). Two tiptoe phrases, with an ending of our own that comes to rest.
+  const tip = '-:1 G5:.5 E5:.5 G5 F#5  D#5 E5 - D5:.5 D5:.5  D5 C#5:.5 C#5:.5 C#5 C5:.5 C5:.5  C5 B4:.5 E5:.5 C5:.5 E5:.5 B4 ', toe = '-:1 G4:.5 E4:.5 G4 F#4  C5 B4 - ';
+  const plum = tune(`${tip} ${toe} G5:.5 G5:.5  G5 F#5:.5 F#5:.5 F#5 E5:.5 E5:.5  E5 D#5:.5 F#5:.5 E5:.5 F#5:.5 D#5  ${tip} ${toe} E5:.5 E5:.5  E5 F#5:.5 F#5:.5 F#5 G5:.5 G5:.5  G5 F#5:.5 D#5:.5 E5:2`);
   /** Every tune the levels can ask for. ch = one chord per bar. */
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
     'jingle-chorus': { t: chorus, ch: 'C C C C F C D G C C C C F C G C' },
     deck: { t: deck, ch: 'C C G C C C G C G C Em G C C F C' },
     king: { t: king, ch: 'G G C G G G C G G G C G D D G G' },
+    plum: { t: plum, ch: 'Em Em G C Em B Em B Em Em G C Em B Em Em' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 
@@ -48,7 +53,7 @@
     notes.sort((a, b) => a.b - b.b);
   }
 
-  let ac = null, master, music, sfx, noiseBuf, playing = false, cursor = 0, pos = () => 0;
+  let ac = null, master, music, sfx, noiseBuf, playing = false, cursor = 0, pos = () => 0, rate = () => 1;
   let musicOn = true, soundOn = true;
 
   function unlock() {
@@ -82,12 +87,12 @@
   /** Called every frame: queue up the next sixth of a second of music. */
   function pump() {
     if (!ac || !playing || ac.state !== 'running') return;
-    const now = pos(), until = now + .17 / SPB, t0 = ac.currentTime;
+    const beat = SPB / rate(), now = pos(), until = now + .17 / beat, t0 = ac.currentTime;      // running fast makes the beats shorter
     if (cursor < now - 1) cursor = now;
-    const when = b => Math.max(t0, t0 + (b - now) * SPB);
+    const when = b => Math.max(t0, t0 + (b - now) * beat);
     for (const n of notes) {
       if (n.b < cursor) continue; if (n.b >= until) break;
-      const len = Math.min(1.4, n.len * SPB * 1.5), t = when(n.b);
+      const len = Math.min(1.4, n.len * beat * 1.5), t = when(n.b);
       if (n.style === 'musicbox') { osc(music, 'sine', hz(n.m + 12), t, .9, .26); osc(music, 'sine', hz(n.m + 31), t, .16, .07); osc(music, 'triangle', hz(n.m), t, .3, .10); continue; }
       osc(music, 'triangle', hz(n.m), t, len, .30); osc(music, 'sine', hz(n.m + 12), t, len * .7, .13); osc(music, 'sine', hz(n.m + 24), t, .12, .05);
       if (n.style === 'big') osc(music, 'triangle', hz(n.m - 12), t, len, .14);
@@ -111,6 +116,10 @@
     land: t => hiss(sfx, t, .08, .10, 900, 'lowpass'),
     star: (t, n) => { const m = [72, 74, 76, 79, 81, 84][n % 6]; osc(sfx, 'sine', hz(m + 12), t, .28, .20); osc(sfx, 'sine', hz(m + 24), t + .04, .22, .10); },
     gift: t => [72, 76, 79, 84].forEach((m, i) => osc(sfx, 'triangle', hz(m), t + i * .07, .4, .24)),
+    bounce: t => { osc(sfx, 'sine', 180, t, .34, .34, 900); osc(sfx, 'triangle', 360, t + .03, .26, .12, 1500); },
+    bonk: (t, n) => { osc(sfx, 'triangle', 300, t, .1, .34, 110); hiss(sfx, t, .06, .14, 900, 'lowpass'); osc(sfx, 'sine', hz(72 + [0, 2, 4, 7, 9, 12][(n - 1) % 6]), t + .07, .22, .24); },
+    faster: t => [67, 72, 76, 79, 84].forEach((m, i) => osc(sfx, 'triangle', hz(m), t + i * .05, .2, .2)),
+    slower: t => [79, 76, 72].forEach((m, i) => osc(sfx, 'triangle', hz(m), t + i * .08, .22, .16)),
     portal: t => { osc(sfx, 'sine', 240, t, .5, .26, 1100); hiss(sfx, t, .45, .08, 2500, 'bandpass'); },
     crash: t => { osc(sfx, 'triangle', 420, t, .42, .32, 70); hiss(sfx, t, .22, .25, 700, 'lowpass'); osc(sfx, 'sine', 620, t + .3, .25, .10, 900); },
     check: t => [79, 84].forEach((m, i) => osc(sfx, 'sine', hz(m), t + i * .09, .3, .18)),
@@ -122,7 +131,7 @@
     unlock, pump,
     play(name, n) { if (ac && soundOn && ac.state === 'running') fx[name](ac.currentTime, n || 0); },
     score,
-    start(getBeat) { pos = getBeat; cursor = getBeat(); playing = true; },
+    start(getBeat, getRate) { pos = getBeat; rate = getRate || (() => 1); cursor = getBeat(); playing = true; },
     stop() { playing = false; },
     pause() { playing = false; if (ac) ac.suspend().catch(() => {}); },
     resume() { if (ac) ac.resume().catch(() => {}); cursor = pos(); playing = true; },

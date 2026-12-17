@@ -37,6 +37,12 @@
       ...seq('enemies/elf-walk', 8), ...seq('enemies/elf-idle', 2), ...seq('enemies/elf-wind', 2), ...seq('enemies/elf-laugh', 2), ...seq('enemies/sprout-walk', 8), ...seq('enemies/sprout-laugh', 2), ...seq('enemies/train-roll', 2), ...seq('enemies/crate-up', 2),
       ...from('enemies', 'elf-throw', 'train-dizzy', 'crate-shut', 'crate-peek', 'crate-hat', 'crate-scared'),
     ],
+    'candy-cane-canyon': [
+      ...from('backgrounds', 'sky-day', 'sky-dusk', 'canyon'), 'sky/crescent', ...from('terrain', 'candy-left', 'candy-mid', 'candy-right', 'stripe-left', 'stripe-mid', 'stripe-right'),
+      ...from('hazards', 'wheel', 'wheel-spiked', 'cone', 'cones', 'cones-tall', 'lolly', 'lolly-pink', 'hook-cane'), ...from('objects', 'arch-fast', 'arch-slow'), ...seq('objects/gumdrop', 4),
+      ...from('scenery', 'canes-1', 'canes-2', 'lolly-1', 'lolly-2', 'gumdrops-1', 'gumdrops-2', 'gingerbread', 'candy-tree'), ...seq('enemies/gumdrop-walk', 6), ...seq('enemies/runner-walk', 7), ...seq('enemies/mint-walk', 4),
+      ...from('enemies', 'gumdrop-dizzy', 'mint-crouch', 'mint-laugh', 'frosted-sit', 'frosted-up', 'frosted-rest', 'frosted-dizzy'),
+    ],
   };
 
   /*
@@ -81,18 +87,30 @@
     if (fadeBottom) { const gr = g.createLinearGradient(0, c.height * .3, 0, c.height); gr.addColorStop(0, 'rgba(120,170,225,0)'); gr.addColorStop(1, 'rgba(120,170,225,.55)'); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); }
     return c;
   }
-  /** Hazards get a dark edge and a warm glow: danger must never blend into the scenery. */
-  function outline(im) {
+  /**
+   * Everything behind the player is out of focus, like the background of a photograph, so the eye goes to what matters.
+   * Kept small and stretched when drawn: that IS the blur, and it is less work for a phone.
+   */
+  function soften(im, k) {
+    if (!im) return null; let w = im.width, h = im.height, from = im;
+    while (k > 1) { const s = Math.min(2, k); w = Math.max(1, Math.round(w / s)); h = Math.max(1, Math.round(h / s)); k /= s; const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(from, 0, 0, w, h); from = c; }
+    return from;
+  }
+  /**
+   * Cut out like a sticker, so it stands clear of any background: a soft shadow, then a light rim, then (dangers only) a dark edge.
+   * rim: cream for the player, warm for dangers, gold for things that are good to touch.
+   */
+  const CREAM = '#fff6e0';
+  function outline(im, rim, dark = 5, light = 3) {
     if (!im) return null;
-    const P = 22, c = document.createElement('canvas'); c.width = im.width + P * 2; c.height = im.height + P * 2;
-    const g = c.getContext('2d'); g.shadowColor = '#ff5a4a'; g.shadowBlur = 20; g.drawImage(im, P, P); g.drawImage(im, P, P);
-    const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const q = d.getContext('2d');
-    for (let a = 0; a < 16; a++) q.drawImage(im, P + Math.cos(a * Math.PI / 8) * 5, P + Math.sin(a * Math.PI / 8) * 5);
-    q.globalCompositeOperation = 'source-in'; q.fillStyle = '#2a0714'; q.fillRect(0, 0, d.width, d.height);
-    g.shadowBlur = 0; g.shadowColor = 'transparent'; g.drawImage(d, 0, 0); g.drawImage(im, P, P);
+    const P = 26, w = im.width + P * 2, h = im.height + P * 2, layer = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const ring = (r, colour) => { const c = layer(), q = c.getContext('2d'); for (let a = 0; a < 20; a++) q.drawImage(im, P + Math.cos(a * Math.PI / 10) * r, P + Math.sin(a * Math.PI / 10) * r); q.globalCompositeOperation = 'source-in'; q.fillStyle = colour; q.fillRect(0, 0, w, h); return c; };
+    const c = layer(), g = c.getContext('2d'); g.shadowColor = 'rgba(14,4,34,.85)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.drawImage(ring(dark + light, rim || '#ffd9a8'), 0, 0);
+    g.shadowColor = 'transparent'; if (dark) g.drawImage(ring(dark, '#2a0714'), 0, 0); g.drawImage(im, P, P);
     return { c, kx: P / im.width, ky: P / im.height };
   }
-  const hazard = (n, x, y, w, h) => { const e = edge[n]; if (e) g.drawImage(e.c, x - w * e.kx, y - h * e.ky, w * (1 + 2 * e.kx), h * (1 + 2 * e.ky)); };
+  /** Draw a picture with its rim and shadow. */
+  const bold = (n, x, y, w, h) => { const e = edge[n]; if (e) g.drawImage(e.c, x - w * e.kx, y - h * e.ky, w * (1 + 2 * e.kx), h * (1 + 2 * e.ky)); };
   const edge = {};
 
   /** Brick chimney of any height: knitted bricks, a wreath, and a cap of snow. Drawn at 2x. */
@@ -132,7 +150,7 @@
   /** Work out once per level where things stand, and build its tall chimneys. Call after its pictures are loaded. */
   function ready(L, who) {
     hero = HEROES[who] || HEROES.rudolph; mix = {};
-    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill) && p.x0 <= x && p.x1 >= x).map(p => p.y));
+    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge) && p.x0 <= x && p.x1 >= x).map(p => p.y));
     for (const p of L.portals) p.base = top(p.x);
     L.signs = L.checkpoints.map(top);
     L.skins = L.ground.map(([a]) => SCENES[sceneAt(L, Math.max(0, a / C.BEAT_PX))].ground);
@@ -151,20 +169,25 @@
   const warm = new Set(), far = {}, NAVY = '#101f4d';
   const TINT = {
     mountains: ['#14245a', .34, true], hills: ['#16306b', .42], forest: [NAVY, .40], 'mountains-near': ['#3a1c5e', .40], 'town-far': ['#2a1a56', .22], 'town-near': ['#1c1448', .34],
-    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50],
+    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40],
   };
   /** Get a freshly loaded picture ready for its job: scenery gets darker, dangers get their edge. */
   function polish(name, im) {
     const [dir, n] = name.split('/');
-    if (dir === 'scenery') far[name] = tint(im, NAVY, /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
-    if (dir === 'backgrounds' && TINT[n]) far[n] = tint(im, ...TINT[n]);
+    if (dir === 'scenery' && /^(canes|lolly|gumdrops|ginger|candy)/.test(n)) far[name] = tint(im, '#54429c', .42);          // candy country: hazy violet, so red and white things in front stand out
+    else if (dir === 'scenery') far[name] = tint(im, NAVY, /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
+    if (dir === 'scenery') far[name] = soften(far[name], 3.2);
+    if (dir === 'backgrounds') far[n] = soften(TINT[n] ? tint(im, ...TINT[n]) : im, /^(sky|aurora)/.test(n) ? 1.8 : 4);
     if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = outline(im);
+    if (/^objects.gumdrop/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
+    if (/^(rudolph|heroes)/.test(name) && !/portrait/.test(name)) edge[name] = outline(im, CREAM, 0, 5);
+    if (dir === 'items') edge[name] = outline(im, '#4a1440', 0, 4);
   }
 
   // Repeatable randomness: the scenery is the same on every attempt
   const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' };
+  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' };
   const SCENES = {
     forest:    { ...NIGHT, forest: 1, props: ['pine-1', 'pine-2', 'pine-3', 'pine-4', 'rock', 'pine-1'] },
     mountains: { ...NIGHT, aurora: .25, props: ['pine-4', 'rock', 'igloo', 'pine-2', 'rock'] },
@@ -183,6 +206,11 @@
     toyshop:   { ...EVE, dusk: 0, crescent: 0, sky: 1, moon: 1, props: ['toyshop', 'xmas-1', 'lamps', 'bakery', 'xmas-2', 'house'] },
     steeples:  { ...EVE, dusk: 0, crescent: 0, sky: 1, aurora: .8, sleigh: 1, props: [] },
     party:     { ...EVE, dusk: 0, crescent: 0, sky: 1, moon: 1, aurora: .4, lamps: 1, props: ['toyshop', 'xmas-1', 'house', 'xmas-2', 'bakery', 'xmas-1', 'cottage-2'] },
+    // Level 5: one candy day, from morning to night. late = how dark it has become
+    gumhills:  { ...CANDY, day: 1, clouds: 1, props: ['gumdrops-1', 'lolly-1', 'candy-tree', 'canes-1', 'gumdrops-2', 'lolly-2', 'gingerbread'] },
+    striped:   { ...CANDY, day: 1, clouds: 1, props: ['canes-1', 'gumdrops-2', 'canes-2'] },
+    sugarsky:  { ...CANDY, dusk: 1, crescent: 1, late: .35, props: ['lolly-2', 'lolly-1'] },
+    sweetnight: { ...CANDY, sky: 1, moon: 1, aurora: .7, late: .62, lamps: 1, props: ['gingerbread', 'canes-2', 'candy-tree', 'lolly-1', 'gumdrops-1', 'gingerbread', 'canes-1'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
     frosthills: { ...FROST, fair: 1, clouds: 1, props: ['bush-2', 'pine-3', 'fence-1', 'pine-4', 'bush-1'] },
@@ -190,10 +218,10 @@
     treetops:   { ...FROST, fair: 1, aurora: 1, wind: 1, props: [] },
     grove:      { ...FROST, fair: 1, aurora: .7, lamps: 1, props: ['tree-1', 'bush-1', 'tree-2', 'hut', 'tree-3', 'bush-3'] },
   };
-  const SIZE = { cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70 };
+  const SIZE = { cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
-  let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0;
+  let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {};
 
   function init(canvas) {
     cv = canvas; g = cv.getContext('2d', { alpha: false });
@@ -228,6 +256,12 @@
       spark({ seq: 'star', n: 7, x: ev.x, y: ev.y, size: ev.e === 'gift' ? 120 : 54, life: .34, alpha: .8 });
       if (ev.e === 'gift') for (let i = 0; i < 14; i++) spark({ im: 'items/star', x: ev.x, y: ev.y, vx: (rnd(i) - .5) * 520, vy: -rnd(i + 5) * 420, g: 900, size: 20, life: .9, vr: 6 });
     }
+    if (ev.e === 'bounce') { padHit[ev.i] = now; spark({ seq: 'star', n: 7, x: ev.x, y: ev.y - 40, size: 96, life: .34, alpha: .9 }); }
+    if (ev.e === 'bonk') {
+      spark({ seq: 'dust', n: 8, x: ev.x - 34, y: ev.y + 34, size: 50, life: .3 }); spark({ seq: 'dust', n: 8, x: ev.x + 34, y: ev.y + 34, size: 50, life: .3 });      // no big bang: it would hide the squashed face
+      for (let i = 0; i < 6; i++) spark({ im: 'items/star', x: ev.x, y: ev.y, vx: Math.cos(i * 1.05) * 260 + 160, vy: Math.sin(i * 1.05) * 200 - 120, g: 700, size: 18, life: .6, vr: 6 });
+    }
+    if (ev.e === 'speed') for (let i = 0; i < 14; i++) spark({ im: i % 2 ? 'items/star' : 'effects/yarn', x: s.x, y: s.y - 50, vx: Math.cos(i * .45) * 320 + 260, vy: Math.sin(i * .45) * 320, size: 22, life: .6, vr: 5 });
     if (ev.e === 'portal') for (let i = 0; i < 16; i++) spark({ im: i % 2 ? 'effects/flake-1' : 'effects/flake-2', x: s.x, y: s.y - 50, vx: Math.cos(i * .39) * 300 + 160, vy: Math.sin(i * .39) * 300, size: 24, life: .6, vr: 5 });
     if (ev.e === 'crash') {
       crashAt = now; foe = ev.enemy === undefined ? -1 : ev.enemy; shake = reduced ? 0 : 1;
@@ -239,15 +273,16 @@
 
   function sceneAt(L, b) { let cur = L.def.scenes[0]; for (const s of L.def.scenes) if (b >= s.b) cur = s; return cur.name; }
 
-  const LAYERS = ['sky', 'dusk', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
+  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
   function background(L, cam, time, dt, beat) {
     const b = (cam + W * .5) / C.BEAT_PX, sc = SCENES[sceneAt(L, b)];
     for (const k of LAYERS) { const want = sc[k] || 0; mix[k] = mix[k] === undefined ? want : Math.abs(want - mix[k]) < .01 ? want : mix[k] + (want - mix[k]) * Math.min(1, dt * 1.6); }
     const fade = (k, draw) => { if (mix[k] > .02) { g.globalAlpha = mix[k]; draw(); g.globalAlpha = 1; } };
     g.fillStyle = '#0d2350'; g.fillRect(0, 0, W, H);
-    if (mix.dusk < .98) strip(img['backgrounds/sky'], .02, cam, 0, 340);
-    fade('dusk', () => strip(img['backgrounds/sky-dusk'], .02, cam, 0, 400));
-    fade('aurora', () => strip(img['backgrounds/aurora'], .035, cam + time * 60, 0, 300));
+    if (mix.dusk < .98) strip(far.sky, .02, cam, 0, 340);
+    fade('dusk', () => strip(far['sky-dusk'], .02, cam, 0, 400));
+    fade('day', () => strip(far['sky-day'], .02, cam, 0, 400));
+    fade('aurora', () => strip(far.aurora, .035, cam + time * 60, 0, 300));
     g.globalAlpha = mix.moon * (1 - mix.aurora * .85); put(img['sky/moon'], W * .78, 44, 84, 84); g.globalAlpha = 1;
     fade('crescent', () => put(img['sky/crescent'], W * .8, 62, 66, 79));
     if (mix.clouds > .02) for (let i = 0; i < 4; i++) {
@@ -264,9 +299,11 @@
     fade('hills', () => strip(far.hills, .3, cam, G - 88, 124));
     fade('townFar', () => strip(far['town-far'], .22, cam, G - 172, 203));
     fade('village', () => strip(far.village, .2, cam, G - 238, 251));
+    fade('canyon', () => strip(far.canyon, .2, cam, G - 252, 266));
     fade('fair', () => strip(far.fairisle, .22, cam, G - 184, 206));
     fade('woods', () => strip(far.woods, .36, cam, G - 196, 218));
     const deep = g.createLinearGradient(0, G - 12, 0, G + 40); deep.addColorStop(0, 'rgba(9,20,52,0)'); deep.addColorStop(1, '#091434'); g.fillStyle = deep; g.fillRect(0, G - 12, W, H);
+    if (mix.canyon > .02) { const syrup = g.createLinearGradient(0, G - 12, 0, G + 50); syrup.addColorStop(0, 'rgba(74,12,62,0)'); syrup.addColorStop(1, '#3d0a36'); fade('canyon', () => { g.fillStyle = syrup; g.fillRect(0, G - 12, W, H); }); }
     fade('townNear', () => strip(far['town-near'], .42, cam, G - 142, 150));
     if (mix.lamps > .02) {                                              // lamp posts joined by strings of lights
       const P = .55, step = 300, left = cam * P, lamp = far['scenery/lamp']; g.globalAlpha = mix.lamps;
@@ -290,6 +327,8 @@
       const h = SIZE[n] * (.88 + rnd(i + 50) * .24), w = h * im.width / im.height;
       put(im, i * gap + (rnd(i + 20) - .5) * 80 - left - w / 2, G + 8 - h, w, h);
     }
+    const veil = g.createLinearGradient(0, G - 330, 0, G); veil.addColorStop(0, 'rgba(18,12,62,0)'); veil.addColorStop(.45, 'rgba(18,12,62,.22)'); veil.addColorStop(1, 'rgba(18,12,62,.34)'); g.fillStyle = veil; g.fillRect(0, G - 330, W, 340);      // quieter scenery where the action is
+    if (mix.late > .02) { g.globalAlpha = mix.late * .62; g.fillStyle = '#1b0f45'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }          // evening falls over everything behind the player
   }
 
   /** The front of a house or terrace from x0 to x1, its snowy roof at y, with lights along the gutter. */
@@ -330,27 +369,45 @@
     g.restore();
   }
 
+  /** The drawing for an enemy that has just been landed on, and the one for an enemy that has just stopped the player. */
+  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', snowman: 'shock', crate: 'scared', mint: 'laugh' };
+  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4' };
+  const STEPS = { walker: 7, runner: 7, gumdrop: 6 }, HOP = { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' };          // walking drawings (the rest have 8), and the frosted gumdrop's three poses
+
+  /** Landed on: squashed flat for a moment, then he tumbles off the screen. */
+  function flattened(m, t, cam) {
+    const at = Sim.enemyAt(m, m.bonkedAt), x = at.x - cam, name = `enemies/${m.ammo ? 'elf' : m.t}-${FLAT[m.t] || 'walk-1'}`; if (x < -200 || t > 1.6) return;
+    const squash = t < .2, k = Math.max(0, t - .2), y = at.y + 5 - 330 * k + 1150 * k * k; if (y > H + 160) return;
+    g.save(); g.translate(x + k * 130, y); if (!squash) { g.translate(0, -m.h * .3); g.rotate(k * 7); g.translate(0, m.h * .3); }
+    const sy = squash ? .38 : Math.min(.85, .38 + k * 3); g.scale(1.45 - sy * .45, sy); bold(name, -m.w / 2, -m.h, m.w, m.h); g.restore();
+    if (t < .5) for (let i = 0; i < 3; i++) { const a = t * 14 + i * 2.1, z = 16; put(img['items/star'], x + k * 130 + Math.cos(a) * 34 - z / 2, y - m.h * .55 + Math.sin(a) * 8 - z / 2, z, z); }
+  }
+
   /** Draw one enemy. Where it is comes from the rules (Sim.enemyAt); here we only choose the drawing that fits. */
   function enemy(L, i, s, p, cam, time) {
-    const m = L.enemies[i], at = Sim.enemyAt(m, p); if (!at) return;
+    const m = L.enemies[i]; if (s.bonked.has(i)) { m.bonkedAt = s.bonked.get(i); return flattened(m, (p - m.bonkedAt) / C.SPEED, cam); }
+    const at = Sim.enemyAt(m, p); if (!at) return;
     const x = at.x - cam; if (x < -150 || x > W + 150) return;
     if (m.move === 'swing') {                                           // on its rope, up into the sky
       const top = at.y - m.h + 8; g.strokeStyle = '#2a0714'; g.lineWidth = 7; g.beginPath(); g.moveTo(m.x - cam, -20); g.lineTo(x, top); g.stroke(); g.strokeStyle = '#e0a63c'; g.lineWidth = 4; g.setLineDash([8, 3]); g.stroke(); g.setLineDash([]);
-      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); hazard('hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
+      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
     }
     if (m.move === 'ball') {
-      g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); hazard(m.by.ammo ? 'hazards/parcel' : 'hazards/snowball-thrown', -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
+      g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); bold(m.by.ammo ? 'hazards/parcel' : 'hazards/snowball-thrown', -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
     }
     const hit = s.dead && (i === foe || (L.enemies[foe] && L.enemies[foe].by === m)), beat = p / C.BEAT_PX;
     let pose, w = m.w, h = m.h, bounce = 0, smoke = 0, dir = at.dir;
     if (m.move === 'walk') {
-      const n = m.t === 'walker' ? 7 : 8, gone = at.step * 4 * m.range / m.every * (n === 8 ? .8 : 1), turning = Math.abs(at.x - m.x) > m.range * .94;
+      const n = STEPS[m.t] || 8, gone = at.step * 4 * m.range / m.every * (n === 8 ? .8 : 1), turning = Math.abs(at.x - m.x) > m.range * .94;
       pose = turning && m.t === 'walker' ? 'stand' : 'walk-' + (1 + Math.floor(gone / 11) % n);
     } else if (m.move === 'pop') pose = at.pose === 'up' ? 'up-' + (1 + Math.floor(beat * 2) % 2) : at.pose;
     else if (m.t === 'train') { pose = 'roll-' + (1 + Math.floor(time * 8) % 2); bounce = Math.abs(Math.sin(time * 13)) * 2.5; smoke = at.pose === 'slide' ? 1 : .5; }
     else if (m.move === 'slide') {
       pose = at.pose === 'walk' ? 'walk-' + (Math.floor(beat * 2) % 2 ? 1 : 3) : at.pose === 'crouch' ? 'crouch' : 'slide-' + (1 + Math.floor(at.step / 42) % 3);
       if (at.pose === 'slide' && !s.dead) { const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d) { g.globalAlpha = .8; put(d, x + 26, at.y - 34, 52, 52 * d.height / d.width); g.globalAlpha = 1; } }
+      if (m.t === 'mint' && at.pose === 'slide' && !hit) {              // the peppermint tucks in its feet and rolls
+        g.save(); g.translate(x, at.y + 4 - m.h * .46); g.rotate(-at.step / (m.h * .46)); bold('hazards/wheel', -m.h * .46, -m.h * .46, m.h * .92, m.h * .92); g.restore(); return;
+      }
     } else if (m.move === 'hop') pose = at.pose === 'air' ? (at.k < .12 ? 'push' : at.k < .36 ? 'up' : at.k < .68 ? 'top' : 'land') : at.k < .2 ? 'rest' : at.k > .78 ? 'push' : 'sit';
     else {
       pose = 'idle-' + (1 + Math.floor(beat) % 2);
@@ -358,14 +415,21 @@
       if (p > m.x - 70) pose = m.ammo ? 'idle-2' : 'shock';
     }
     if (hit) {                                                          // snowmen find it funny, small animals see stars
-      const jolly = !['walker', 'bunny', 'penguin', 'train'].includes(m.t); smoke = 0; pose = m.t === 'crate' ? 'up-2' : m.t === 'snowman' ? 'laugh' : jolly ? 'laugh-' + (1 + Math.floor(time * 7) % 2) : 'dizzy'; dir = -1;
+      const jolly = GLAD[m.t] !== 'dizzy'; smoke = 0; pose = GLAD[m.t] || 'laugh-' + (1 + Math.floor(time * 7) % 2); dir = -1;
       if (jolly) bounce = Math.abs(Math.sin(time * 11)) * 5; if (m.t === 'frosty') { w = 120; h = 100; }
     }
+    if (m.t === 'frosted' && HOP[pose]) pose = HOP[pose];
     if (!s.dead || hit) { g.globalAlpha = .2; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, m.y + 3, w * .34, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     if (smoke && !s.dead) for (let i = 0; i < 4; i++) {                 // puffs from the train's funnel
       const k = (time * 1.5 + i / 4) % 1, d = img['effects/dust-3'], z = 20 + k * 30; if (d) { g.globalAlpha = (1 - k) * .75 * smoke; put(d, x - 46 + k * 80 - z / 2, at.y - 72 - k * 46 - z / 2, z, z * d.height / d.width); g.globalAlpha = 1; }
     }
-    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); hazard(`enemies/${m.ammo ? 'elf' : m.t}-${pose}`, -w / 2, -h, w, h); g.restore();
+    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); bold(`enemies/${m.ammo ? 'elf' : m.t}-${pose}`, -w / 2, -h, w, h); g.restore();
+  }
+
+  /** A fat gold arrowhead: this way! */
+  function chevron(x, y, r, turn, alpha) {
+    g.save(); g.translate(x, y); g.rotate(turn); g.globalAlpha = alpha; g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(-r * .5, -r); g.lineTo(r * .5, 0); g.lineTo(-r * .5, r); g.strokeStyle = '#5a1230'; g.lineWidth = r * .95; g.stroke(); g.strokeStyle = '#ffd54a'; g.lineWidth = r * .55; g.stroke(); g.restore(); g.globalAlpha = 1;
   }
 
   function world(L, s, cam, time, opt, beat, p) {
@@ -381,6 +445,7 @@
 
     for (const p of L.platforms) {
       if (p.x1 < cam - 40 || p.x0 > cam + W + 40) continue;
+      if (p.ledge) { slab(p.x0 - cam, p.x1 - cam, p.y, false, 'stripe'); continue; }
       if (p.hill) { slab(p.x0 - cam, p.x1 - cam, p.y, false, skinAt(p.x0), true); continue; }
       if (p.plank) { const im = img['terrain/plank'], n = Math.max(1, Math.round((p.x1 - p.x0) / 170)), w = (p.x1 - p.x0) / n; for (let i = 0; i < n; i++) put(im, p.x0 - cam + i * w - 2, p.y - 8, w + 4, 47); continue; }
       if (p.roof) { house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; } put(img['terrain/platform-' + p.size], p.x0 - cam, p.y - 9, p.x1 - p.x0, 62);
@@ -391,22 +456,34 @@
     for (const [list, got, pic, size] of [[L.stars, s.stars, 'items/star', 44], [L.gifts, s.gifts, 'items/gift', 60]]) for (let i = 0; i < list.length; i++) {
       const o = list[i]; if (o.x < cam - 60 || got.has(i)) continue; if (o.x > cam + W + 60) break;
       const im = img[pic], w = size * pulse, bob = Math.sin(time * 3 + o.x * .01) * 4;
-      if (im) { if (size === 60) { g.globalAlpha = .35; put(img['effects/star-5'], o.x - cam - 62, o.y - 62 + bob, 124, 124); g.globalAlpha = 1; } put(im, o.x - cam - w / 2, o.y - w / 2 + bob, w, w * im.height / im.width); }
+      if (im) { if (size === 60) { g.globalAlpha = .35; put(img['effects/star-5'], o.x - cam - 62, o.y - 62 + bob, 124, 124); g.globalAlpha = 1; } bold(pic, o.x - cam - w / 2, o.y - w / 2 + bob, w, w * im.height / im.width); }
     }
+    L.speeds.forEach(q => {                                              // candy arches that change your speed
+      const im = img['objects/arch-' + (q.k > 1 ? 'fast' : 'slow')]; if (!im || q.x < cam - 220 || q.x > cam + W + 220) return;
+      const h = q.k > 1 ? 262 : 220, w = h * im.width / im.height; put(im, q.x - cam - w / 2, G + 9 - h, w, h);
+      if (q.k > 1) for (let i = 0; i < 3; i++) chevron(q.x - cam - 34 + i * 30, G - 92, 17, 0, .25 + .75 * Math.max(0, Math.sin(time * 9 - i * 1.1)));
+    });
+    L.pads.forEach((q, i) => {
+      const x = q.x - cam; if (x < -80 || x > W + 80) return;
+      const t = now - (padHit[i] ?? -9), sq = 1 - .5 * Math.exp(-t * 7) * Math.cos(t * 26) + Math.sin(time * Math.PI * 4 + i) * .03, w = 66 * (1.5 - sq * .5), h = 58 * sq;
+      bold('objects/gumdrop-' + q.c, x - w / 2, q.y + 5 - h, w, h);
+      if (t > .6) for (let k = 0; k < 2; k++) chevron(x, q.y - 76 - k * 17 - Math.sin(time * 6) * 4, 11, -Math.PI / 2, .35 + .65 * Math.max(0, Math.sin(time * 8 - k * 1.2)));
+    });
     for (const h of L.hazards) {
       if (h.x < cam - 160) continue; if (h.x > cam + W + 160) break;
       const y = Sim.hazardY(h, p), x = h.x - cam;
-      if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); hazard('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
-      else if (h.t === 'stack') hazard(h.pic, x - h.art.width / 4, G + 10 - h.art.height / 2, h.art.width / 2, h.art.height / 2);
-      else if (h.t === 'clock') hazard('hazards/clock', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
-      else if (h.t === 'pine') { const im = img[h.pic]; if (im) { const w = h.h * im.width / im.height; hazard(h.pic, x - w / 2, G + 8 - h.h, w, h.h + 2); } }
+      if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); bold('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
+      else if (h.t === 'stack') bold(h.pic, x - h.art.width / 4, G + 10 - h.art.height / 2, h.art.width / 2, h.art.height / 2);
+      else if (h.t === 'lolly') bold(h.pink ? 'hazards/lolly-pink' : 'hazards/lolly', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
+      else if (h.t === 'clock') bold('hazards/clock', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
+      else if (h.t === 'pine') { const im = img[h.pic]; if (im) { const w = h.h * im.width / im.height; bold(h.pic, x - w / 2, G + 8 - h.h, w, h.h + 2); } }
       else if (h.up) {                                                  // ornament on its string, swaying a little
         const top = y - h.h + 6; g.save(); g.translate(x, 0); g.rotate(Math.sin(time * 1.6 + h.x) * .012);
         g.strokeStyle = '#2a0714'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -20); g.lineTo(0, top); g.stroke(); g.strokeStyle = '#f2bd45'; g.lineWidth = 3; g.setLineDash([7, 3]); g.stroke(); g.setLineDash([]);
-        hazard(h.pic, -h.w / 2, y - h.h, h.w, h.h); g.restore();
+        bold(h.pic, -h.w / 2, y - h.h, h.w, h.h); g.restore();
       }
-      else if (h.r) { g.save(); g.translate(x, y - h.h / 2); g.rotate(time * h.spin); hazard('hazards/' + h.t, -h.w / 2, -h.h / 2, h.w, h.h); g.restore(); }
-      else hazard('hazards/' + h.t, x - h.w / 2, y - h.h + 6, h.w, h.h);
+      else if (h.r) { g.save(); g.translate(x, y - h.h / 2); g.rotate(time * h.spin); bold('hazards/' + h.t, -h.w / 2, -h.h / 2, h.w, h.h); g.restore(); }
+      else bold('hazards/' + h.t, x - h.w / 2, y - h.h + 6, h.w, h.h);
     }
     for (let i = 0; i < L.enemies.length; i++) if (Math.abs(L.enemies[i].x - cam - W / 2) < W / 2 + 700) enemy(L, i, s, p, cam, time);
     for (const p of L.portals) if (p.x > cam - 200 && p.x < cam + W + 200) {
@@ -421,25 +498,25 @@
     const beat = s.x / C.BEAT_PX, pic = n => img[hero.dir + n];
     if (s.dead) {
       const t = now - crashAt, last = hero.count.crash, step = 1 + Math.floor(t * 12), spin = hero.dizzy;
-      const im = pic('crash-' + (spin && t >= .5 ? spin[Math.floor(t * 5) % 2] : Math.min(spin ? 6 : last, step))); if (!im) return;
+      const n = 'crash-' + (spin && t >= .5 ? spin[Math.floor(t * 5) % 2] : Math.min(spin ? 6 : last, step)), im = pic(n); if (!im) return;
       const hop = t < .5 ? Math.sin(t / .5 * Math.PI) * 70 : 0, floor = s.y > G + 20 ? G + 26 : s.mode === 'fly' ? Math.min(G, s.y + t * t * 900) : s.y, w = im.width / 2, h = im.height / 2;
-      put(im, px - 5 - w / 2, floor + 2 - h - hop, w, h);
+      bold(hero.dir + n, px - 5 - w / 2, floor + 2 - h - hop, w, h);
       if (!spin && t > .5) for (let i = 0; i < 4; i++) {                // stars going round and round
         const a = time * 4.5 + i * Math.PI / 2, z = 15 + Math.sin(a) * 4; put(img['items/star'], px + hero.head + Math.cos(a) * 34 - z / 2, floor - hero.tall + Math.sin(a) * 9 - z / 2, z, z);
       }
       return;
     }
-    if (s.won) { const im = pic('victory-' + (1 + Math.floor(time * 7) % hero.count.victory)); if (im) put(im, px + 1 - im.width / 4, G + 8 - im.height / 2, im.width / 2, im.height / 2); return; }
+    if (s.won) { const n = 'victory-' + (1 + Math.floor(time * 7) % hero.count.victory), im = pic(n); if (im) bold(hero.dir + n, px + 1 - im.width / 4, G + 8 - im.height / 2, im.width / 2, im.height / 2); return; }
     let n, tilt = 0; const flying = s.mode === 'fly', pick = list => list[Math.floor(time * 8) % list.length];
     if (flying) { const f = hero.fly; n = 'fly-' + pick(s.v < -190 ? f.climb : s.v < -90 ? f.up : s.v > 150 ? f.down : f.level); tilt = s.v / 900; }
     else if (s.grounded) n = 'run-' + hero.run[Math.floor(beat * 1.02 * hero.run.length) % hero.run.length];
     else { n = hero.air.find(([v]) => s.v < v)[1]; tilt = Math.max(-.2, Math.min(.16, s.v / 3600)); }
     const im = pic(n); if (!im) { g.fillStyle = '#b51d30'; g.fillRect(px - 25, s.y - 80, 50, 80); return; }
-    if (flying) { const t = img['effects/trail']; if (t) { g.globalAlpha = .85; g.save(); g.translate(px - 34, s.y - 44); g.rotate(tilt * .6 + .28); put(t, -104, -26 + Math.sin(time * 20) * 2, 118, 60); g.restore(); g.globalAlpha = 1; } }
+    if (flying || (s.speed > 1 && s.mode === 'run')) { const t = img['effects/trail']; if (t) { g.globalAlpha = .85; g.save(); g.translate(px - 34, s.y - 44); g.rotate(tilt * .6 + .28); put(t, -104, -26 + Math.sin(time * 20) * 2, 118, 60); g.restore(); g.globalAlpha = 1; } }
     let under = null; for (const [a, b] of s.L.ground) if (s.x >= a && s.x <= b) under = G;
     for (const p of s.L.platforms) if (s.x >= p.x0 && s.x <= p.x1 && s.y <= p.y + 4 && (under === null || p.y < under)) under = p.y;
     if (s.mode === 'run' && under !== null) { g.globalAlpha = .22; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(px + 4, under + 3, 46 * Math.max(.4, 1 - (under - s.y) / 260), 7, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-    g.save(); g.translate(px, s.y - 48); g.rotate(tilt); put(im, -82, -62, 165, 125); g.restore();
+    g.save(); g.translate(px, s.y - 48); g.rotate(tilt); bold(hero.dir + n, -82, -62, 165, 125); g.restore();
   }
 
   function particles(cam, dt) {
@@ -451,6 +528,13 @@
       g.globalAlpha = (k > .6 ? (1 - k) / .4 : 1) * (p.alpha || 1); g.save(); g.translate(p.x - cam, p.y); if (p.rot) g.rotate(p.rot); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
     }
     g.globalAlpha = 1; parts = parts.filter(p => p.t < p.life);
+  }
+
+  /** Streaks rushing past while he is going fast. */
+  function rush(s, cam) {
+    if (s.speed <= 1 || s.dead || reduced) return; g.strokeStyle = '#fff3d6'; g.lineCap = 'round';
+    for (let i = 0; i < 12; i++) { const len = 60 + rnd(i) * 120, x = W + 200 - (cam * (1.2 + rnd(i + 40) * .8) + i * 331) % (W + 500), y = 90 + rnd(i + 80) * (G - 130); g.globalAlpha = .14 + rnd(i + 9) * .2; g.lineWidth = 2 + rnd(i + 5) * 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.stroke(); }
+    g.globalAlpha = 1;
   }
 
   function snow(cam, time) {
@@ -480,8 +564,9 @@
       if (h.r) { g.beginPath(); g.arc(h.x - cam, y - (h.up || h.h / 2), h.r, 0, 7); g.stroke(); }
       else for (const [ox, up, w, hh] of h.boxes) { const d = h.dir || 1, lo = y - d * up, hi = y - d * (up + hh); g.strokeRect(h.x + ox - w / 2 - cam, Math.min(lo, hi), w, Math.abs(hi - lo)); }
     }
+    for (const q of L.pads) g.strokeRect(q.x - 34 - cam, q.y - 26, 68, 38);
     for (const m of L.enemies) {
-      const at = Sim.enemyAt(m, s.x); if (!at) continue;
+      const at = Sim.enemyAt(m, s.x); if (!at || s.bonked.has(L.enemies.indexOf(m))) continue;
       if (m.r) { g.beginPath(); g.arc(at.x - cam, at.y - (m.up || m.h / 2), m.r, 0, 7); g.stroke(); } else for (const [ox, up, w, hh] of m.boxes) g.strokeRect(at.x + ox - w / 2 - cam, at.y - up - hh, w, hh);
     }
     g.fillStyle = '#0f0'; g.font = '14px monospace'; g.textAlign = 'left'; g.fillText(`beat ${(s.x / C.BEAT_PX).toFixed(2)}  ${s.mode}  y${s.y.toFixed(0)} v${s.v.toFixed(0)}  ${fps.toFixed(0)}fps  ${cv.width}x${cv.height}`, 12, 74);
@@ -490,12 +575,12 @@
   let fps = 60;
   function frame(L, s, lead, time, dt, opt) {
     now = time;
-    const x = s.x + (s.dead || s.won ? 0 : lead * C.SPEED), px = playerX(), cam = x - px;
+    const x = s.x + (s.dead || s.won ? 0 : lead * C.SPEED * s.speed), px = playerX(), cam = x - px;
     fps += ((dt ? 1 / dt : 60) - fps) * .05;
     g.setTransform(scale, 0, 0, scale, 0, 0);
     if (shake > 0) { shake -= dt * 3; g.translate(Math.sin(time * 90) * 7 * shake, Math.cos(time * 70) * 5 * shake); }
-    const beat = x / C.BEAT_PX; background(L, cam, time, dt, beat); world(L, s, cam, time, opt, beat, x); reindeer(s, px, time); particles(cam, dt); snow(cam, time); hint(L, s);
+    const beat = x / C.BEAT_PX; background(L, cam, time, dt, beat); world(L, s, cam, time, opt, beat, x); reindeer(s, px, time); particles(cam, dt); rush(s, cam); snow(cam, time); hint(L, s);
     if (opt.debug) debug(L, s, cam, fps);
   }
-  window.View = { HEROES, need, ready, init, resize, frame, happened, clear() { parts = []; shake = 0; foe = -1; }, get fps() { return fps; } };
+  window.View = { HEROES, need, ready, init, resize, frame, happened, clear() { parts = []; shake = 0; foe = -1; padHit = {}; }, get fps() { return fps; } };
 })();

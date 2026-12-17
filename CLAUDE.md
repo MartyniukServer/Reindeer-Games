@@ -23,17 +23,21 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
 
 ### Enemies
-Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened and the player bounces (higher when holding). Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+
+### Bouncy gumdrops, speed arches, foreground
+- `pad` throws the player up by itself (2 beats in the air). `speed` changes `s.speed`; music follows the player's x, so it speeds up too. `Sim.placeAt(L, x)` gives a correct player anywhere in a level (used by `?seek=` and tests).
+- Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: cream = player, warm = danger, gold = good). Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
 - Pictures in `assets/game` are stored at 2x; draw at half their pixel size.
 - Rudolph run/fly frames share one 330x250 canvas with the head locked in place, so swapping frames never jitters.
-- Hazards get their dark edge and warm glow in `render.js` (`outline`), not in the files.
+- Rims and shadows are added in `render.js` (`outline`), not in the files.
 
 ## Testing helpers
 - `?debug=1` hitboxes, beat, frame rate. `?level=2&seek=90` start level 2 at beat 90 (add `&practice=1`).
@@ -46,8 +50,8 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Source sheets 16, 17 and 42 were not cut (duplicates / cream-paper reference sheets). Sheets 10, 11, 38, 45, 46, 47, 48 are mock-ups; 46 is the title screen.
 - Tap windows are 200 ms or more everywhere. Keep it that way: the players are children.
 
-## Current state (2026-12-16)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
+## Current state (2026-12-17)
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

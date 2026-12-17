@@ -69,3 +69,4 @@ button.hero[aria-pressed="false"] { --c: var(--blue); } button.hero[aria-pressed
 @media (orientation: portrait) and (max-width: 700px) { #rotate.on { display: block; } #title { background-size: auto 50%; background-position: 56% 0; } #title::before { inset: 36% 0 0; background: linear-gradient(transparent, var(--navy) 21%); } #menu { margin-bottom: 62px; } .level { width: min(330px, 78vw); } .hero { width: 28vw; } .hero img { height: 30vw; } #levels .top { flex-wrap: wrap; } #levels h2 { order: -1; width: 100%; } #loading { margin-bottom: 22vh; } #try { display: none; } }
 @media (max-height: 420px) { .card h2 { font-size: 26px; } .card p { margin: .2em 0 .5em; } .go { font-size: 25px; } }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+#hud{transition:opacity .15s} #hud.faint{opacity:.3}

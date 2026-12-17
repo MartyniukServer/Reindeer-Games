@@ -27,7 +27,7 @@
     id: 'elf-village', name: 'Elf Village', beats: 160,
     checkpoints: [0, 32, 64, 97, 111, 129],
     hints: [
-      { from: 7.5, to: 12.5, text: 'Elves on patrol! Jump over them' },
+      { from: 7.5, to: 12.5, text: 'Elves on patrol! Jump over… or land ON them!' },
       { from: 16, to: 20.5, text: 'Elf upstairs: stay down!' },
       { from: 62.5, to: 69, text: 'RED presents bonk you. BLUE ones are yours!' },
       { from: 93.5, to: 101, text: 'HOLD to fly up  •  LET GO to drop' },

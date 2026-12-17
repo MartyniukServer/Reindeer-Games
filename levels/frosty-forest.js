@@ -25,7 +25,7 @@
     id: 'frosty-forest', name: 'Frosty Forest', beats: 160,
     checkpoints: [0, 32, 64, 97, 112, 129],
     hints: [
-      { from: 8, to: 13, text: 'Penguins walk back and forth. Jump over!' },
+      { from: 8, to: 13, text: 'Jump over penguins… or land ON them!' },
       { from: 19.5, to: 24, text: 'Run UNDER the bunny when he hops!' },
       { from: 70.5, to: 76, text: 'High snowball: stay down!' },
       { from: 93.5, to: 101, text: 'HOLD to fly up  \u2022  LET GO to drop' },

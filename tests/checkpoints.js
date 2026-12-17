@@ -21,8 +21,7 @@ for (const file of require('fs').readdirSync(__dirname + '/../levels')) {
   const L = Sim.build(require('../levels/' + file)); console.log(L.def.name);
 L.checkpoints.forEach((x, i) => {
   if (!i) return;
-  const base = Sim.create(L); base.x = x; base.checkpoint = i;
-  while (base.portal < L.portals.length && L.portals[base.portal].x <= x) base.mode = L.portals[base.portal++].mode;
+  const base = Sim.placeAt(L, x);
   let tried = 0, stuck = [];
   const under = L.platforms.filter(p => p.x0 <= x && p.x1 >= x).map(p => p.y), floor = Math.min(C.GROUND, ...under);
   const heights = base.mode === 'fly' ? [150, 190, 230, 270, 310, 350, 390, 430] : [0, 30, 70, 110, 130].map(u => floor - u);

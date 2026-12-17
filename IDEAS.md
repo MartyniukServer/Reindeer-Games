@@ -1,11 +1,12 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
+- [ ] **Easy / Fast / Turbo picker** — faster game, techno music, more tapping on Turbo, own best scores for each. Started 2026-12-17
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
-- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit and Tinsel Town, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
-- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: candy cane canyon, ice cave, frozen lake, stormy mountain, toy workshop inside, gingerbread village
+- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town and Candy Cane Canyon, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
+- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: ice cave, frozen lake, stormy mountain, toy workshop inside, gingerbread village
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most?
 
 ## 📋 Backlog
@@ -18,10 +19,13 @@
 - [ ] Back up `assets/source` and `assets/cut` (they are only on the PC)
 
 ## 💡 Someday/Maybe
-- [ ] Moving platforms, jump pads, speed portals (README milestone 5)
+- [ ] Moving platforms (jump pads and speed arches from README milestone 5 are done)
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Reindeer and obstacles stand out from the background** (light rim, shadow, softer scenery), all levels — 2026-12-17
+- [x] **Jump on bad guys** to flatten them, all levels — 2026-12-17
+- [x] **Level 5: Candy Cane Canyon**, with bouncy gumdrops, speed arches and candy enemies — 2026-12-17
 - [x] **Level 4: Elf Village**, with patrolling elves, flying presents, a toy train and a snowman in a crate — 2026-12-16
 - [x] **Pick your reindeer** (Rudolph, Comet, Prancer, Dancer, Cupid) — 2026-12-16
 - [x] **Level 3: Frosty Forest**, with enemies that walk back and forth, hop, slide and throw snowballs — 2026-12-16

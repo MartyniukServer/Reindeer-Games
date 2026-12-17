@@ -43,14 +43,10 @@
     if (query.has('seek') && !checkpoint) seek(+query.get('seek'));
     attempt++; held = pressed = false; acc = 0; starRun = 0; state = 'play';
     View.clear(); show(null); hud(true);
-    Sound.start(() => (s.x + acc * C.SPEED) / C.BEAT_PX);
+    Sound.start(() => (s.x + acc * C.SPEED * s.speed) / C.BEAT_PX, () => s.speed);
   }
   /** Developer helper: ?seek=90 starts at beat 90. */
-  function seek(b) {
-    s.x = b * C.BEAT_PX; while (s.portal < L.portals.length && L.portals[s.portal].x <= s.x) s.mode = L.portals[s.portal++].mode;
-    if (s.mode === 'fly') s.y = 290;
-    while (s.checkpoint + 1 < L.checkpoints.length && L.checkpoints[s.checkpoint + 1] <= s.x) s.checkpoint++;
-  }
+  function seek(b) { s = Sim.placeAt(L, b * C.BEAT_PX); }
   function home() { state = 'title'; Sound.stop(); s = Sim.create(L); checkpoint = null; title(); show('title'); }
   function title() {
     const won = worlds.filter(w => record(w.def.id).wins).length, stars = worlds.reduce((n, w) => n + record(w.def.id).stars, 0), all = worlds.reduce((n, w) => n + w.stars.length, 0);
@@ -63,7 +59,7 @@
     going++; state = 'title'; const box = $('cards'); box.textContent = ''; badge();
     worlds.forEach((w, i) => {
       const r = record(w.def.id), card = add(box, 'div', 'level'), pic = add(card, 'button', 'pic');
-      pic.style.backgroundImage = `url(assets/game/screens/level-${w.def.id}.webp?v=1)`; pic.setAttribute('aria-label', `Play ${w.def.name}`);
+      pic.style.backgroundImage = `url(assets/game/screens/level-${w.def.id}.webp?v=2)`; pic.setAttribute('aria-label', `Play ${w.def.name}`);
       add(pic, 'b', 'num', String(i + 1));
       if (r.wins) { const m = add(pic, 'img', 'won'); m.src = `assets/game/ui/${medalFor(w, r.stars, r.gifts)}.webp?v=1`; m.alt = 'Medal'; }
       add(pic, 'span', 'name', w.def.name);
@@ -109,7 +105,7 @@
       if (state !== 'won') return;
       $('medal').src = `assets/game/ui/${medal}.webp?v=1`;
       $('winTitle').textContent = practice ? 'Practice complete!' : 'You did it!';
-      $('winInfo').textContent = `★ ${n}/${all} stars    🎁 ${s.gifts.size}/3 presents`;
+      $('winInfo').textContent = `★ ${n}/${all} stars    🎁 ${s.gifts.size}/3 presents${s.bonked.size ? `    👟 ${s.bonked.size} bad guy${s.bonked.size > 1 ? 's' : ''} bonked` : ''}`;
       $('winTip').textContent = practice ? 'Now try the full run!' : medal === 'medal-gold' ? `Gold medal! Finished on attempt ${attempt}.` : `Attempt ${attempt}. Get 90% of the stars and all 3 presents for gold!`;
       $('next').hidden = !next || practice; if (next) $('next').textContent = `${next.def.name} ▶`;
       show('win');
@@ -122,13 +118,14 @@
   function hud(force) {
     if (force) for (const k in shown) delete shown[k];
     const p = s.x / L.length * 100;
+    const high = s.y < 200 && state === 'play'; if (shown.high !== high) { shown.high = high; $('hud').classList.toggle('faint', high); }      // never hide a high-flying reindeer
     $('fill').style.transform = `scaleX(${Math.min(1, p / 100)})`;
     text('pct', percent() + '%'); text('stars', '★ ' + s.stars.size); text('gifts', '🎁 ' + s.gifts.size + '/3'); text('try', practice ? 'PRACTICE' : 'ATTEMPT ' + attempt);
   }
 
   function handle(ev) {
     View.happened(ev, s);
-    if (ev.e === 'star') Sound.play('star', starRun++); else if (['jump', 'land', 'gift', 'portal', 'crash'].includes(ev.e)) Sound.play(ev.e);
+    if (ev.e === 'star') Sound.play('star', starRun++); else if (['jump', 'land', 'gift', 'portal', 'crash', 'bounce'].includes(ev.e)) Sound.play(ev.e); else if (ev.e === 'bonk') Sound.play('bonk', ev.n); else if (ev.e === 'speed') Sound.play(ev.up ? 'faster' : 'slower');
     if (ev.e === 'land') starRun = 0;
     if (ev.e === 'checkpoint' && practice && ev.i > 0) { checkpoint = Sim.copy(s); Sound.play('check'); }
     if (ev.e === 'crash') crashed();
@@ -216,7 +213,7 @@
   // ---- testing: window.__game.replay(solution) plays a recorded winning run
   let robot = null;
   window.__game = {
-    get state() { return { state, level: level.id, hero: save.hero, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, attempt, practice, fps: View.fps }; },
+    get state() { return { state, level: level.id, hero: save.hero, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, bonked: s.bonked.size, speed: s.speed, attempt, practice, fps: View.fps }; },
     async replay(sol, inPractice) { let i = 0; await go(worlds.findIndex(w => w.def.id === sol.level), !!inPractice); robot = { next() { const a = sol.actions[Math.floor(i / sol.every)] === '1', first = i % sol.every === 0; i++; return { held: a, pressed: a && first && s.mode === 'run' }; } }; },
     stopRobot() { robot = null; },
     /** Move the game on by this many seconds at once (used when the browser pauses hidden pages). */

@@ -20,6 +20,8 @@
     COYOTE: 0.07,        // may still jump this long after running off an edge
     BUFFER: 0.13,        // a tap this early before landing still counts
     PIT_DEPTH: 130,
+    BOUNCE: 540,         // the little hop after landing on an enemy. Holding the screen makes it a full jump
+    PAD: 1100,           // a bouncy gumdrop: exactly two beats in the air, more than twice as high as a jump
   };
 
   // Hit areas are smaller than the pictures on purpose: near misses should feel like a win.
@@ -43,6 +45,12 @@
     'ornament-big': { w: 106, h: 136, r: 43, up: 53 },
     'peppermint':   { w: 64, h: 64, r: 23, spin: -3 },
     'snowball-giant': { w: 92, h: 88, r: 36, spin: -1.1 },
+    // Candy Cane Canyon
+    'cone':         { w: 56, h: 70, boxes: [[0, 0, 32, 26], [0, 26, 15, 26]] },
+    'cones':        { w: 108, h: 52, boxes: [[0, 0, 62, 20], [-26, 20, 10, 14], [0, 20, 10, 16], [26, 20, 10, 14]] },
+    'cones-tall':   { w: 112, h: 68, boxes: [[0, 0, 64, 26], [-14, 26, 14, 20], [14, 26, 14, 20]] },
+    'wheel':        { w: 78, h: 78, r: 27, spin: -2.6 },
+    'wheel-spiked': { w: 108, h: 110, r: 41, spin: -2.2 },
   };
   /*
    * Enemies. Where one is depends only on how far the player has come (p), never on chance or on a clock,
@@ -51,7 +59,9 @@
    *   walk   back and forth on one spot            slide  waits, then comes at you along the ground
    *   hop    up and down on the beat               throw  stands still and throws things
    *   pop    jumps up out of a box, then ducks     swing  hangs on a rope and swings left and right
+   * Everything with a face can be jumped on (STOMP). Thrown and swinging things always hurt.
    */
+  const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1 };
   const ENEMIES = {
     walker:  { move: 'walk', w: 100, h: 85, boxes: [[0, 0, 34, 44]], range: .42, every: 6 },
     frosty:  { move: 'walk', w: 110, h: 95, boxes: [[0, 0, 36, 50]], range: .5, every: 7 },
@@ -67,6 +77,12 @@
     train:   { move: 'slide', w: 165, h: 85, boxes: [[0, 0, 84, 40]], speed: .5, lead: 3 },
     crate:   { move: 'pop', w: 95, h: 105, boxes: [[0, 0, 46, 44]] },
     wreath:  { move: 'swing', w: 68, h: 68, r: 28, range: .3, every: 3 },
+    // Candy Cane Canyon
+    gumdrop: { move: 'walk', w: 100, h: 85, boxes: [[0, 0, 42, 46]], range: .45, every: 6 },
+    runner:  { move: 'walk', w: 100, h: 105, boxes: [[0, 0, 30, 54]], range: 1, every: 6 },
+    mint:    { move: 'slide', w: 112, h: 94, boxes: [[0, 0, 48, 50]], speed: .6, lead: 2.6 },
+    frosted: { move: 'hop', w: 120, h: 90, boxes: [[0, 0, 40, 44]], every: 2, air: 1.2, high: 165 },
+    hangcane: { move: 'swing', w: 66, h: 125, boxes: [[2, 4, 22, 70]], range: .3, every: 3 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
@@ -100,7 +116,7 @@
   /** Turn the beat-based level file into world coordinates, sorted left to right. */
   function build(level) {
     const px = b => b * BEAT_PX;
-    const L = { def: level, length: px(level.beats), hazards: [], platforms: [], enemies: [], stars: [], gifts: [], portals: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
+    const L = { def: level, length: px(level.beats), hazards: [], platforms: [], enemies: [], stars: [], gifts: [], portals: [], pads: [], speeds: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
     const star = (b, h) => L.stars.push({ x: px(b), y: C.GROUND - h, r: 30 });
     for (const e of level.events) {
       const x = px(e.b), base = C.GROUND - (e.h || 0);
@@ -122,6 +138,15 @@
       } else if (e.t === 'clock') {
         // A clock tower to fly over
         const hh = e.h, w = hh * .59; L.hazards.push({ t: 'clock', x, y: C.GROUND, y0: C.GROUND, w, h: hh, sway: 0, boxes: [[0, 0, w * .62, hh * .66], [0, hh * .66, w * .5, hh * .2], [0, hh * .86, w * .16, hh * .1]] });
+      } else if (e.t === 'lolly') {
+        // A giant lollipop to fly over
+        const hh = e.h; L.hazards.push({ t: 'lolly', pink: e.pink, x, y: C.GROUND, y0: C.GROUND, w: hh * .54, h: hh, sway: 0, boxes: [[0, 0, hh * .09, hh * .52], [0, hh * .52, hh * .30, hh * .42], [0, hh * .60, hh * .42, hh * .26]] });
+      } else if (e.t === 'pad') {
+        L.pads.push({ x, y: base, v: e.power || C.PAD, c: e.c || 1 });
+      } else if (e.t === 'speed') {
+        L.speeds.push({ x, k: e.k });                      // 1 = normal. The music follows the player, so it speeds up too
+      } else if (e.t === 'ledge') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ledge: true });
       } else if (e.t === 'plank') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, plank: true });
       } else if (e.t === 'gate') {
@@ -151,7 +176,7 @@
     let from = -2000;
     for (const [a, b] of L.gaps.sort((p, q) => p[0] - q[0])) { L.ground.push([from, a]); from = b; }
     L.ground.push([from, L.length + 4000]);
-    for (const k of ['hazards', 'enemies', 'platforms', 'stars', 'gifts', 'portals']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
+    for (const k of ['hazards', 'enemies', 'platforms', 'stars', 'gifts', 'portals', 'pads', 'speeds']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
     return L;
   }
 
@@ -162,7 +187,17 @@
   }
 
   function create(L) {
-    return { L, time: 0, x: 0, y: C.GROUND, v: 0, mode: 'run', grounded: true, air: 0, buffer: 0, held: false, dead: false, won: false, stars: new Set(), gifts: new Set(), portal: 0, checkpoint: -1, spin: 0 };
+    return { L, time: 0, x: 0, y: C.GROUND, v: 0, mode: 'run', grounded: true, air: 0, buffer: 0, held: false, dead: false, won: false, stars: new Set(), gifts: new Set(), portal: 0, checkpoint: -1, spin: 0, speed: 1, gear: 0, bonked: new Map() };
+  }
+
+  /** The player standing (or flying) at x, with everything he passed on the way already counted. For tests and ?seek= */
+  function placeAt(L, x) {
+    const s = create(L); s.x = x;
+    while (s.portal < L.portals.length && L.portals[s.portal].x <= x) s.mode = L.portals[s.portal++].mode;
+    while (s.gear < L.speeds.length && L.speeds[s.gear].x <= x) s.speed = L.speeds[s.gear++].k;
+    while (s.checkpoint + 1 < L.checkpoints.length && L.checkpoints[s.checkpoint + 1] <= x) s.checkpoint++;
+    if (s.mode === 'fly') { s.y = 290; s.grounded = false; }
+    return s;
   }
 
   /** Player hit box. */
@@ -198,11 +233,15 @@
   function step(s, input) {
     const out = [], dt = C.STEP, L = s.L;
     if (s.dead || s.won) return out;
-    s.time += dt; s.x += C.SPEED * dt; s.held = input.held;
+    s.time += dt; s.x += C.SPEED * s.speed * dt; s.held = input.held;
 
     while (s.portal < L.portals.length && s.x >= L.portals[s.portal].x) {
       s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0;
       out.push({ e: 'portal', mode: s.mode });
+    }
+
+    while (s.gear < L.speeds.length && s.x >= L.speeds[s.gear].x) {
+      const up = L.speeds[s.gear].k > s.speed; s.speed = L.speeds[s.gear++].k; out.push({ e: 'speed', up });
     }
 
     if (s.mode === 'fly') {
@@ -222,12 +261,17 @@
       let floor = null;
       if (s.v >= 0) {
         if (overGround(L, s.x) && was <= C.GROUND + 14 && s.y >= C.GROUND) floor = C.GROUND;
-        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof || p.hill ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
+        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof || p.hill || p.ledge ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
       }
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
         s.y = floor; s.v = 0; s.grounded = true; s.air = 0;
       } else { s.grounded = false; s.air += dt; }
+      // Bouncy gumdrops work by themselves as soon as a hoof touches one, however he gets there
+      for (let i = 0; i < L.pads.length; i++) {
+        const q = L.pads[i]; if (Math.abs(q.x - s.x) > 34 || s.y < q.y - 26 || s.y > q.y + 12 || s.v < -C.JUMP) continue;
+        s.v = -q.v; s.grounded = false; s.air = 1; s.buffer = 0; out.push({ e: 'bounce', i, x: q.x, y: q.y });
+      }
     }
 
     const b = body(s);
@@ -238,7 +282,14 @@
     }
     for (let i = 0; i < L.enemies.length; i++) {
       const m = L.enemies[i]; if (Math.abs(m.x - s.x) > m.reach) continue;
-      const at = enemyAt(m, s.x); if (at && touches(b, m, s.x, at)) { s.dead = true; out.push({ e: 'crash', by: m.t, enemy: i }); return out; }
+      if (s.bonked.has(i)) continue;
+      const at = enemyAt(m, s.x); if (!at || !touches(b, m, s.x, at)) continue;
+      const tall = STOMP[m.move] ? Math.max(...m.boxes.map(q => q[1] + q[3])) : 0;
+      if (tall && s.mode === 'run' && s.v > 0 && b.b < at.y - tall * .4) {      // came down on its head
+        s.bonked.set(i, s.x); s.v = -(s.held || s.buffer > 0 ? C.JUMP : C.BOUNCE); s.grounded = false; s.air = 1; s.buffer = 0;
+        out.push({ e: 'bonk', i, x: at.x, y: at.y - tall, n: s.bonked.size }); continue;
+      }
+      s.dead = true; out.push({ e: 'crash', by: m.t, enemy: i }); return out;
     }
     if (s.y > C.GROUND + C.PIT_DEPTH) { s.dead = true; out.push({ e: 'crash', by: 'pit' }); return out; }
 
@@ -256,6 +307,6 @@
     return out;
   }
 
-  const copy = s => ({ ...s, stars: new Set(s.stars), gifts: new Set(s.gifts) });
-  return { C, HAZARDS, ENEMIES, enemyAt, build, create, step, body, hazardY, copy, touches };
+  const copy = s => ({ ...s, stars: new Set(s.stars), gifts: new Set(s.gifts), bonked: new Map(s.bonked) });
+  return { C, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, copy, touches };
 });
