@@ -72,7 +72,7 @@
   }
 
   /** Pick your reindeer. The choice is remembered on this device. */
-  const portrait = id => `assets/game/heroes/${id}/portrait.webp?v=1`;
+  const portrait = id => `assets/game/stitched/${id}/portrait.webp?v=1`;
   function badge() { $('whoPic').src = portrait(save.hero); $('whoName').textContent = View.HEROES[save.hero].name; }
   function heroes(back) {
     const box = $('herd'); box.textContent = '';

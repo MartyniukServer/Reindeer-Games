@@ -27,7 +27,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Bouncy gumdrops, speed arches, foreground
 - `pad` throws the player up by itself (2 beats in the air). `speed` changes `s.speed`; music follows the player's x, so it speeds up too. `Sim.placeAt(L, x)` gives a correct player anywhere in a level (used by `?seek=` and tests).
-- Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: cream = player, warm = danger, gold = good). Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
+- Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: warm = danger, gold = good). The reindeer have a border of white stitches that is part of the picture: `tools/build_stitches.py` sews it on and writes `assets/game/stitched`, which is what the game loads. `assets/game/rudolph` and `heroes` are its input; run it again (old folder moved away first) after changing a reindeer. Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).

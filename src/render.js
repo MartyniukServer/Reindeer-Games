@@ -51,11 +51,11 @@
    */
   const AIR = [[-450, 'jump-1'], [-150, 'jump-2'], [180, 'jump-3'], [480, 'jump-4'], [1e9, 'jump-5']];
   const HEROES = {
-    rudolph: { name: 'Rudolph', dir: 'rudolph/', count: { run: 8, fly: 8, crash: 8, victory: 7 }, run: [4, 8, 7, 6, 2, 3, 5], air: [[-250, 'run-4'], [260, 'run-5'], [560, 'run-7'], [1e9, 'run-8']], fly: { climb: [2], up: [7], level: [3, 4, 5], down: [6] }, dizzy: [7, 8] },
-    comet:   { name: 'Comet', head: 30, tall: 66,   dir: 'heroes/comet/',   count: { run: 8, jump: 5, fly: 8, crash: 7, victory: 4 }, run: [5, 8, 3, 4, 6, 1, 2, 7], air: AIR, fly: { climb: [6], up: [6], level: [2, 3, 4, 7], down: [8, 5] } },
-    prancer: { name: 'Prancer', head: 30, tall: 66, dir: 'heroes/prancer/', count: { run: 8, jump: 5, fly: 8, crash: 6, victory: 6 }, run: [6, 1, 7, 8, 2, 3, 4, 5], air: AIR, fly: { climb: [1], up: [2], level: [3, 4, 5, 6], down: [7, 8] } },
-    dancer:  { name: 'Dancer', head: 30, tall: 66,  dir: 'heroes/dancer/',  count: { run: 7, jump: 5, fly: 7, crash: 5, victory: 5 }, run: [6, 3, 4, 2, 5, 1, 7], air: AIR, fly: { climb: [1], up: [1], level: [2, 3, 4, 5, 6], down: [7] } },
-    cupid:   { name: 'Cupid', head: 30, tall: 66,   dir: 'heroes/cupid/',   count: { run: 8, jump: 5, fly: 10, crash: 6, victory: 6 }, run: [6, 7, 2, 3, 4, 5, 1, 8], air: AIR, fly: { climb: [6, 7], up: [8], level: [1, 2, 3, 4, 5], down: [9, 10] } },
+    rudolph: { name: 'Rudolph', dir: 'stitched/rudolph/', count: { run: 8, fly: 8, crash: 8, victory: 7 }, run: [4, 8, 7, 6, 2, 3, 5], air: [[-250, 'run-4'], [260, 'run-5'], [560, 'run-7'], [1e9, 'run-8']], fly: { climb: [2], up: [7], level: [3, 4, 5], down: [6] }, dizzy: [7, 8] },
+    comet:   { name: 'Comet', head: 30, tall: 66,   dir: 'stitched/comet/',   count: { run: 8, jump: 5, fly: 8, crash: 7, victory: 4 }, run: [5, 8, 3, 4, 6, 1, 2, 7], air: AIR, fly: { climb: [6], up: [6], level: [2, 3, 4, 7], down: [8, 5] } },
+    prancer: { name: 'Prancer', head: 30, tall: 66, dir: 'stitched/prancer/', count: { run: 8, jump: 5, fly: 8, crash: 6, victory: 6 }, run: [6, 1, 7, 8, 2, 3, 4, 5], air: AIR, fly: { climb: [1], up: [2], level: [3, 4, 5, 6], down: [7, 8] } },
+    dancer:  { name: 'Dancer', head: 30, tall: 66,  dir: 'stitched/dancer/',  count: { run: 7, jump: 5, fly: 7, crash: 5, victory: 5 }, run: [6, 3, 4, 2, 5, 1, 7], air: AIR, fly: { climb: [1], up: [1], level: [2, 3, 4, 5, 6], down: [7] } },
+    cupid:   { name: 'Cupid', head: 30, tall: 66,   dir: 'stitched/cupid/',   count: { run: 8, jump: 5, fly: 10, crash: 6, victory: 6 }, run: [6, 7, 2, 3, 4, 5, 1, 8], air: AIR, fly: { climb: [6, 7], up: [8], level: [1, 2, 3, 4, 5], down: [9, 10] } },
   };
   let hero = HEROES.rudolph;
   const drawings = h => Object.entries(h.count).flatMap(([move, n]) => seq(h.dir + move, n));
@@ -98,9 +98,8 @@
   }
   /**
    * Cut out like a sticker, so it stands clear of any background: a soft shadow, then a light rim, then (dangers only) a dark edge.
-   * rim: cream for the player, warm for dangers, gold for things that are good to touch.
+   * rim: warm for dangers, gold for things that are good to touch. The player has white stitching instead (tools/build_stitches.py).
    */
-  const CREAM = '#fff6e0';
   function outline(im, rim, dark = 5, light = 3) {
     if (!im) return null;
     const P = 26, w = im.width + P * 2, h = im.height + P * 2, layer = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -108,6 +107,12 @@
     const c = layer(), g = c.getContext('2d'); g.shadowColor = 'rgba(14,4,34,.85)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.drawImage(ring(dark + light, rim || '#ffd9a8'), 0, 0);
     g.shadowColor = 'transparent'; if (dark) g.drawImage(ring(dark, '#2a0714'), 0, 0); g.drawImage(im, P, P);
     return { c, kx: P / im.width, ky: P / im.height };
+  }
+  /** Reindeer pictures come with PAD pixels of stitched border on every side already: only the shadow is added here. */
+  const PAD = 26;
+  function shadow(im) {
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
+    g.shadowColor = 'rgba(14,4,34,.8)'; g.shadowBlur = 12; g.shadowOffsetY = 5; g.drawImage(im, 0, 0); return { c, kx: PAD / (im.width - PAD * 2), ky: PAD / (im.height - PAD * 2) };
   }
   /** Draw a picture with its rim and shadow. */
   const bold = (n, x, y, w, h) => { const e = edge[n]; if (e) g.drawImage(e.c, x - w * e.kx, y - h * e.ky, w * (1 + 2 * e.kx), h * (1 + 2 * e.ky)); };
@@ -180,7 +185,7 @@
     if (dir === 'backgrounds') far[n] = soften(TINT[n] ? tint(im, ...TINT[n]) : im, /^(sky|aurora)/.test(n) ? 1.8 : 4);
     if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = outline(im);
     if (/^objects.gumdrop/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
-    if (/^(rudolph|heroes)/.test(name) && !/portrait/.test(name)) edge[name] = outline(im, CREAM, 0, 5);
+    if (dir === 'stitched') edge[name] = shadow(im);
     if (dir === 'items') edge[name] = outline(im, '#4a1440', 0, 4);
   }
 
@@ -499,14 +504,14 @@
     if (s.dead) {
       const t = now - crashAt, last = hero.count.crash, step = 1 + Math.floor(t * 12), spin = hero.dizzy;
       const n = 'crash-' + (spin && t >= .5 ? spin[Math.floor(t * 5) % 2] : Math.min(spin ? 6 : last, step)), im = pic(n); if (!im) return;
-      const hop = t < .5 ? Math.sin(t / .5 * Math.PI) * 70 : 0, floor = s.y > G + 20 ? G + 26 : s.mode === 'fly' ? Math.min(G, s.y + t * t * 900) : s.y, w = im.width / 2, h = im.height / 2;
+      const hop = t < .5 ? Math.sin(t / .5 * Math.PI) * 70 : 0, floor = s.y > G + 20 ? G + 26 : s.mode === 'fly' ? Math.min(G, s.y + t * t * 900) : s.y, w = im.width / 2 - PAD, h = im.height / 2 - PAD;
       bold(hero.dir + n, px - 5 - w / 2, floor + 2 - h - hop, w, h);
       if (!spin && t > .5) for (let i = 0; i < 4; i++) {                // stars going round and round
         const a = time * 4.5 + i * Math.PI / 2, z = 15 + Math.sin(a) * 4; put(img['items/star'], px + hero.head + Math.cos(a) * 34 - z / 2, floor - hero.tall + Math.sin(a) * 9 - z / 2, z, z);
       }
       return;
     }
-    if (s.won) { const n = 'victory-' + (1 + Math.floor(time * 7) % hero.count.victory), im = pic(n); if (im) bold(hero.dir + n, px + 1 - im.width / 4, G + 8 - im.height / 2, im.width / 2, im.height / 2); return; }
+    if (s.won) { const n = 'victory-' + (1 + Math.floor(time * 7) % hero.count.victory), im = pic(n); w = im && im.width / 2 - PAD, h = im && im.height / 2 - PAD; if (im) bold(hero.dir + n, px + 1 - w / 2, G + 8 - h, w, h); return; }
     let n, tilt = 0; const flying = s.mode === 'fly', pick = list => list[Math.floor(time * 8) % list.length];
     if (flying) { const f = hero.fly; n = 'fly-' + pick(s.v < -190 ? f.climb : s.v < -90 ? f.up : s.v > 150 ? f.down : f.level); tilt = s.v / 900; }
     else if (s.grounded) n = 'run-' + hero.run[Math.floor(beat * 1.02 * hero.run.length) % hero.run.length];

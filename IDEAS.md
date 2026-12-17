@@ -23,6 +23,7 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **White stitching around all five reindeer** so they stand out — 2026-12-17
 - [x] **Reindeer and obstacles stand out from the background** (light rim, shadow, softer scenery), all levels — 2026-12-17
 - [x] **Jump on bad guys** to flatten them, all levels — 2026-12-17
 - [x] **Level 5: Candy Cane Canyon**, with bouncy gumdrops, speed arches and candy enemies — 2026-12-17
