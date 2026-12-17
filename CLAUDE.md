@@ -3,7 +3,7 @@
 ## Quick start
 - Static site. No build step, no packages, no server code. Live: https://martyniukserver.github.io/Reindeer-Games/ (GitHub Pages serves `main`; a push goes live in a minute or two).
 - Play locally: double-click `index.html`, or use the `reindeer-dash` preview (port 8137).
-- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (a few minutes for all levels), `node tests/checkpoints.js` and `node tests/enemies.js`.
+- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (about ten minutes for all levels, normal and Turbo), `node tests/checkpoints.js` and `node tests/enemies.js`.
 - After changing any file that browsers cache, raise its `?v=` number in `index.html` (pictures: `VERSION` in `src/render.js`).
 
 ## Architecture
@@ -18,12 +18,18 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | `src/main.js` | Loop, input, menus, level picker, reindeer picker, full screen, saving (`localStorage` key `reindeerDash.v1`) |
 | `manifest.json` | Makes "Add to phone" / Add to Home Screen open full screen, sideways |
 | `classic.html` | The previous game (3 old courses + Santa Delivery) unchanged except a Back link. `#santa` starts Santa mode. Uses the SVGs in `assets/{backgrounds,characters,collectibles,obstacles,portals,terrain}` |
-| `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution-<level id>.json`. One level only: `node tests/solve.js tinsel` |
+| `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution-<level id>.json` and `-turbo.json`. One level only: `node tests/solve.js tinsel`, one course only: add `turbo` or `normal` |
 | `tests/checkpoints.js` | Proves practice checkpoints never trap the player |
 | `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
 
 ### Enemies
-Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened and the player bounces (higher when holding). Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened, the player bounces (higher when holding) and may jump once more in the air (`s.again`). Without that second jump, landings on Turbo lead straight into the next obstacle. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
+
+### Three speeds
+- `PACES` in `src/main.js`: Easy 1, Fast 1.25, Turbo 1.5. The number multiplies time itself (`acc += dt * pace.k`), so the course and the jumps stay identical and only tap windows shrink. The music follows.
+- Turbo builds the level with its `extra` list too: `Sim.build(def, true)`. Extras need 1.5 beats of room on both sides (jump to jump) and only pictures from that level's pack.
+- Records: Easy under the level id (as before the speeds existed), others under `id@fast`, `id@turbo`. The chosen speed is remembered (`save.pace`).
+- Music: Easy = `pump`, Fast and Turbo = `rave` in `src/audio.js` (kick on every beat, the rest dips on each kick, chord stabs on Fast, quick notes on Turbo, two quiet bars when a `musicbox` part starts). Deep tunes are played an octave higher there, or the bass hides them.
 
 ### Bouncy gumdrops, speed arches, foreground
 - `pad` throws the player up by itself (2 beats in the air). `speed` changes `s.speed`; music follows the player's x, so it speeds up too. `Sim.placeAt(L, x)` gives a correct player anywhere in a level (used by `?seek=` and tests).
@@ -46,12 +52,13 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 ## Gotchas
 - Full screen only works from a tap, so Play, Resume and Next all ask for it. iPhone Safari cannot do it at all: those players get the Add to Home Screen tip instead. Chrome's `--headless=new` always refuses full screen; test it with Playwright's `chrome-headless-shell`.
 - The art tools never overwrite. To rebuild, move the old output folder away first. Reason: Acronis Active Protection treats a script that rewrites many pictures as ransomware and freezes it.
+- Always let the robot run a level to the very end in a browser after touching `render.js`: an error in the victory dance freezes the game at the finish, and the Node tests cannot see that (it went live once, 2026-12-17).
 - Browsers pause animation in hidden tabs, so use `__game.skip` for automated checks.
 - Source sheets 16, 17 and 42 were not cut (duplicates / cream-paper reference sheets). Sheets 10, 11, 38, 45, 46, 47, 48 are mock-ups; 46 is the title screen.
-- Tap windows are 200 ms or more everywhere. Keep it that way: the players are children.
+- Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo. Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, three speeds, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

@@ -5,6 +5,7 @@
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
+ * Easy plays the sweet version (pump). Fast and Turbo play the same carol as techno (rave).
  */
 (function () {
   'use strict';
@@ -34,26 +35,29 @@
   /** Every tune the levels can ask for. ch = one chord per bar. */
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
-    'jingle-chorus': { t: chorus, ch: 'C C C C F C D G C C C C F C G C' },
+    'jingle-chorus': { t: chorus, ch: 'C C C C F C Dm G C C C C F C G C' },
     deck: { t: deck, ch: 'C C G C C C G C G C Em G C C F C' },
     king: { t: king, ch: 'G G C G G G C G G G C G D D G G' },
     plum: { t: plum, ch: 'Em Em G C Em B Em B Em Em G C Em B Em Em' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 
-  let notes = [], chords = [];
+  let notes = [], chords = [], hits = [], breaks = [];      // hits = the melody chopped up for techno, breaks = beats where a new part starts
   /** Lay out a level's music from its list: { at, song, skip, len, up (semitones), style }. */
   function score(list) {
-    notes = []; chords = [];
+    notes = []; chords = []; hits = []; breaks = list.map(p => p.at);
     list.forEach((p, i) => {
       const song = SONGS[p.song], skip = p.skip || 0, up = p.up || 0, end = Math.min(list[i + 1] ? list[i + 1].at : Infinity, p.at + (p.len || song.t.beats - skip));
-      for (const n of song.t.notes) { const b = p.at + n.b - skip; if (b >= p.at && b < end) notes.push({ b, m: n.m + up, len: n.len, style: p.style }); }
-      song.ch.split(' ').forEach((c, k) => { const b = p.at + k * 4 - skip; if (b >= p.at && b < end) chords.push({ b, root: midi(c[0] + '3') + up, minor: c.endsWith('m') || c === 'D', style: p.style }); });
+      const low = song.t.notes.reduce((sum, n) => sum + n.m, 0) / song.t.notes.length < 70;      // a deep tune: techno plays it an octave higher, or the bass would hide it
+      for (const n of song.t.notes) { const b = p.at + n.b - skip; if (b >= p.at && b < end) notes.push({ b, m: n.m + up, len: n.len, style: p.style, low }); }
+      song.ch.split(' ').forEach((c, k) => { const b = p.at + k * 4 - skip; if (b >= p.at && b < end) chords.push({ b, at: p.at, root: midi(c[0] + '3') + up, minor: c.endsWith('m'), style: p.style }); });
     });
     notes.sort((a, b) => a.b - b.b);
+    // Techno does not like long notes: play them again and again in the off-beat pattern long-short-long
+    for (const n of notes) for (let bar = 0; bar < n.len; bar += 2) for (const k of n.len < 2 ? [0] : [0, .75, 1.5]) if (bar + k < n.len) hits.push({ ...n, m: n.m + (n.low ? 12 : 0), b: n.b + bar + k, len: Math.min(n.len, n.len < 2 ? 1 : .6) });
   }
 
-  let ac = null, master, music, sfx, noiseBuf, playing = false, cursor = 0, pos = () => 0, rate = () => 1;
+  let ac = null, master, music, sfx, noiseBuf, playing = false, cursor = 0, pos = () => 0, rate = () => 1, mode = 'easy', band = null;
   let musicOn = true, soundOn = true;
 
   function unlock() {
@@ -90,6 +94,7 @@
     const beat = SPB / rate(), now = pos(), until = now + .17 / beat, t0 = ac.currentTime;      // running fast makes the beats shorter
     if (cursor < now - 1) cursor = now;
     const when = b => Math.max(t0, t0 + (b - now) * beat);
+    if (mode !== 'easy') { rave(until, when, beat); cursor = until; return; }
     for (const n of notes) {
       if (n.b < cursor) continue; if (n.b >= until) break;
       const len = Math.min(1.4, n.len * beat * 1.5), t = when(n.b);
@@ -109,6 +114,63 @@
       } else if (c) for (const k of [12, c.minor ? 15 : 16, 19]) osc(music, 'sine', hz(c.root + k), t, .2, .05);
     }
     cursor = until;
+  }
+
+  /*
+   * Techno. A thumping kick on every beat; everything else dips for a moment on each kick (duck), which makes it pump.
+   * Fast has chord stabs, Turbo has a racing run of quick notes instead. A new part opens with two bars without the kick, then it drops back in.
+   */
+  function newBand() {
+    const gain = (v, to) => { const x = ac.createGain(); x.gain.value = v; x.connect(to); return x; };
+    const tone = (f, q, to) => { const x = ac.createBiquadFilter(); x.type = 'lowpass'; x.frequency.value = f; x.Q.value = q; x.connect(to); return x; };
+    const out = gain(.8, music), duck = gain(1, out), bass = tone(700, 5, duck), lead = tone(4200, 1, duck), echo = ac.createDelay(1), back = gain(.34, duck);
+    lead.connect(echo); echo.connect(back); back.connect(echo);
+    band = { out, duck, bass, lead, echo };
+  }
+  function dropBand() { if (!band) return; const b = band; band = null; b.out.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(() => b.out.disconnect(), 300); }
+  /** Rushing wind that gets louder and higher: something is about to happen. */
+  function riser(t, len) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = 1.5;
+    f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(7500, t + len); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.22, t + len); g.gain.linearRampToValueAtTime(0, t + len + .03);
+    s.connect(f); f.connect(g); g.connect(band.out); s.start(t); s.stop(t + len + .05);
+  }
+  /** Short and punchy: the pitch falls fast, then a low thump is left. */
+  function kick(t) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(210, t); o.frequency.exponentialRampToValueAtTime(52, t + .06);
+    g.gain.setValueAtTime(.5, t); g.gain.setValueAtTime(.5, t + .04); g.gain.exponentialRampToValueAtTime(.001, t + .17); o.connect(g); g.connect(band.out); o.start(t); o.stop(t + .22);
+    osc(band.out, 'triangle', 1400, t, .02, .3, 300);
+  }
+  function rave(until, when, beat) {
+    if (!band) newBand();
+    const { out, duck, bass, lead, echo } = band, turbo = mode === 'turbo', frantic = beat < .3;      // past 200 beats a minute the quick notes would only blur
+    echo.delayTime.setTargetAtTime(beat * .75, ac.currentTime, .05);
+    for (const n of hits) {
+      if (n.b < cursor) continue; if (n.b >= until) break;
+      const t = when(n.b), len = Math.max(.16, n.len * beat * 1.1), f = hz(n.m);
+      if (n.style === 'musicbox') { osc(lead, 'triangle', f * 2, t, len * 1.3, .34); osc(lead, 'square', f, t, len, .13); continue; }
+      osc(lead, 'sawtooth', f * 1.004, t, len, .27); osc(lead, 'sawtooth', f * .996, t, len, .27); osc(lead, 'square', f, t, len, .12);
+      if (n.style === 'big') osc(lead, 'sawtooth', f * 2, t, len * .8, .13);
+    }
+    for (let q = Math.ceil(cursor * 4 - 1e-6); q / 4 < until; q++) {
+      const b = q / 4, t = when(b), bar = Math.floor(b / 4) * 4, inBar = b - bar, on = q % 4, c = chords.find(x => x.b === bar);
+      const quiet = !!c && c.at > 0 && c.style === 'musicbox' && b - c.at < 8, next = breaks.find(x => x > b);
+      if (next && b === next - 4) riser(t, beat * 4);
+      if (next && b >= next - 2) hiss(out, t, .07, .05 + .06 * (b - next + 2), 1900, 'bandpass');            // drum roll into the next part
+      if (b > 0 && breaks.includes(b)) hiss(out, t, 1.1, .34, 5200);                                          // crash
+      if (on === 0 && !quiet) {
+        kick(t);
+        duck.gain.setValueAtTime(.38, t); duck.gain.linearRampToValueAtTime(1, t + beat * .6);
+        if (inBar % 2 === 1) { hiss(out, t, .16, .62, 1700, 'bandpass'); hiss(out, t + .014, .12, .4, 2600, 'bandpass'); }      // clap
+      }
+      if (on === 2) hiss(out, t, .1, quiet ? .12 : .3, 7800);
+      else if (turbo && !frantic && on % 2) hiss(out, t, .035, .12, 9000);
+      if (!c) continue;
+      bass.frequency.setTargetAtTime(quiet ? 420 : 650 + 650 * (1 - Math.cos(b / 16 * Math.PI * 2)), t, .05);
+      if (quiet) { if (inBar === 0) osc(bass, 'sawtooth', hz(c.root - 12), t, beat * 4, .22); } else if (frantic ? on === 2 : on) osc(bass, 'sawtooth', hz(c.root - (on === 2 ? 0 : 12)), t, beat * (frantic ? .42 : .26), .24);
+      const third = c.minor ? 3 : 4;
+      if (turbo) { if (!frantic || on % 2 === 0) osc(lead, 'square', hz(c.root + 12 + [0, 7, 12, 12 + third, 19, 12 + third, 12, 7][(frantic ? q / 2 : q) % 8]), t, beat * .28, .07); }
+      else if ([0, 3, 6, 8, 11, 14].includes(inBar * 4)) for (const k of [12, 12 + third, 19]) osc(lead, 'sawtooth', hz(c.root + k), t, beat * .3, .07);
+    }
   }
 
   const fx = {
@@ -131,8 +193,9 @@
     unlock, pump,
     play(name, n) { if (ac && soundOn && ac.state === 'running') fx[name](ac.currentTime, n || 0); },
     score,
-    start(getBeat, getRate) { pos = getBeat; rate = getRate || (() => 1); cursor = getBeat(); playing = true; },
-    stop() { playing = false; },
+    /** pace = 'easy', 'fast' or 'turbo' */
+    start(getBeat, getRate, pace) { pos = getBeat; rate = getRate || (() => 1); mode = pace || 'easy'; dropBand(); cursor = getBeat(); playing = true; },
+    stop() { playing = false; dropBand(); },
     pause() { playing = false; if (ac) ac.suspend().catch(() => {}); },
     resume() { if (ac) ac.resume().catch(() => {}); cursor = pos(); playing = true; },
     set(m, s) { musicOn = m; soundOn = s; if (ac) { music.gain.value = m ? .5 : 0; sfx.gain.value = s ? .8 : 0; } },

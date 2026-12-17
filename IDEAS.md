@@ -1,13 +1,13 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
-- [ ] **Easy / Fast / Turbo picker** — faster game, techno music, more tapping on Turbo, own best scores for each. Started 2026-12-17
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
 - [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town and Candy Cane Canyon, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
 - [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: ice cave, frozen lake, stormy mountain, toy workshop inside, gingerbread village
-- [ ] **Tune difficulty** — after the kids play: which spot stops them most?
+- [ ] **Tune difficulty** — after the kids play: which spot stops them most? Is Turbo fast enough? (one number per speed: `PACES` in `src/main.js`)
+- [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
 
 ## 📋 Backlog
 - [ ] Rebuild Santa Delivery with the new knitted artwork (it still uses the old drawings)
@@ -23,7 +23,10 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
-- [x] **White stitching around all five reindeer** so they stand out — 2026-12-17
+- [x] **Easy / Fast / Turbo picker** with techno music, extra obstacles on Turbo and separate best scores for each speed — 2026-12-17
+- [x] **Second jump in the air after bonking a bad guy** — 2026-12-17
+- [x] **Fixed: game froze at the finish line** for a short while after the stitching was added — 2026-12-17
+- [x] **White stitching around all five reindeer** so they stand out, then made finer to match the knitting — 2026-12-17
 - [x] **Reindeer and obstacles stand out from the background** (light rim, shadow, softer scenery), all levels — 2026-12-17
 - [x] **Jump on bad guys** to flatten them, all levels — 2026-12-17
 - [x] **Level 5: Candy Cane Canyon**, with bouncy gumdrops, speed arches and candy enemies — 2026-12-17

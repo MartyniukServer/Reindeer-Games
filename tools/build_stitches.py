@@ -16,8 +16,8 @@ from scipy import ndimage as nd
 import build_game_art as art
 
 PAD = 26                                      # keep the same as P in outline() in src/render.js
-CLOTH, MIDDLE = 12.5, 6.6                     # how wide the dark cloth is, and where on it the stitches run (pixels at 2x)
-LONG, GAP, THICK = 11.5, 9.5, 7.4             # one stitch
+CLOTH, MIDDLE = 6.8, 3.6                      # how wide the dark cloth is, and where on it the stitches run (pixels at 2x)
+LONG, GAP, THICK = 7, 5.4, 3.6                # one stitch: as fine as the knitting in the sweaters (the owner asked for that)
 DARK, YARN, SHADE, SHINE = (44, 10, 34), (250, 241, 222), (196, 170, 160), (255, 255, 250)
 FINE = 4                                      # drawn four times bigger, then shrunk, for smooth edges
 

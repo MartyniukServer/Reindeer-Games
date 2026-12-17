@@ -104,5 +104,10 @@
       quick(152, 'cones'), quickArc(152),
       line(155, 8, 50),
     ],
+    // Only on Turbo: more to jump, filling the quiet moments
+    extra: [
+      jump(5.5, 'cone'), jump(8.5, 'cone'), jump(11.5, 'cone'), jump(18.5, 'cone'), jump(21.5, 'cone'),
+      jump(30.5, 'cone'), jump(32, 'cone'), jump(35.5, 'cone'), jump(53, 'cones'),
+    ],
   };
 })());

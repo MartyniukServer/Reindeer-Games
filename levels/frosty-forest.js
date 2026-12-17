@@ -6,6 +6,7 @@
  *   bunny                   hops on the beat. Jump over him, or with up:true run underneath
  *   snowman + throws        throws snowballs. [beat, 0] rolls along the ground: jump. [beat, 100] flies high: stay down
  *   hill(b, w, h)           raised ground, w beats wide
+ *   After landing on an enemy the player can jump once more in the air.
  * For every enemy b is the place where the two of you MEET, so jump(n, 'walker') still means: tap ON beat n.
  */
 (function (root, level) {
@@ -27,6 +28,7 @@
     hints: [
       { from: 8, to: 13, text: 'Jump over penguins… or land ON them!' },
       { from: 19.5, to: 24, text: 'Run UNDER the bunny when he hops!' },
+      { from: 30, to: 35.5, text: 'After a bonk: TAP in the air to jump again!' },
       { from: 70.5, to: 76, text: 'High snowball: stay down!' },
       { from: 93.5, to: 101, text: 'HOLD to fly up  \u2022  LET GO to drop' },
     ],
@@ -90,6 +92,13 @@
       arc(148, 45),
       jump(153, 'snowman', { throws: [[151.66, 0]] }), arc(151), arc(153),
       line(155.5, 7, 50),
+    ],
+    // Only on Turbo: more to jump, filling the quiet moments
+    extra: [
+      jump(5.5, 'spike-small'), jump(8.5, 'spike-small'), jump(11.5, 'spike-small'), jump(16.5, 'spike-small'), jump(19.5, 'spike-small'),
+      jump(30.5, 'stump'), jump(32, 'spike-small'),
+      jump(56.5, 'spike-small'), jump(62.5, 'log'), jump(64, 'spike-small'),
+      jump(78.5, 'spike-small'), jump(88.5, 'spike-small'), jump(130, 'spike-double'),
     ],
   };
 })());

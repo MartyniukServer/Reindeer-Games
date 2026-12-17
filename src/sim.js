@@ -59,7 +59,7 @@
    *   walk   back and forth on one spot            slide  waits, then comes at you along the ground
    *   hop    up and down on the beat               throw  stands still and throws things
    *   pop    jumps up out of a box, then ducks     swing  hangs on a rope and swings left and right
-   * Everything with a face can be jumped on (STOMP). Thrown and swinging things always hurt.
+   * Everything with a face can be jumped on (STOMP). After that he may jump once more in the air (s.again). Thrown and swinging things always hurt.
    */
   const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1 };
   const ENEMIES = {
@@ -113,12 +113,12 @@
   const PLATFORM_W = { 1: 72, 2: 120, 3: 164, 4: 258 };
   const TALL_SPIKE_ASPECT = 301 / 480;
 
-  /** Turn the beat-based level file into world coordinates, sorted left to right. */
-  function build(level) {
+  /** Turn the beat-based level file into world coordinates, sorted left to right. turbo = also put in the level's `extra` obstacles. */
+  function build(level, turbo) {
     const px = b => b * BEAT_PX;
     const L = { def: level, length: px(level.beats), hazards: [], platforms: [], enemies: [], stars: [], gifts: [], portals: [], pads: [], speeds: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
     const star = (b, h) => L.stars.push({ x: px(b), y: C.GROUND - h, r: 30 });
-    for (const e of level.events) {
+    for (const e of turbo ? level.events.concat(level.extra || []) : level.events) {
       const x = px(e.b), base = C.GROUND - (e.h || 0);
       if (HAZARDS[e.t]) {
         L.hazards.push({ t: e.t, x, y: base, ...HAZARDS[e.t], y0: base, sway: e.sway || 0, swayBeats: e.swayBeats || 4 });
@@ -187,7 +187,7 @@
   }
 
   function create(L) {
-    return { L, time: 0, x: 0, y: C.GROUND, v: 0, mode: 'run', grounded: true, air: 0, buffer: 0, held: false, dead: false, won: false, stars: new Set(), gifts: new Set(), portal: 0, checkpoint: -1, spin: 0, speed: 1, gear: 0, bonked: new Map() };
+    return { L, time: 0, x: 0, y: C.GROUND, v: 0, mode: 'run', grounded: true, air: 0, buffer: 0, held: false, dead: false, won: false, stars: new Set(), gifts: new Set(), portal: 0, checkpoint: -1, spin: 0, speed: 1, gear: 0, bonked: new Map(), again: false };      // again = just flattened someone, so he may jump once more in the air
   }
 
   /** The player standing (or flying) at x, with everything he passed on the way already counted. For tests and ?seek= */
@@ -236,7 +236,7 @@
     s.time += dt; s.x += C.SPEED * s.speed * dt; s.held = input.held;
 
     while (s.portal < L.portals.length && s.x >= L.portals[s.portal].x) {
-      s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0;
+      s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0; s.again = false;
       out.push({ e: 'portal', mode: s.mode });
     }
 
@@ -253,8 +253,8 @@
       if (s.y < C.CEILING + 86) { s.y = C.CEILING + 86; s.v = Math.max(0, s.v); }
     } else {
       s.buffer = input.pressed ? C.BUFFER : s.buffer - dt;
-      if (s.buffer > 0 && (s.grounded || s.air < C.COYOTE)) {
-        s.v = -C.JUMP; s.grounded = false; s.air = 1; s.buffer = 0; out.push({ e: 'jump' });
+      if (s.buffer > 0 && (s.grounded || s.air < C.COYOTE || s.again)) {
+        const air = !s.grounded && s.again; s.v = -C.JUMP; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; out.push({ e: 'jump', air });
       }
       const was = s.y;
       s.v += C.GRAVITY * dt; s.y += s.v * dt;
@@ -265,12 +265,12 @@
       }
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
-        s.y = floor; s.v = 0; s.grounded = true; s.air = 0;
+        s.y = floor; s.v = 0; s.grounded = true; s.air = 0; s.again = false;
       } else { s.grounded = false; s.air += dt; }
       // Bouncy gumdrops work by themselves as soon as a hoof touches one, however he gets there
       for (let i = 0; i < L.pads.length; i++) {
         const q = L.pads[i]; if (Math.abs(q.x - s.x) > 34 || s.y < q.y - 26 || s.y > q.y + 12 || s.v < -C.JUMP) continue;
-        s.v = -q.v; s.grounded = false; s.air = 1; s.buffer = 0; out.push({ e: 'bounce', i, x: q.x, y: q.y });
+        s.v = -q.v; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; out.push({ e: 'bounce', i, x: q.x, y: q.y });
       }
     }
 
@@ -286,7 +286,7 @@
       const at = enemyAt(m, s.x); if (!at || !touches(b, m, s.x, at)) continue;
       const tall = STOMP[m.move] ? Math.max(...m.boxes.map(q => q[1] + q[3])) : 0;
       if (tall && s.mode === 'run' && s.v > 0 && b.b < at.y - tall * .4) {      // came down on its head
-        s.bonked.set(i, s.x); s.v = -(s.held || s.buffer > 0 ? C.JUMP : C.BOUNCE); s.grounded = false; s.air = 1; s.buffer = 0;
+        s.bonked.set(i, s.x); s.v = -(s.held || s.buffer > 0 ? C.JUMP : C.BOUNCE); s.grounded = false; s.air = 1; s.buffer = 0; s.again = true;
         out.push({ e: 'bonk', i, x: at.x, y: at.y - tall, n: s.bonked.size }); continue;
       }
       s.dead = true; out.push({ e: 'crash', by: m.t, enemy: i }); return out;

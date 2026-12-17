@@ -103,5 +103,12 @@
       jump(174, 'spike-triple'),
       line(176.5, 8, 50),
     ],
+    // Only on Turbo: more to jump, filling the quiet moments
+    extra: [
+      jump(6, 'spike-small'), jump(10, 'stump'), jump(14, 'spike-small'), jump(21.5, 'spike-small'), jump(24.5, 'spike-small'), jump(29.5, 'spike-small'),
+      jump(34, 'spike-small'), jump(36, 'spike-small'),
+      jump(69.5, 'spike-small'), jump(94, 'spike-double'),
+      jump(153, 'spike-small'), jump(160.5, 'spike-small'),
+    ],
   };
 })());

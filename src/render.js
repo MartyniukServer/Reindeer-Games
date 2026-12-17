@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const C = Sim.C, H = 540, G = C.GROUND;
-  const ART = 'assets/game/', VERSION = '?v=4';       // raise the number after replacing pictures
+  const ART = 'assets/game/', VERSION = '?v=5';       // raise the number after replacing pictures
   const img = {};
   const seq = (name, n) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`);
   const from = (dir, ...names) => names.map(n => dir + '/' + n);
@@ -255,6 +255,7 @@
 
   /** React to what the simulation reports. */
   function happened(ev, s) {
+    if (ev.e === 'jump' && ev.air) for (let i = 0; i < 6; i++) spark({ pic: 'items/star', n: 1, x: s.x, y: s.y - 10, vx: Math.cos(i / 6 * 6.28) * 150, vy: Math.sin(i / 6 * 6.28) * 110, size: 20, life: .35 });      // second jump after a bonk
     if (ev.e === 'jump') spark({ seq: 'dust', n: 8, x: s.x - 20, y: s.y - 12, size: 46, life: .38 });
     if (ev.e === 'land') spark({ seq: 'dust', n: 8, x: s.x - 6, y: s.y - 12, size: ev.hard ? 62 : 44, life: .36 });
     if (ev.e === 'star' || ev.e === 'gift') {

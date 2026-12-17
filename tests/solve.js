@@ -1,12 +1,14 @@
 /*
- * A robot player. Run:  node tests/solve.js            (all levels)
- *                      node tests/solve.js tinsel     (only levels whose file name contains "tinsel")
+ * A robot player. Run:  node tests/solve.js                  (all levels, the normal course and the Turbo course)
+ *                      node tests/solve.js tinsel           (only levels whose file name contains "tinsel")
+ *                      node tests/solve.js tinsel turbo     (only its Turbo course; "normal" = only the normal one)
  *
  * It tries every sensible choice (tap or not, hold or not) all the way through each level.
  *  - proves the level CAN be finished, or says exactly where it is impossible
  *  - lands on every enemy that can be landed on, and reports any bounce that leaves you no way to go on (TRAP)
  *  - measures how forgiving each jump is: how long the window to tap is, in milliseconds
- *  - writes tests/solution-<level>.json, a set of button presses that wins, for replaying in a browser
+ *    (on Turbo the whole game runs 1.5 times as fast, so those windows are shown that much shorter)
+ *  - writes tests/solution-<level>.json and solution-<level>-turbo.json, a set of button presses that wins, for replaying in a browser
  */
 const fs = require('fs'), path = require('path');
 const Sim = require('../src/sim.js');
@@ -21,13 +23,13 @@ function advance(s, action) {          // action: 1 = tap/hold, 0 = nothing
 }
 // Enemies just flattened are part of the situation: one that is gone cannot hurt any more
 const flat = s => { let t = ''; for (const i of s.bonked.keys()) if (s.L.enemies[i].x > s.x - 400) t += '|' + i; return t; };
-const key = s => flat(s) + (s.mode === 'fly' ? `f${Math.round(s.y / 3)},${Math.round(s.v / 20)}` : `r${Math.round(s.y / 2)},${Math.round(s.v / 20)},${s.grounded ? 1 : 0},${Math.round(s.air * 30)},${Math.round(Math.max(0, s.buffer) * 30)}`);
+const key = s => flat(s) + (s.mode === 'fly' ? `f${Math.round(s.y / 3)},${Math.round(s.v / 20)}` : `r${Math.round(s.y / 2)},${Math.round(s.v / 20)},${s.grounded ? 1 : s.again ? 2 : 0},${Math.round(s.air * 30)},${Math.round(Math.max(0, s.buffer) * 30)}`);
 
 /** Falling towards an enemy: holding the screen now gives a higher bounce, so both choices must be tried. */
 const overEnemy = (L, s) => s.v > 0 && L.enemies.some((m, i) => Sim.STOMP[m.move] && Math.abs(m.x - s.x) < 220 && !s.bonked.has(i));
 
-function solve(level) {
-  const L = Sim.build(level);
+function solve(level, turbo) {
+  const L = Sim.build(level, turbo);
   let layer = new Map([['start', { s: Sim.create(L), prev: null, a: 0 }]]);
   const layers = [layer], landings = [];
   let furthest = 0;
@@ -35,7 +37,7 @@ function solve(level) {
     const next = new Map(); let won = null;
     for (const node of layer.values()) {
       // Only taps that actually start a jump matter while running
-      const canAct = node.s.mode === 'fly' || node.s.grounded || node.s.air < C.COYOTE || overEnemy(L, node.s);
+      const canAct = node.s.mode === 'fly' || node.s.grounded || node.s.air < C.COYOTE || node.s.again || overEnemy(L, node.s);
       for (const a of canAct ? [0, 1] : [0]) {
         const s = advance(node.s, a);
         if (s.dead) continue;
@@ -63,7 +65,7 @@ function markSafe(layers) {
 }
 
 /** Walk along the ground doing nothing until that kills you; the window is how long a tap would have worked. */
-function tapWindows(L, layers) {
+function tapWindows(L, layers, pace) {
   const out = [];
   let i = 0;
   while (i < layers.length) {
@@ -75,22 +77,26 @@ function tapWindows(L, layers) {
       const jumpOk = layers[i + 1]?.get(key(advance(g.s, 1)))?.safe;
       if (jumpOk) { good++; first = first ?? g.s.x; last = g.s.x; } else if (good) break;
     }
-    if (good && must) out.push({ from: first, to: last, ms: Math.round(good * EVERY * C.STEP * 1000) });
+    if (good && must) out.push({ from: first, to: last, ms: Math.round(good * EVERY * C.STEP * 1000 / pace) });
   }
   return out;
 }
 
 let failed = false;
-for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f => f.endsWith('.js') && f.includes(process.argv[2] || ''))) {
-  const level = require('../levels/' + file), t0 = Date.now();
-  const r = solve(level);
-  if (!r.won) { failed = true; console.log(`FAIL ${level.name}: impossible after beat ${beat(r.furthest)}`); continue; }
+const TURBO = 1.5;                     // same number as in PACES in src/main.js
+const only = process.argv.slice(2).find(a => a === 'turbo' || a === 'normal'), part = process.argv.slice(2).find(a => a !== only) || '';
+for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f => f.endsWith('.js') && f.includes(part))) for (const turbo of [false, true]) {
+  if (only && (only === 'turbo') !== turbo) continue;
+  const level = require('../levels/' + file), t0 = Date.now(), pace = turbo ? TURBO : 1, title = level.name + (turbo ? ' TURBO' : '');
+  const r = solve(level, turbo);
+  if (!r.won) { failed = true; console.log(`FAIL ${title}: impossible after beat ${beat(r.furthest)}`); continue; }
   markSafe(r.layers);
   const s = r.won.s, acts = [];
   for (let n = r.won; n.prev; n = n.prev) acts.push(n.a);
   acts.reverse();
-  console.log(`OK   ${level.name}: can be finished. ${s.time.toFixed(0)}s long. Best route gets ${s.stars.size}/${r.L.stars.length} stars, ${s.gifts.size}/${r.L.gifts.length} gifts. (${Date.now() - t0} ms to check)`);
-  const tight = tapWindows(r.L, r.layers).filter(w => w.ms < 400).sort((a, b) => a.ms - b.ms);
+  const run = Sim.create(r.L); let jumps = 0; for (const a of acts) for (let i = 0; i < EVERY; i++) jumps += Sim.step(run, { held: !!a, pressed: !!a && i === 0 && run.mode === 'run' }).filter(e => e.e === 'jump').length;
+  console.log(`OK   ${title}: can be finished. ${(s.time / pace).toFixed(0)}s long, ${jumps} jumps. Best route gets ${s.stars.size}/${r.L.stars.length} stars, ${s.gifts.size}/${r.L.gifts.length} gifts. (${Date.now() - t0} ms to check)`);
+  const tight = tapWindows(r.L, r.layers, pace).filter(w => w.ms < 400).sort((a, b) => a.ms - b.ms);
   console.log('     tightest tap windows: ' + tight.slice(0, 8).map(w => `beat ${beat(w.from)}: ${w.ms}ms`).join(', '));
   const count = {}; for (const l of r.landings) { const c = count[l.i] = count[l.i] || { ok: 0, bad: 0 }; r.layers[l.at].get(l.k)?.safe ? c.ok++ : c.bad++; }
   const soft = r.L.enemies.map((m, i) => i).filter(i => Sim.STOMP[r.L.enemies[i].move]), where = i => `${r.L.enemies[i].t} at beat ${beat(r.L.enemies[i].x)}`;
@@ -98,6 +104,6 @@ for (const file of fs.readdirSync(path.join(__dirname, '..', 'levels')).filter(f
   // Room to spare while flying: spread of safe heights at each gate
   const fly = r.layers.map(l => { const ys = [...l.values()].filter(n => n.safe && n.s.mode === 'fly').map(n => n.s.y); return ys.length ? { x: [...l.values()][0].s.x, room: Math.max(...ys) - Math.min(...ys) } : null; }).filter(Boolean).sort((a, b) => a.room - b.room);
   if (fly.length) console.log(`     narrowest flying spot: beat ${beat(fly[0].x)} with ${Math.round(fly[0].room)}px of room`);
-  fs.writeFileSync(path.join(__dirname, `solution-${level.id}.json`), JSON.stringify({ level: level.id, every: EVERY, actions: acts.join('') }));
+  fs.writeFileSync(path.join(__dirname, `solution-${level.id}${turbo ? '-turbo' : ''}.json`), JSON.stringify({ level: level.id, ...(turbo && { turbo }), every: EVERY, actions: acts.join('') }));
 }
 process.exit(failed ? 1 : 0);

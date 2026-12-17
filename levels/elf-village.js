@@ -94,5 +94,12 @@
       jump(153, 'thrower', { throws: [[151.66, 0]] }), arc(151), arc(153),
       line(155.5, 7, 50),
     ],
+    // Only on Turbo: more to jump, filling the quiet moments
+    extra: [
+      jump(5.5, 'candy-cane'), jump(8.5, 'candy-cane'), jump(11.5, 'mailbox'), jump(22.5, 'mailbox'),
+      jump(30.5, 'candy-cane'), jump(32, 'mailbox'), jump(35.5, 'candy-cane'),
+      jump(56.5, 'mailbox'), jump(59.5, 'candy-cane'), jump(62.5, 'mailbox'), jump(64, 'candy-cane'),
+      jump(78.5, 'mailbox'), jump(130, 'candy-cane'),
+    ],
   };
 })());

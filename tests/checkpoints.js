@@ -17,8 +17,8 @@ function survives(start, beats) {
   return false;
 }
 let bad = 0;
-for (const file of require('fs').readdirSync(__dirname + '/../levels')) {
-  const L = Sim.build(require('../levels/' + file)); console.log(L.def.name);
+for (const file of require('fs').readdirSync(__dirname + '/../levels')) for (const turbo of [false, true]) {
+  const L = Sim.build(require('../levels/' + file), turbo); console.log(L.def.name + (turbo ? ' TURBO' : ''));
 L.checkpoints.forEach((x, i) => {
   if (!i) return;
   const base = Sim.placeAt(L, x);

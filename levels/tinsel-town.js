@@ -89,5 +89,11 @@
       jump(153, 'spike-small'),
       line(155, 8, 50),
     ],
+    // Only on Turbo: more to jump, filling the quiet moments
+    extra: [
+      jump(5.5, 'spike-small'), jump(8.5, 'spike-small'),
+      jump(31, 'chimney', 30), jump(42.5, 'chimney', 30), jump(54.5, 'chimney', 95), jump(62.5, 'chimney', 25), jump(68.5, 'chimney', 60), jump(74.5, 'chimney', 90),
+      jump(130, 'barrel'), jump(146, 'chimney', 80),
+    ],
   };
 })());

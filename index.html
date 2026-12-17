@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/game/icons/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Reindeer Dash">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main id="stage">
@@ -45,7 +45,9 @@
   </section>
 
   <section id="levels" class="screen" hidden>
-    <div class="top"><button id="back" class="small">⌂ Title</button><h2>Pick a level</h2><button id="who" class="small alt" aria-label="Change reindeer"><img id="whoPic" alt=""><span id="whoName"></span> ↻</button></div>
+    <h2>Pick a level</h2>
+    <div class="top"><button id="back" class="small">⌂ Title</button><div id="speeds" role="group" aria-label="How fast?"></div><button id="who" class="small alt" aria-label="Change reindeer"><img id="whoPic" alt=""><span id="whoName"></span> ↻</button></div>
+    <p id="speedTip" aria-live="polite"></p>
     <div id="cards"></div>
   </section>
 
@@ -71,14 +73,14 @@
 
   <p id="rotate" class="on">↻ Turn your phone sideways for a bigger view</p>
 </main>
-<script src="src/sim.js?v=5"></script>
-<script src="levels/snowflake-summit.js?v=2"></script>
-<script src="levels/tinsel-town.js?v=2"></script>
-<script src="levels/frosty-forest.js?v=2"></script>
-<script src="levels/elf-village.js?v=2"></script>
-<script src="levels/candy-cane-canyon.js?v=1"></script>
-<script src="src/audio.js?v=5"></script>
-<script src="src/render.js?v=7"></script>
-<script src="src/main.js?v=6"></script>
+<script src="src/sim.js?v=6"></script>
+<script src="levels/snowflake-summit.js?v=3"></script>
+<script src="levels/tinsel-town.js?v=3"></script>
+<script src="levels/frosty-forest.js?v=3"></script>
+<script src="levels/elf-village.js?v=3"></script>
+<script src="levels/candy-cane-canyon.js?v=2"></script>
+<script src="src/audio.js?v=6"></script>
+<script src="src/render.js?v=8"></script>
+<script src="src/main.js?v=7"></script>
 </body>
 </html>
