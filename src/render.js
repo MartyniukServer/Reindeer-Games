@@ -511,7 +511,7 @@
       }
       return;
     }
-    if (s.won) { const n = 'victory-' + (1 + Math.floor(time * 7) % hero.count.victory), im = pic(n); w = im && im.width / 2 - PAD, h = im && im.height / 2 - PAD; if (im) bold(hero.dir + n, px + 1 - w / 2, G + 8 - h, w, h); return; }
+    if (s.won) { const n = 'victory-' + (1 + Math.floor(time * 7) % hero.count.victory), im = pic(n), w = im && im.width / 2 - PAD, h = im && im.height / 2 - PAD; if (im) bold(hero.dir + n, px + 1 - w / 2, G + 8 - h, w, h); return; }
     let n, tilt = 0; const flying = s.mode === 'fly', pick = list => list[Math.floor(time * 8) % list.length];
     if (flying) { const f = hero.fly; n = 'fly-' + pick(s.v < -190 ? f.climb : s.v < -90 ? f.up : s.v > 150 ? f.down : f.level); tilt = s.v / 900; }
     else if (s.grounded) n = 'run-' + hero.run[Math.floor(beat * 1.02 * hero.run.length) % hero.run.length];
