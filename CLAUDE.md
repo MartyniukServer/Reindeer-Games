@@ -69,7 +69,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: warm = danger, gold = good). The reindeer have a plain off-white border that is part of the picture (the owner chose this over white stitches): `tools/build_borders.py` adds it and writes `assets/game/bordered`, which is what the game loads. `assets/game/rudolph` and `heroes` are its input; run it again (old folder moved away first), and then `tools/build_gallop.py`, after changing a reindeer. Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
 
 ### Artwork pipeline
-`assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
+`assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
 Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
