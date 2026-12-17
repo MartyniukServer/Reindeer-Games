@@ -1,0 +1,47 @@
+# Reindeer Dash: technical notes
+
+## Quick start
+- Static site. No build step, no packages, no server code. Live: https://martyniukserver.github.io/Reindeer-Games/ (GitHub Pages serves `main`; a push goes live in a minute or two).
+- Play locally: double-click `index.html`, or use the `reindeer-dash` preview (port 8137).
+- After any change to `levels/` or `src/sim.js` run `node tests/solve.js` (about a minute) and `node tests/checkpoints.js`.
+- After changing any file that browsers cache, raise its `?v=` number in `index.html` (pictures: `VERSION` in `src/render.js`).
+
+## Architecture
+Plain scripts loaded in order, no modules, so the page also works from `file://`.
+
+| File | Job |
+|---|---|
+| `src/sim.js` | Rules and physics only. Fixed 120 steps a second. Runs in the browser and in Node. Returns events (jump, land, star, portal, crash, win) |
+| `levels/snowflake-summit.js` | The level as data, placed in musical beats (120 BPM, 160 px per beat) |
+| `src/render.js` | Canvas drawing. Reads the sim, never changes it. World is always 540 units tall |
+| `src/audio.js` | All sound is synthesized. Public-domain carols, scheduled from the player's beat |
+| `src/main.js` | Loop, input, menus, saving (`localStorage` key `reindeerDash.v1`) |
+| `classic.html` | The previous game (3 old courses + Santa Delivery) unchanged except a Back link. `#santa` starts Santa mode. Uses the SVGs in `assets/{backgrounds,characters,collectibles,obstacles,portals,terrain}` |
+| `tests/solve.js` | Robot player: proves the level can be finished, measures tap windows, writes `tests/solution.json` |
+| `tests/checkpoints.js` | Proves practice checkpoints never trap the player |
+
+### Artwork pipeline
+`assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
+Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
+
+## Conventions
+- Pictures in `assets/game` are stored at 2x; draw at half their pixel size.
+- Rudolph run/fly frames share one 330x250 canvas with the head locked in place, so swapping frames never jitters.
+- Hazards get their dark edge and warm glow in `render.js` (`outline`), not in the files.
+
+## Testing helpers
+- `?debug=1` hitboxes, beat, frame rate. `?seek=90` start at beat 90 (add `&practice=1`).
+- Console: `__game.replay(await (await fetch('tests/solution.json')).json())` plays a winning run. `__game.skip(5)` moves on 5 seconds. `__game.state` reports.
+
+## Gotchas
+- The art tools never overwrite. To rebuild, move the old output folder away first. Reason: Acronis Active Protection treats a script that rewrites many pictures as ransomware and freezes it.
+- Browsers pause animation in hidden tabs, so use `__game.skip` for automated checks.
+- Source sheets 16, 17 and 42 were not cut (duplicates / cream-paper reference sheets). Sheets 10, 11, 38, 45, 46, 47, 48 are mock-ups; 46 is the title screen.
+- Tap windows are 200 ms or more everywhere. Keep it that way: the players are children.
+
+## Current state (2026-12-16)
+Working: Snowflake Summit start to finish, practice, medals, saving, touch, keyboard, music, Santa mode.
+Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
+
+## Related files
+`README.md` (design document), `IDEAS.md` (backlog).

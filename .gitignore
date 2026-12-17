@@ -1,0 +1,6 @@
+# Big artwork stays on the PC; the game only needs assets/game
+assets/source/
+assets/cut/
+.claude/
+__pycache__/
+*.log

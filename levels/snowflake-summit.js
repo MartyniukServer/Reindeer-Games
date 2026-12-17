@@ -1,0 +1,103 @@
+/*
+ * Level 1: Snowflake Summit.
+ *
+ * Everything is placed in musical beats (b). 1 beat = half a second.
+ *   jump(n, thing)  puts a hazard so that tapping exactly ON beat n clears it.
+ *   h = height above the ground.   y = screen height of the opening in a flying gate.
+ *
+ * After any change run:  node tests/solve.js    (proves the level can still be finished)
+ */
+(function (root, level) {
+  if (typeof module === 'object' && module.exports) module.exports = level;
+  else (root.Levels = root.Levels || []).push(level);
+})(typeof self !== 'undefined' ? self : this, (function () {
+  const jump = (n, t, o) => ({ b: n + .66, t, ...o });
+  const arc = (n, h) => ({ b: n + .66, t: 'arc', h });
+  const plat = (b, size, h) => ({ b, t: 'platform', size, h });
+  const gap = (b, w) => ({ b, t: 'gap', w });
+  const star = (b, h) => ({ b, t: 'star', h });
+  const line = (b, n, h, rise) => ({ b, t: 'line', n, h, rise });
+  const gate = (b, y, gap) => ({ b, t: 'gate', y, gap });
+
+  return {
+    id: 'snowflake-summit', name: 'Snowflake Summit', beats: 182,
+    checkpoints: [0, 35, 65, 98, 124, 153],
+    hints: [
+      { from: 2, to: 13, text: 'TAP to jump!' },
+      { from: 36, to: 40, text: 'Red sweater blocks are safe to land on' },
+      { from: 94, to: 106, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 150, to: 154, text: 'Back to running... final sprint!' },
+    ],
+    scenes: [
+      { b: 0, name: 'forest' }, { b: 35, name: 'mountains' }, { b: 64, name: 'village' },
+      { b: 97, name: 'aurora' }, { b: 123, name: 'canyon' }, { b: 151, name: 'finale' },
+    ],
+    events: [
+      // 1. Snowy forest - one jump at a time, lots of room
+      line(4, 4, 50),
+      jump(8, 'spike-small'), arc(8),
+      jump(12, 'log'), arc(12),
+      jump(16, 'spike-medium'),
+      line(18, 3, 50),
+      jump(20, 'spike-double'), arc(20),
+      jump(23, 'stump'),
+      jump(26, 'spike-small'), arc(26),
+      jump(28, 'log'),
+      jump(31, 'spike-double'), arc(31),
+      { b: 33.66, t: 'gift', h: 165 },
+
+      // 2. Mountain foothills - platforms over gaps
+      gap(38, 2.5), plat(38.55, 4, 40), line(38.9, 3, 95),
+      jump(43, 'spike-medium'),
+      gap(46, 4.4), plat(46.5, 4, 40), plat(48.8, 4, 70), line(46.9, 3, 95), line(49.2, 3, 125),
+      jump(52.5, 'log'), arc(52.5),
+      gap(55.5, 5.1), plat(56, 3, 35), plat(57.7, 3, 70), plat(59.4, 3, 35), star(56.5, 90), star(58.2, 125), star(59.9, 90),
+      { b: 58.2, t: 'gift', h: 245 },
+      jump(62.6, 'spike-small'),
+
+      // 3. Christmas village - rhythm combinations
+      jump(66, 'candy-cane'), arc(66),
+      jump(68, 'spike-small'),
+      jump(71, 'log'), arc(71),
+      jump(73, 'spike-double'),
+      plat(76.6, 4, 60), jump(76.6, 'spike-triple'), line(77, 3, 115), jump(79.2, 'spike-small'),
+      jump(82, 'stump'), arc(82),
+      jump(84, 'spike-medium'),
+      jump(86, 'log'), arc(86),
+      gap(89, 1.1), arc(88.9),
+      jump(92, 'spike-small'),
+
+      // 4. Take-off - wide open sky
+      { b: 97, t: 'fly' },
+      line(99, 4, 150, 18), line(101.5, 4, 205, -18),
+      gate(106, 250, 235), star(106, 180),
+      gate(110, 200, 225), star(110, 230),
+      gate(114, 300, 225), star(114, 130),
+      { b: 117, t: 'snowflake', h: 45, sway: 0 }, line(116.4, 3, 265),
+      gate(121, 235, 215), star(121, 195),
+
+      // 5. Frozen canyon - tighter, with spinning snowflakes
+      gate(126, 290, 205), star(126, 140),
+      gate(129.5, 200, 205), star(129.5, 230),
+      { b: 132.5, t: 'snowflake', h: 205 }, line(132, 3, 90),
+      gate(136, 250, 195), star(136, 180),
+      gate(139, 310, 195), star(139, 120),
+      { b: 141.7, t: 'gift', h: 285 },
+      { b: 141.8, t: 'peppermint', h: 120, sway: 25, swayBeats: 2 },
+      gate(145, 235, 200), star(145, 195),
+      line(147, 4, 150),
+
+      // 6. Final sprint
+      { b: 151, t: 'run' },
+      jump(155, 'spike-small'), arc(155),
+      jump(157, 'spike-double'),
+      jump(159, 'log'), arc(159),
+      jump(162, 'candy-cane'),
+      jump(164, 'spike-small'), arc(164),
+      gap(167, 2.6), plat(167.55, 4, 40), line(167.9, 3, 95),
+      jump(172, 'spike-medium'), arc(172),
+      jump(174, 'spike-triple'),
+      line(176.5, 8, 50),
+    ],
+  };
+})());

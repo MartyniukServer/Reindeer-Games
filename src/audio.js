@@ -1,0 +1,114 @@
+/*
+ * All music and sounds are generated here: no audio files, nothing to license.
+ * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.),
+ * Joy to the World (Mason, 1839), in new arrangements.
+ *
+ * Music follows the player's position in the level, so jumps stay on the beat after a retry.
+ */
+(function () {
+  'use strict';
+  const SPB = 60 / Sim.C.BPM;
+  const NAMES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const midi = n => 12 * (+n[1] + 1) + NAMES[n[0]];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  /** "E5 E5 E5:2" = note[:beats], "-" = rest */
+  const tune = txt => { let b = 0; const out = []; for (const w of txt.trim().split(/\s+/)) { const [n, d] = w.split(':'); const len = +(d || 1); if (n !== '-') out.push({ b, m: midi(n), len }); b += len; } return { notes: out, beats: b }; };
+
+  const verse = tune(`G4 E5 D5 C5  G4:3 G4:.5 G4:.5  G4 E5 D5 C5  A4:4  A4 F5 E5 D5  B4:4  G5 G5 F5 D5  E5:4
+                      G4 E5 D5 C5  G4:4  G4 E5 D5 C5  A4:3 A4  A4 F5 E5 D5  G5 G5 G5 G5  A5 G5 F5 D5  C5:2 G5:2`);
+  const chorus = tune(`E5 E5 E5:2  E5 E5 E5:2  E5 G5 C5:1.5 D5:.5  E5:4  F5 F5 F5:1.5 F5:.5  F5 E5 E5 E5:.5 E5:.5  E5 D5 D5 E5  D5:2 G5:2
+                       E5 E5 E5:2  E5 E5 E5:2  E5 G5 C5:1.5 D5:.5  E5:4  F5 F5 F5:1.5 F5:.5  F5 E5 E5 E5:.5 E5:.5  G5 G5 F5 D5  C5:4`);
+  const deck = tune(`G5:1.5 F5:.5 E5 D5  C5 D5 E5 C5  D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5  C5 B4 C5:2
+                     G5:1.5 F5:.5 E5 D5  C5 D5 E5 C5  D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5  C5 B4 C5:2`);
+  const joy = tune(`C6:2 B5:1.5 A5:.5  G5:3 F5  E5:2 D5:2  C5:3 G5  A5:3 A5  B5:3 B5  C6:3 C6  C6 B5 A5 G5  G5:1.5 F5:.5 E5 C6  C6 B5 A5 G5
+                    G5:1.5 F5:.5 E5 E5  E5 E5 E5 E5:.5 F5:.5  G5:3 F5:.5 E5:.5  D5:4`);
+  const SONG = [
+    { at: 0, t: verse, ch: 'C C C F F G G C C C C F F G G C' },
+    { at: 64, t: deck, ch: 'C C G C C C G C' },
+    { at: 96, t: joy, ch: 'C C G C F G C C C C C C C G' },
+    { at: 152, t: chorus, ch: 'C C C C F C D G C C C C F C G C' },
+  ];
+  const notes = [], chords = [];
+  for (const p of SONG) {
+    p.t.notes.forEach(n => notes.push({ b: p.at + n.b, m: n.m, len: n.len }));
+    p.ch.split(' ').forEach((c, i) => chords.push({ b: p.at + i * 4, root: midi(c + '3'), minor: 'D'.includes(c) }));
+  }
+  notes.sort((a, b) => a.b - b.b);
+
+  let ac = null, master, music, sfx, noiseBuf, playing = false, cursor = 0, pos = () => 0;
+  let musicOn = true, soundOn = true;
+
+  function unlock() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      master = ac.createDynamicsCompressor(); master.connect(ac.destination);
+      music = ac.createGain(); music.gain.value = musicOn ? .5 : 0; music.connect(master);
+      sfx = ac.createGain(); sfx.gain.value = soundOn ? .8 : 0; sfx.connect(master);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+  }
+
+  function osc(dest, type, f, t, len, vol, to) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + len + .03);
+  }
+  function hiss(dest, t, len, vol, freq, type = 'highpass') {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = 2;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + len);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * .5); s.stop(t + len + .02);
+  }
+
+  /** Called every frame: queue up the next sixth of a second of music. */
+  function pump() {
+    if (!ac || !playing || ac.state !== 'running') return;
+    const now = pos(), until = now + .17 / SPB, t0 = ac.currentTime;
+    if (cursor < now - 1) cursor = now;
+    const when = b => Math.max(t0, t0 + (b - now) * SPB);
+    for (const n of notes) {
+      if (n.b < cursor) continue; if (n.b >= until) break;
+      const len = Math.min(1.4, n.len * SPB * 1.5), t = when(n.b);
+      osc(music, 'triangle', hz(n.m), t, len, .30); osc(music, 'sine', hz(n.m + 12), t, len * .7, .13); osc(music, 'sine', hz(n.m + 24), t, .12, .05);
+    }
+    for (let h = Math.ceil(cursor * 2); h / 2 < until; h++) {
+      const b = h / 2, t = when(b), bar = Math.floor(b / 4) * 4, inBar = b - bar;
+      const c = chords.find(x => x.b === bar);
+      hiss(music, t, .07, h % 2 ? .05 : .10, 7500);                       // sleigh bells
+      if (h % 2 === 0) {
+        if (inBar % 2 === 0) osc(music, 'sine', 130, t, .16, .5, 45);      // drum
+        else hiss(music, t, .12, .12, 1800, 'bandpass');
+        if (c) osc(music, 'triangle', hz(c.root - 12 + (inBar % 2 ? 7 : 0)), t, .34, .34);
+      } else if (c) for (const k of [12, c.minor ? 15 : 16, 19]) osc(music, 'sine', hz(c.root + k), t, .2, .05);
+    }
+    cursor = until;
+  }
+
+  const fx = {
+    jump: t => osc(sfx, 'triangle', 330, t, .16, .22, 720),
+    land: t => hiss(sfx, t, .08, .10, 900, 'lowpass'),
+    star: (t, n) => { const m = [72, 74, 76, 79, 81, 84][n % 6]; osc(sfx, 'sine', hz(m + 12), t, .28, .20); osc(sfx, 'sine', hz(m + 24), t + .04, .22, .10); },
+    gift: t => [72, 76, 79, 84].forEach((m, i) => osc(sfx, 'triangle', hz(m), t + i * .07, .4, .24)),
+    portal: t => { osc(sfx, 'sine', 240, t, .5, .26, 1100); hiss(sfx, t, .45, .08, 2500, 'bandpass'); },
+    crash: t => { osc(sfx, 'triangle', 420, t, .42, .32, 70); hiss(sfx, t, .22, .25, 700, 'lowpass'); osc(sfx, 'sine', 620, t + .3, .25, .10, 900); },
+    check: t => [79, 84].forEach((m, i) => osc(sfx, 'sine', hz(m), t + i * .09, .3, .18)),
+    click: t => osc(sfx, 'triangle', 520, t, .07, .18, 780),
+    win: t => [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => { osc(sfx, 'triangle', hz(m), t + i * .09, .9, .22); osc(sfx, 'sine', hz(m + 12), t + i * .09, .7, .10); }),
+  };
+
+  window.Sound = {
+    unlock, pump,
+    play(name, n) { if (ac && soundOn && ac.state === 'running') fx[name](ac.currentTime, n || 0); },
+    start(getBeat) { pos = getBeat; cursor = getBeat(); playing = true; },
+    stop() { playing = false; },
+    pause() { playing = false; if (ac) ac.suspend().catch(() => {}); },
+    resume() { if (ac) ac.resume().catch(() => {}); cursor = pos(); playing = true; },
+    set(m, s) { musicOn = m; soundOn = s; if (ac) { music.gain.value = m ? .5 : 0; sfx.gain.value = s ? .8 : 0; } },
+  };
+})();
