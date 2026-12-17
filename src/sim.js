@@ -79,6 +79,13 @@
     'lake-rock':    { w: 112, h: 66, boxes: [[0, 0, 58, 40]] },
     'cube':         { w: 63, h: 66, boxes: [[0, 0, 44, 48]] },
     'lake-crystal': { w: 88, h: 90, boxes: [[0, 0, 46, 30], [-4, 30, 22, 28]] },
+    // Blizzard Blitz
+    'barrier':      { w: 112, h: 68, boxes: [[0, 0, 64, 42]] },
+    'wreck':        { w: 136, h: 51, boxes: [[2, 0, 70, 20], [32, 20, 12, 16]] },                  // a roof that the snow has swallowed
+    'snowblocks':   { w: 98, h: 83, boxes: [[0, 0, 62, 32], [-10, 32, 32, 28]] },
+    'icefall':      { w: 124, h: 71, boxes: [[0, 0, 64, 26], [3, 26, 20, 24]], drop: true },     // a lump of ice breaks off high above, and is a heap of snow by the time he is there
+    'storm-flake':  { w: 84, h: 93, r: 30, spin: 1.7 },
+    'storm-flake-big': { w: 126, h: 139, r: 46, spin: 1.3, pic: 'storm-flake' },
   };
   /*
    * Enemies. Where one is depends only on how far the player has come (p), never on chance or on a clock,
@@ -89,9 +96,10 @@
    *   pop    jumps up out of a box, then ducks     swing  hangs on a rope and swings left and right
    *   swoop  flies in high, dives to height h where you meet, and climbs away again
    *   roll   a snowball that comes rolling at you and grows until you meet
+   *   race   comes from BEHIND, twice as fast as you, slides under you when you jump, and is gone
    * Everything with a face can be jumped on (STOMP). After that he may jump once more in the air (s.again). Thrown and swinging things always hurt.
    */
-  const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1, swoop: 1 };
+  const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1, swoop: 1, race: 1 };
   const ENEMIES = {
     walker:  { move: 'walk', w: 100, h: 85, boxes: [[0, 0, 34, 44]], range: .42, every: 6 },
     frosty:  { move: 'walk', w: 110, h: 95, boxes: [[0, 0, 36, 50]], range: .5, every: 7 },
@@ -128,6 +136,10 @@
     pusher:  { move: 'throw', w: 146, h: 125, boxes: [[0, 0, 42, 60]], ammo: 'slidecube', near: 52 },
     slidecube: { move: 'ball', w: 66, h: 60, boxes: [[0, 0, 44, 44]], speed: 1, slides: true },
     snowroll: { move: 'roll', w: 84, h: 78, r: 31, speed: .55, lead: 5 },
+    // Blizzard Blitz. digger = a snowman buried in the snow: only his hat sticks out until you are close
+    racer:   { move: 'race', w: 120, h: 90, boxes: [[-2, 0, 54, 32]], speed: 2, lead: 5.2 },
+    digger:  { move: 'pop', w: 100, h: 105, boxes: [[0, 0, 54, 22], [0, 22, 34, 34]] },
+    woolball: { move: 'roll', w: 92, h: 92, r: 34, speed: .55, lead: 5 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
@@ -146,6 +158,7 @@
       return k < 1 ? { x: m.x, y: m.y - m.high * 4 * k * (1 - k), dir: -1, pose: 'air', k } : { x: m.x, y: m.y, dir: -1, pose: 'sit', k: (q - m.air) / rest };
     }
     if (m.move === 'roll') return { x: m.x - m.speed * away, y: m.y, dir: -1, k: .5 + .5 * Math.max(0, Math.min(1, 1 + away / m.lead)), step: m.speed * away };      // k = how big it has grown
+    if (m.move === 'race') return { x: m.x + m.speed * away, y: m.y, dir: 1, pose: 'slide', step: m.speed * away };
     if (m.move === 'ball') {
       const x = m.x - m.speed * away; if (x > m.from) return null;                                   // still in his hand
       if (m.slides) return { x, y: m.y, dir: -1, step: 0 };
@@ -164,7 +177,7 @@
   /** Turn the beat-based level file into world coordinates, sorted left to right. turbo = also put in the level's `extra` obstacles. */
   function build(level, turbo) {
     const px = b => b * BEAT_PX;
-    const L = { def: level, length: px(level.beats), hazards: [], platforms: [], enemies: [], stars: [], gifts: [], portals: [], pads: [], speeds: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
+    const L = { def: level, length: px(level.beats), hazards: [], platforms: [], enemies: [], stars: [], gifts: [], portals: [], pads: [], speeds: [], gusts: [], checkpoints: level.checkpoints.map(px), ground: [], gaps: [] };
     const star = (b, h) => L.stars.push({ x: px(b), y: C.GROUND - h, r: 30 });
     for (const e of turbo ? level.events.concat(level.extra || []) : level.events) {
       const x = px(e.b), base = C.GROUND - (e.h || 0);
@@ -193,6 +206,15 @@
         L.pads.push({ x, y: base, v: e.power || C.PAD, c: e.c || 1 });
       } else if (e.t === 'speed') {
         L.speeds.push({ x, k: e.k });                      // 1 = normal. The music follows the player, so it speeds up too
+      } else if (e.t === 'gust') {
+        L.gusts.push({ x0: x, x1: x + px(e.w), push: e.push });      // wind in a flying section. push < 0 blows him up, > 0 blows him down
+      } else if (e.t === 'bridge') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, bridge: true });
+      } else if (e.t === 'hail') {
+        // Flying gate: a tower of ice from below, ice hanging out of the clouds from above, e.y is the middle of the opening
+        const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, hh = C.GROUND - bottom, w = hh * 1.176, sh = top - 6, sw = sh * .894;
+        if (hh > 30 && e.tower !== 0) L.hazards.push({ t: 'tower', x, y: C.GROUND, y0: C.GROUND, w, h: hh, sway: 0, boxes: [[0, 0, w * .8, hh * .34], [w * .03, hh * .34, w * .62, hh * .12], [-w * .04, hh * .46, w * .34, hh * .28], [w * .02, hh * .74, w * .17, hh * .2]] });
+        if (!e.open) L.hazards.push({ t: 'hail', x: x + (e.lean || 0), y: 6, y0: 6, w: sw, h: sh, dir: -1, sway: 0, boxes: [[0, 0, sw * .84, sh * .32], [0, sh * .32, sw * .62, sh * .3], [0, sh * .62, sw * .34, sh * .18], [0, sh * .8, sw * .14, sh * .15]] });
       } else if (e.t === 'ledge') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ledge: true });
       } else if (e.t === 'ice') {
@@ -240,7 +262,7 @@
     let from = -2000;
     for (const [a, b] of L.gaps.sort((p, q) => p[0] - q[0])) { L.ground.push([from, a]); from = b; }
     L.ground.push([from, L.length + 4000]);
-    for (const k of ['hazards', 'enemies', 'platforms', 'stars', 'gifts', 'portals', 'pads', 'speeds']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
+    for (const k of ['hazards', 'enemies', 'platforms', 'stars', 'gifts', 'portals', 'pads', 'speeds', 'gusts']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
     return L;
   }
 
@@ -306,7 +328,7 @@
     for (const p of L.platforms) {
       if (x < p.x0 - 10 || x > p.x1 + 10) continue;
       const y = surface(p, x), rides = stood && p.sink && Math.abs(was - y) < 4;      // rides = goes down together with the floe, instead of falling after it in tiny hops
-      if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.ice || p.floe ? 18 : 6) && to >= y)) && (floor === null || y < floor)) floor = y;
+      if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.bridge || p.ice || p.floe ? 18 : 6) && to >= y)) && (floor === null || y < floor)) floor = y;
     }
     return floor;
   }
@@ -336,9 +358,11 @@
     if (s.dead || s.won) return out;
     s.time += dt; s.x += C.SPEED * s.speed * dt; s.held = input.held;
 
-    const back = s.x - C.SPEED * s.speed * dt;             // where he was a moment ago. These two are only for show and sound:
+    const back = s.x - C.SPEED * s.speed * dt;             // where he was a moment ago. These are only for show and sound:
     for (const p of L.platforms) if (p.ice && s.x >= p.x1 && back < p.x1) out.push({ e: 'crack', x: p.x1, y: p.y });
     if (L.def.chase && s.x >= L.def.chase.from * BEAT_PX && back < L.def.chase.from * BEAT_PX) out.push({ e: 'chase' });
+    for (const m of L.enemies) if (m.move === 'race' && s.x >= m.x - m.lead && back < m.x - m.lead) out.push({ e: 'racer' });      // "watch out behind you!"
+    for (const q of L.gusts) if (s.x >= q.x0 && back < q.x0) out.push({ e: 'gust' });
 
     while (s.portal < L.portals.length && s.x >= L.portals[s.portal].x) {
       s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0; s.again = false; s.twirl = s.skill === 'twirl'; s.rise = false;
@@ -351,6 +375,7 @@
 
     if (s.mode === 'fly') {
       s.v += (input.held ? -C.FLY_LIFT : C.FLY_FALL) * dt;
+      for (const q of L.gusts) if (s.x >= q.x0 && s.x < q.x1) s.v += q.push * dt;
       s.v = Math.max(-C.FLY_MAX, Math.min(C.FLY_MAX, s.v));
       s.y += s.v * dt;
       // Floor and ceiling are safe to slide along: only the ice hurts.
@@ -358,7 +383,7 @@
       if (s.y < C.CEILING + 86) { s.y = C.CEILING + 86; s.v = Math.max(0, s.v); }
     } else {
       s.buffer = input.pressed ? C.BUFFER : s.buffer - dt; s.since += dt; if (!input.held) s.rise = false;
-      if (s.buffer > 0 && (s.grounded || s.air < C.COYOTE || s.again)) {
+      if (s.buffer > 0 && (s.grounded || s.air < C.COYOTE || (s.again && s.v >= -C.JUMP))) {        // not while the lucky nose is still shooting him out of a hole: the smaller jump would only slow him down
         const air = !s.grounded && s.again; s.v = -C.JUMP; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; s.since = 0; s.rise = s.skill === 'spring'; s.from = s.y; out.push({ e: 'jump', air });
       } else if (input.pressed && s.twirl && !s.grounded && s.since > .1 && !landsSoon(s)) {
         s.v = -SKILL.TWIRL; s.air = 1; s.buffer = 0; s.since = 0; s.twirl = false; out.push({ e: 'jump', air: true, twirl: true });

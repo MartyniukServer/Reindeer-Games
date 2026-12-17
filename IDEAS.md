@@ -4,9 +4,9 @@
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
-- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town, Candy Cane Canyon, Frostbite Caverns and Thin Ice, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
-- [ ] **Level 8: Blizzard Blitz** — next on the roadmap: heavy snow, wind, an avalanche and fast downhill runs. Already here and not used yet (Dec 17 pictures, sheet 06): blue sweater slopes, stone cliffs, rope bridges, small blocks. Also left over: the ice gate with a moving shield and tilted ice slabs. Still needed: a stormy mountain backdrop, and one or two new enemies that fit (on sleds or skis?)
-- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: stormy mountain (needed first), toy workshop inside, gingerbread village
+- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town, Candy Cane Canyon, Frostbite Caverns, Thin Ice and Blizzard Blitz, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
+- [ ] **Six levels to go** (in this order): Workshop Mayhem, Gingerbread Gauntlet, Midnight Express (rooftops at night), Aurora Ascension (nearly all flying), Sweater Overload, The Night Before Christmas (finale)
+- [ ] **Art to make, next level first: Workshop Mayhem** — one wide picture of Santa's toy workshop inside (2000+ pixels, no characters or words), one sheet of things that move on black (conveyor belt, gears, robot arm, wind-up toys, jack-in-the-box, bouncing ball), one sheet of workshop ground, shelves and toy piles. After that: gingerbread village, rooftops at night. Left over and free to use: the ice gate with a moving shield, tilted ice slabs, small blue sweater blocks
 - [ ] **Hold = higher jump for everybody?** (asked Dec 17) — Prancer has it now, as a try-out. If the kids like it, all five could get it: the robot proved it is safe on every level. A quick tap must stay the normal jump, because with a smaller one none of the levels can be finished
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most? Is Turbo fast enough? (one number per speed: `PACES` in `src/main.js`)
 - [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
@@ -21,10 +21,13 @@
 - [ ] Back up `assets/source` and `assets/cut` (they are only on the PC)
 
 ## 💡 Someday/Maybe
+- [ ] **Endless mode with a level generator** (asked Dec 17) — the real levels are made by hand so they fit the music, but the robot player could check computer-made courses, so a never-ending bonus mode is possible
+- [ ] **Level maker** — drag obstacles onto a timeline on screen and press play, so the family can build their own levels
 - [ ] Moving platforms (jump pads and speed arches from README milestone 5 are done)
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Level 8: Blizzard Blitz**, up a mountain in a snowstorm and down the other side: sloping ground, penguins racing up from behind, snowmen hiding in the snow, falling ice, wind that blows you about while flying, rope bridges and an avalanche, with We Three Kings — 2026-12-17
 - [x] **A skill for every reindeer**, shown on the character screen on a little stage: Rudolph lucky nose (one free bump), Comet super speed (10% faster, music too), Prancer high jump (hold), Dancer air twirl (second jump), Cupid star magnet — 2026-12-17
 - [x] **Level 7: Thin Ice**, across the frozen lake: breaking ice, sinking floes, splashes, penguins, seals, a yeti who shoves ice cubes and a giant rolling snowball, with God Rest Ye Merry, Gentlemen — 2026-12-17
 - [x] **Smoother running** for all five reindeer: 30 drawings per stride instead of 7 or 8 — 2026-12-17

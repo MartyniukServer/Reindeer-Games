@@ -2,6 +2,7 @@
  * All music and sounds are generated here: no audio files, nothing to license.
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
  * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914), God Rest Ye Merry, Gentlemen (trad., 1700s),
+ * We Three Kings (Hopkins, 1857),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -38,6 +39,9 @@
   // God Rest Ye Merry, Gentlemen (trad., printed around 1760). It starts on the last beat of a bar, so the first bar is nearly empty. 20 bars: twice round is a whole level.
   const merryA = 'E4 B4 B4 A4  G4 F#4 E4 D4  E4 F#4 G4 A4  B4:3 ';
   const gentlemen = tune(`-:3 E4  ${merryA} E4  ${merryA} B4  C5 A4 B4 C5  D5 E5 B4 A4  G4 E4 F#4 G4  A4:2 G4 A4  B4:2 C5 B4  B4 A4 G4 F#4  E4:2 G4:.5 F#4:.5 E4  A4:2 G4 A4  B4 C5 D5 E5  B4 A4 G4 F#4  E4:4`);
+  // We Three Kings (John Henry Hopkins Jr., 1857). In three in the original; here every bar of it lasts two of our beats, long-short, so it marches. The verse is 32 beats, the chorus the other 32.
+  const threeKings = 'B4:1.5 A4:.5 G4:1.5 E4:.5  F#4:.5 G4:.5 F#4 E4:2 ', starOf = 'G4:1.5 G4:.5 G4:1.5 D4:.5  G4:1.5 E4:.5 G4:2 ';
+  const orient = tune(`${threeKings} ${threeKings}  G4:1.5 G4:.5 A4:1.5 A4:.5  B4:1.5 B4:.5 D5:.5 C5:.5 B4  A4:.5 B4:.5 A4 G4:1.5 F#4:.5  E4:2 F#4:1.5 A4:.5  ${starOf} ${starOf}  G4:1.5 G4:.5 A4:1.5 B4:.5  C5:1.5 B4:.5 A4:1.5 B4:.5  ${starOf}`);
   /** Every tune the levels can ask for. ch = one chord per bar. */
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
@@ -47,6 +51,7 @@
     plum: { t: plum, ch: 'Em Em G C Em B Em B Em Em G C Em B Em Em' },
     bells: { t: bells, ch: 'Gm Gm Eb Cm Gm Bb Eb Cm Gm Cm D D Gm Eb Cm Gm' },
     gentlemen: { t: gentlemen, ch: 'Em Em Em C B Em Em C B Am G Em D G B Em D G B Em' },
+    orient: { t: orient, ch: 'Em B Em B Em G Am Em G C G C Em C G G' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 
@@ -193,6 +198,8 @@
     splash: t => { hiss(sfx, t, .5, .34, 1100, 'bandpass'); hiss(sfx, t + .12, .5, .16, 3200, 'bandpass'); osc(sfx, 'sine', 420, t, .3, .2, 90); },
     crack: t => { hiss(sfx, t, .05, .3, 3600, 'bandpass'); hiss(sfx, t + .07, .04, .22, 2500, 'bandpass'); hiss(sfx, t + .34, .34, .12, 1000, 'bandpass'); },      // snap, snap... splosh
     chase: t => { hiss(sfx, t, 2.4, .5, 130, 'lowpass'); osc(sfx, 'triangle', 70, t, 1.8, .3, 42); },
+    racer: t => { [0, .16].forEach(d => { osc(sfx, 'square', 880, t + d, .09, .09, 660); osc(sfx, 'triangle', 880, t + d, .1, .2, 660); }); hiss(sfx, t + .3, .7, .16, 1500, 'bandpass'); },      // honk honk... whoosh
+    gust: t => { hiss(sfx, t, .9, .22, 900, 'bandpass'); hiss(sfx, t + .15, .8, .12, 2200, 'bandpass'); },
     portal: t => { osc(sfx, 'sine', 240, t, .5, .26, 1100); hiss(sfx, t, .45, .08, 2500, 'bandpass'); },
     lucky: t => { hiss(sfx, t, .12, .2, 700, 'lowpass'); [76, 83, 88, 95].forEach((m, i) => osc(sfx, 'sine', hz(m), t + .05 + i * .06, .4, .24)); },      // bump... ting-a-ling
     twirl: t => { osc(sfx, 'triangle', 480, t, .2, .2, 1150); hiss(sfx, t, .24, .12, 2600, 'bandpass'); },

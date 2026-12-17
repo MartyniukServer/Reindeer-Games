@@ -38,6 +38,15 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - `chase: { from, to }` = giant snowball behind him, drawn only. It falls into the first gap after `from`, so there must be one.
 - A yeti's throw must start close enough to be seen: keep the thing he throws within about 2.3 beats of him.
 
+### Blizzard Blitz (level 8)
+- `slopes` in a level file tilts the picture only: `lean()` in `render.js` turns everything in front of the backdrop around the player's feet. **The rules stay flat**, so a slope never changes what is possible. Anything that fills the screen inside that turn must reach 200 px past both sides; things hanging from the sky use `skyAt(x)`.
+- Faster downhill = ordinary `speed` events (1.2), drawn as ski flags because of `flags: true`. Between them use `quick(n, ...)` in the level file instead of `jump(n, ...)`.
+- `racer` (move `race`) comes from BEHIND at twice the player's speed. The red "!" (`warning()`) is not a hint and shows on every speed: without it nobody could know. Keep other obstacles 2 beats away from where you meet. Past that point he hops over obstacles, which is only drawn.
+- `gust(b, w, push)` = wind while flying, added to lift and fall. 620 works both ways.
+- `digger` = the snowman's drawings behind a heap of snow. In the rules he is full size all the time.
+- `chase` with `avalanche: true` = wall of snow behind him, drawn only. It ends at `to`, which must be the start of a gap. Rope bridges after `from` are torn away behind him.
+- `icefall` = `drop` like the icicles, but it hangs from the clouds and lands as a heap.
+
 ### A skill for every reindeer
 - `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
 - **The rule: a quick tap does exactly the same for everybody, and a skill only adds something on top.** So one set of levels fits all. Keep to it with any new skill, and run `tests/skills.js`.
@@ -61,7 +70,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -84,7 +93,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

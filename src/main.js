@@ -159,7 +159,7 @@
 
   function handle(ev) {
     View.happened(ev, s);
-    if (ev.e === 'star') Sound.play('star', starRun++); else if (ev.twirl) Sound.play('twirl'); else if (['lucky', 'jump', 'land', 'gift', 'portal', 'crash', 'bounce', 'crack', 'chase'].includes(ev.e)) Sound.play(ev.e); else if (ev.e === 'bonk') Sound.play('bonk', ev.n); else if (ev.e === 'speed') Sound.play(ev.up ? 'faster' : 'slower');
+    if (ev.e === 'star') Sound.play('star', starRun++); else if (ev.twirl) Sound.play('twirl'); else if (['lucky', 'jump', 'land', 'gift', 'portal', 'crash', 'bounce', 'crack', 'chase', 'racer', 'gust'].includes(ev.e)) Sound.play(ev.e); else if (ev.e === 'bonk') Sound.play('bonk', ev.n); else if (ev.e === 'speed') Sound.play(ev.up ? 'faster' : 'slower');
     if (ev.e === 'land') starRun = 0;
     if (ev.e === 'checkpoint' && practice && ev.i > 0) { checkpoint = Sim.copy(s); Sound.play('check'); }
     if (ev.e === 'crash') { if (ev.by === 'lake') Sound.play('splash'); crashed(); }
