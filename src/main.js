@@ -95,7 +95,7 @@
   }
 
   /** Pick your reindeer. The choice is remembered on this device. */
-  const portrait = id => `assets/game/stitched/${id}/portrait.webp?v=2`;
+  const portrait = id => `assets/game/bordered/${id}/portrait.webp?v=1`;
   function badge() { $('whoPic').src = portrait(save.hero); $('whoName').textContent = View.HEROES[save.hero].name; }
   function heroes(back) {
     const box = $('herd'); box.textContent = '';
@@ -148,10 +148,10 @@
 
   function handle(ev) {
     View.happened(ev, s);
-    if (ev.e === 'star') Sound.play('star', starRun++); else if (['jump', 'land', 'gift', 'portal', 'crash', 'bounce'].includes(ev.e)) Sound.play(ev.e); else if (ev.e === 'bonk') Sound.play('bonk', ev.n); else if (ev.e === 'speed') Sound.play(ev.up ? 'faster' : 'slower');
+    if (ev.e === 'star') Sound.play('star', starRun++); else if (['jump', 'land', 'gift', 'portal', 'crash', 'bounce', 'crack', 'chase'].includes(ev.e)) Sound.play(ev.e); else if (ev.e === 'bonk') Sound.play('bonk', ev.n); else if (ev.e === 'speed') Sound.play(ev.up ? 'faster' : 'slower');
     if (ev.e === 'land') starRun = 0;
     if (ev.e === 'checkpoint' && practice && ev.i > 0) { checkpoint = Sim.copy(s); Sound.play('check'); }
-    if (ev.e === 'crash') crashed();
+    if (ev.e === 'crash') { if (ev.by === 'lake') Sound.play('splash'); crashed(); }
     if (ev.e === 'win') finished();
   }
 
@@ -174,7 +174,7 @@
       Sound.pump();
     }
     if (state === 'crash' && clock - endedAt > 1.5 / pace.k) restart();
-    if (state !== 'loading' && state !== 'title') View.frame(L, s, state === 'play' ? acc : 0, clock, state === 'paused' ? 0 : dt, { practice, debug: DEBUG });
+    if (state !== 'loading' && state !== 'title') View.frame(L, s, state === 'play' ? acc : 0, clock, state === 'paused' ? 0 : dt, { practice, debug: DEBUG, hints: save.pace === 'easy' });
   }
 
   // ---- input: anywhere on the screen, or Space / Up

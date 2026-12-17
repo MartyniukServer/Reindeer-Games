@@ -31,24 +31,32 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - Everything is blue on blue here, so dangers get a wider orange rim (`polish`) and the scenery a dark violet tint.
 - `LOOK` in `render.js`: enemies that share drawings (hopper = crystal, bigfoot = yeti).
 
+### Thin Ice (level 7)
+- `water: true` in a level file = every gap is open water: falling in is a splash (`by: 'lake'`, depth `C.LAKE`), drawn in two layers by `water()` (dark lake behind, see-through layer in front of everything).
+- `thin` (sheet of ice) is solid in the rules; cracking, breaking and sinking are only drawn (`thinIce`). `floe` really moves: `Sim.surface(p, x)` gives its height, it sinks `sink` px while he crosses it, and he rides it down. Always use `surface`, never `p.y`, for where a platform is. Anything standing on a `thin` sheet sinks with it (`h.on`).
+- `chase: { from, to }` = giant snowball behind him, drawn only. It falls into the first gap after `from`, so there must be one.
+- A yeti's throw must start close enough to be seen: keep the thing he throws within about 2.3 beats of him.
+
 ### Three speeds
 - `PACES` in `src/main.js`: Easy 1, Fast 1.25, Turbo 1.5. The number multiplies time itself (`acc += dt * pace.k`), so the course and the jumps stay identical and only tap windows shrink. The music follows.
 - Turbo builds the level with its `extra` list too: `Sim.build(def, true)`. Extras need 1.5 beats of room on both sides (jump to jump) and only pictures from that level's pack.
 - Records: Easy under the level id (as before the speeds existed), others under `id@fast`, `id@turbo`. The chosen speed is remembered (`save.pace`).
+- Hint signs are only shown on Easy (the owner asked for this).
 - Music: Easy = `pump`, Fast and Turbo = `rave` in `src/audio.js` (kick on every beat, the rest dips on each kick, chord stabs on Fast, quick notes on Turbo, two quiet bars when a `musicbox` part starts). Deep tunes are played an octave higher there, or the bass hides them.
 
 ### Bouncy gumdrops, speed arches, foreground
 - `pad` throws the player up by itself (2 beats in the air). `speed` changes `s.speed`; music follows the player's x, so it speeds up too. `Sim.placeAt(L, x)` gives a correct player anywhere in a level (used by `?seek=` and tests).
-- Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: warm = danger, gold = good). The reindeer have a border of white stitches that is part of the picture: `tools/build_stitches.py` sews it on and writes `assets/game/stitched`, which is what the game loads. `assets/game/rudolph` and `heroes` are its input; run it again (old folder moved away first) after changing a reindeer. Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
+- Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: warm = danger, gold = good). The reindeer have a plain off-white border that is part of the picture (the owner chose this over white stitches): `tools/build_borders.py` adds it and writes `assets/game/bordered`, which is what the game loads. `assets/game/rudolph` and `heroes` are its input; run it again (old folder moved away first), and then `tools/build_gallop.py`, after changing a reindeer. Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files the game loads, about 4 MB).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
 - Pictures in `assets/game` are stored at 2x; draw at half their pixel size.
 - Rudolph run/fly frames share one 330x250 canvas with the head locked in place, so swapping frames never jitters.
+- Running: 30 drawings per stride for each reindeer (`bordered/<name>/gallop-<n>`), made by `tools/build_gallop.py` from the original 7 or 8: the body is melted from one drawing to the next, the legs are bent along curves measured by hand (`RUNS`). `leap` in `HEROES` = the moment of the stride when he is stretched out; the body rocks with it. To redo one reindeer, move its gallop files away and run the tool again.
 - Rims and shadows are added in `render.js` (`outline`), not in the files.
 
 ## Testing helpers
@@ -61,10 +69,11 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Always let the robot run a level to the very end in a browser after touching `render.js`: an error in the victory dance freezes the game at the finish, and the Node tests cannot see that (it went live once, 2026-12-17).
 - Browsers pause animation in hidden tabs, so use `__game.skip` for automated checks.
 - Source sheets 16, 17 and 42 were not cut (duplicates / cream-paper reference sheets). Sheets 10, 11, 38, 45, 46, 47, 48 are mock-ups; 46 is the title screen.
-- Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo. Keep it that way: the players are children.
+- Jump height and running speed (`C.JUMP`, `C.SPEED`) fit every level exactly. Measured 2026-12-17: 28% weaker jumps make all 7 levels impossible, 10% weaker cuts the tap windows by a third or more, 10% higher or 10% faster can still be finished. After any change there, run the whole `solve.js`.
+- Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, three speeds, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, three speeds, jumping on enemies, five reindeer, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

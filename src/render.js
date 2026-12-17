@@ -49,19 +49,26 @@
       ...from('effects', 'gust-1', 'gust-2', 'shard-1', 'shard-2'), ...seq('enemies/bat-fly', 7), ...seq('enemies/bat-dive', 7), ...seq('enemies/crystal-walk', 7), ...seq('enemies/yeti-walk', 8), ...seq('enemies/yeti-idle', 2), ...seq('enemies/yeti-wind', 2), ...seq('enemies/yeti-laugh', 2),
       ...from('enemies', 'bat-laugh', 'bat-shout', 'crystal-push', 'crystal-up', 'crystal-top', 'crystal-land', 'crystal-rest', 'crystal-sit', 'crystal-dizzy', 'yeti-throw', 'yeti-shock'),
     ],
+    'thin-ice': [
+      ...from('backgrounds', 'frozen-lake', 'lake-ice'), ...from('terrain', 'lake-left', 'lake-mid', 'lake-right', 'shore-left', 'shore-mid', 'shore-right'), ...seq('terrain/floe', 3), ...[1, 2, 3].flatMap(n => seq('terrain/thin-' + n, 3)),
+      ...from('hazards', 'cube', 'lake-rock', 'lake-crystal', 'ice-teeth', 'snowroll', 'slidecube', 'berg', 'skyfloe'), ...seq('effects/splash', 7), ...seq('effects/ripple', 7), ...seq('effects/crack', 7), ...seq('effects/shatter', 7), 'effects/gust-1', 'effects/gust-2',
+      ...from('scenery', 'fishhut-1', 'fishhut-2', 'tackle', 'lantern-post', 'ice-arch', 'ice-peaks', 'ice-peaks-2', 'boulder-1', 'boulder-2', 'boulder-3', 'reeds-1', 'reeds-2', 'reeds-3', 'berries-1', 'berries-2', 'island'),
+      ...seq('enemies/pingu-walk', 10), ...seq('enemies/pingu-laugh', 2), ...from('enemies', 'pingu-squat', 'pingu-up', 'pingu-glide', 'pingu-down', 'pingu-land', 'pingu-rest', 'slider-rest', 'slider-happy', ...[2, 3, 4, 5, 6].map(n => 'slider-slide-' + n)),
+      ...from('enemies', 'seal-hole', 'seal-low', 'seal-peek', 'seal-up-1', 'seal-up-2', 'seal-up-3', 'seal-laugh', 'seal-dive'), ...seq('enemies/pusher-idle', 2), ...seq('enemies/pusher-push', 3), ...seq('enemies/pusher-laugh', 3), 'enemies/pusher-shock', 'enemies/pusher-dizzy',
+    ],
   };
 
   /*
-   * The reindeer you can play as. run = the drawings in the order of a real gallop. air = which drawing to show
-   * up to which falling speed. All run, jump and fly drawings share one size with the head in the same place.
+   * The reindeer you can play as. gallop = one stride in 30 drawings (tools/build_gallop.py), leap = the moment in it when he is stretched
+   * out (0 to 1). air = which drawing to show up to which falling speed. All run, jump and fly drawings share one size with the head in the same place.
    */
   const AIR = [[-450, 'jump-1'], [-150, 'jump-2'], [180, 'jump-3'], [480, 'jump-4'], [1e9, 'jump-5']];
   const HEROES = {
-    rudolph: { name: 'Rudolph', dir: 'stitched/rudolph/', count: { run: 8, fly: 8, crash: 8, victory: 7 }, run: [4, 8, 7, 6, 2, 3, 5], air: [[-250, 'run-4'], [260, 'run-5'], [560, 'run-7'], [1e9, 'run-8']], fly: { climb: [2], up: [7], level: [3, 4, 5], down: [6] }, dizzy: [7, 8] },
-    comet:   { name: 'Comet', head: 30, tall: 66,   dir: 'stitched/comet/',   count: { run: 8, jump: 5, fly: 8, crash: 7, victory: 4 }, run: [5, 8, 3, 4, 6, 1, 2, 7], air: AIR, fly: { climb: [6], up: [6], level: [2, 3, 4, 7], down: [8, 5] } },
-    prancer: { name: 'Prancer', head: 30, tall: 66, dir: 'stitched/prancer/', count: { run: 8, jump: 5, fly: 8, crash: 6, victory: 6 }, run: [6, 1, 7, 8, 2, 3, 4, 5], air: AIR, fly: { climb: [1], up: [2], level: [3, 4, 5, 6], down: [7, 8] } },
-    dancer:  { name: 'Dancer', head: 30, tall: 66,  dir: 'stitched/dancer/',  count: { run: 7, jump: 5, fly: 7, crash: 5, victory: 5 }, run: [6, 3, 4, 2, 5, 1, 7], air: AIR, fly: { climb: [1], up: [1], level: [2, 3, 4, 5, 6], down: [7] } },
-    cupid:   { name: 'Cupid', head: 30, tall: 66,   dir: 'stitched/cupid/',   count: { run: 8, jump: 5, fly: 10, crash: 6, victory: 6 }, run: [6, 7, 2, 3, 4, 5, 1, 8], air: AIR, fly: { climb: [6, 7], up: [8], level: [1, 2, 3, 4, 5], down: [9, 10] } },
+    rudolph: { name: 'Rudolph', dir: 'bordered/rudolph/', count: { gallop: 30, run: 8, fly: 8, crash: 8, victory: 7 }, leap: 0, air: [[-250, 'run-4'], [260, 'run-5'], [560, 'run-7'], [1e9, 'run-8']], fly: { climb: [2], up: [7], level: [3, 4, 5], down: [6] }, dizzy: [7, 8] },
+    comet:   { name: 'Comet', head: 30, tall: 66,   dir: 'bordered/comet/',   count: { gallop: 30, jump: 5, fly: 8, crash: 7, victory: 4 }, leap: .5, air: AIR, fly: { climb: [6], up: [6], level: [2, 3, 4, 7], down: [8, 5] } },
+    prancer: { name: 'Prancer', head: 30, tall: 66, dir: 'bordered/prancer/', count: { gallop: 30, jump: 5, fly: 8, crash: 6, victory: 6 }, leap: .6, air: AIR, fly: { climb: [1], up: [2], level: [3, 4, 5, 6], down: [7, 8] } },
+    dancer:  { name: 'Dancer', head: 30, tall: 66,  dir: 'bordered/dancer/',  count: { gallop: 30, jump: 5, fly: 7, crash: 5, victory: 5 }, leap: .42, air: AIR, fly: { climb: [1], up: [1], level: [2, 3, 4, 5, 6], down: [7] } },
+    cupid:   { name: 'Cupid', head: 30, tall: 66,   dir: 'bordered/cupid/',   count: { gallop: 30, jump: 5, fly: 10, crash: 6, victory: 6 }, leap: .58, air: AIR, fly: { climb: [6, 7], up: [8], level: [1, 2, 3, 4, 5], down: [9, 10] } },
   };
   let hero = HEROES.rudolph;
   const drawings = h => Object.entries(h.count).flatMap(([move, n]) => seq(h.dir + move, n));
@@ -104,7 +111,7 @@
   }
   /**
    * Cut out like a sticker, so it stands clear of any background: a soft shadow, then a light rim, then (dangers only) a dark edge.
-   * rim: warm for dangers, gold for things that are good to touch. The player has white stitching instead (tools/build_stitches.py).
+   * rim: warm for dangers, gold for things that are good to touch. The player has an off-white rim that is part of his pictures (tools/build_borders.py).
    */
   function outline(im, rim, dark = 5, light = 3) {
     if (!im) return null;
@@ -114,7 +121,7 @@
     g.shadowColor = 'transparent'; if (dark) g.drawImage(ring(dark, '#2a0714'), 0, 0); g.drawImage(im, P, P);
     return { c, kx: P / im.width, ky: P / im.height };
   }
-  /** Reindeer pictures come with PAD pixels of stitched border on every side already: only the shadow is added here. */
+  /** Reindeer pictures come with PAD pixels of border on every side already: only the shadow is added here. */
   const PAD = 26;
   function shadow(im) {
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
@@ -161,12 +168,13 @@
   /** Work out once per level where things stand, and build its tall chimneys. Call after its pictures are loaded. */
   function ready(L, who) {
     hero = HEROES[who] || HEROES.rudolph; mix = {};
-    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge || p.ice) && p.x0 <= x && p.x1 >= x).map(p => p.y));
+    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge || p.ice || p.floe) && p.x0 <= x && p.x1 >= x).map(p => p.y));
     for (const p of L.portals) p.base = top(p.x);
     L.signs = L.checkpoints.map(top);
     L.skins = L.ground.map(([a]) => SCENES[sceneAt(L, Math.max(0, a / C.BEAT_PX))].ground);
     let k = 0;
     for (const h of L.hazards) {
+      h.on = L.platforms.find(q => q.thin && h.x > q.x0 && h.x < q.x1 && h.y0 === q.y);          // goes down together with the ice it stands on
       if (h.t.startsWith('ornament')) h.pic = 'town/ornament-' + (1 + k++ % 4);
       else if (h.t === 'pine') h.pic = 'scenery/pine-' + [1, 3, 4][k++ % 3];
       else if (h.t === 'stack' && !h.pic) { const c = chimney(h.w - 16, h.h - 14, true); h.art = c; h.pic = 'stack' + h.x; edge[h.pic] = outline(c); }
@@ -180,7 +188,7 @@
   const warm = new Set(), far = {}, NAVY = '#101f4d';
   const TINT = {
     mountains: ['#14245a', .34, true], hills: ['#16306b', .42], forest: [NAVY, .40], 'mountains-near': ['#3a1c5e', .40], 'town-far': ['#2a1a56', .22], 'town-near': ['#1c1448', .34],
-    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46],
+    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46], 'frozen-lake': ['#241560', .40], 'lake-ice': ['#16104e', .42],
   };
   /** Get a freshly loaded picture ready for its job: scenery gets darker, dangers get their edge. */
   function polish(name, im) {
@@ -190,16 +198,16 @@
     else if (dir === 'scenery') far[name] = tint(im, NAVY, /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
     if (dir === 'scenery') far[name] = soften(far[name], 3.2);
     if (dir === 'backgrounds') far[n] = soften(TINT[n] ? tint(im, ...TINT[n]) : im, /^(sky|aurora)/.test(n) ? 1.8 : 4);
-    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal-|stalag/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice: the warm rim is a little wider there
+    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal|stalag|cube|snowroll|berg|floe|lake-|pingu|seal|slider|pusher/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice: the warm rim is a little wider there
     if (/^objects.gumdrop/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
-    if (dir === 'stitched') edge[name] = shadow(im);
+    if (dir === 'bordered') edge[name] = shadow(im);
     if (dir === 'items') edge[name] = outline(im, '#4a1440', 0, 4);
   }
 
   // Repeatable randomness: the scenery is the same on every attempt
   const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' };
+  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' }, LAKE = { lake: 1, ground: 'lake' };
   const SCENES = {
     forest:    { ...NIGHT, forest: 1, props: ['pine-1', 'pine-2', 'pine-3', 'pine-4', 'rock', 'pine-1'] },
     mountains: { ...NIGHT, aurora: .25, props: ['pine-4', 'rock', 'igloo', 'pine-2', 'rock'] },
@@ -229,6 +237,13 @@
     windcave:  { ...CAVE, aqua: 1, wind: 1, hang: 1, props: [] },
     icehall:   { ...CAVE, aqua: .5, props: ['pillar-1', 'glow', 'pillar-2', 'ruin', 'pillar-1', 'cave-arch'] },
     yetiden:   { ...CAVE, violet: 1, hang: 1, props: ['cave-arch', 'stack-2', 'glow', 'stalagmites', 'crystal-rock', 'ruin'] },
+    // Level 7, on the frozen lake from sunset to night. ground 'shore' = snow and fir trees, 'lake' = ice
+    lakeshore: { ...LAKE, ground: 'shore', props: ['fishhut-1', 'reeds-1', 'lantern-post', 'boulder-1', 'berries-1', 'tackle', 'reeds-3'] },
+    openlake:  { ...LAKE, props: ['ice-peaks', 'reeds-2', 'boulder-2', 'island', 'ice-peaks-2', 'reeds-1'] },
+    lakesky:   { ...LAKE, late: .18, wind: 1, props: [] },
+    fishtown:  { ...LAKE, ground: 'shore', late: .34, lamps: 1, props: ['fishhut-2', 'berries-2', 'tackle', 'fishhut-1', 'lantern-post', 'boulder-3'] },
+    moonlake:  { ...LAKE, late: .5, violet: .5, props: ['ice-arch', 'boulder-2', 'ice-peaks', 'reeds-2', 'ice-peaks-2'] },
+    lakeparty: { ...LAKE, ground: 'shore', late: .42, lamps: 1, props: ['fishhut-1', 'ice-arch', 'fishhut-2', 'lantern-post', 'berries-1'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
     frosthills: { ...FROST, fair: 1, clouds: 1, props: ['bush-2', 'pine-3', 'fence-1', 'pine-4', 'bush-1'] },
@@ -236,7 +251,7 @@
     treetops:   { ...FROST, fair: 1, aurora: 1, wind: 1, props: [] },
     grove:      { ...FROST, fair: 1, aurora: .7, lamps: 1, props: ['tree-1', 'bush-1', 'tree-2', 'hut', 'tree-3', 'bush-3'] },
   };
-  const SIZE = { glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
+  const SIZE = { 'fishhut-1': 140, 'fishhut-2': 136, tackle: 92, 'lantern-post': 122, 'ice-arch': 150, 'ice-peaks': 170, 'ice-peaks-2': 160, 'boulder-1': 78, 'boulder-2': 84, 'boulder-3': 80, 'reeds-1': 88, 'reeds-2': 76, 'reeds-3': 92, 'berries-1': 92, 'berries-2': 78, island: 84, glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
   let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {};
@@ -282,7 +297,11 @@
     }
     if (ev.e === 'speed') for (let i = 0; i < 14; i++) spark({ im: i % 2 ? 'items/star' : 'effects/yarn', x: s.x, y: s.y - 50, vx: Math.cos(i * .45) * 320 + 260, vy: Math.sin(i * .45) * 320, size: 22, life: .6, vr: 5 });
     if (ev.e === 'portal') for (let i = 0; i < 16; i++) spark({ im: i % 2 ? 'effects/flake-1' : 'effects/flake-2', x: s.x, y: s.y - 50, vx: Math.cos(i * .39) * 300 + 160, vy: Math.sin(i * .39) * 300, size: 24, life: .6, vr: 5 });
-    if (ev.e === 'crash') {
+    if (ev.e === 'crash' && ev.by === 'lake') {
+      spark({ seq: 'splash', n: 7, x: s.x, y: G - 22, size: 230, life: .62 });
+      for (let i = 0; i < 12; i++) spark({ im: 'effects/shatter-7', x: s.x, y: G + 10, vx: (rnd(i + 3) - .5) * 460, vy: -220 - rnd(i + 9) * 380, g: 1300, size: 40, life: 1, vr: 4 });
+      crashAt = now; foe = -1; shake = reduced ? 0 : .6;
+    } else if (ev.e === 'crash') {
       crashAt = now; foe = ev.enemy === undefined ? -1 : ev.enemy; shake = reduced ? 0 : 1;
       spark({ seq: 'burst', n: 8, x: s.x + 34, y: s.y - 46, size: 190, life: .5 });
       for (let i = 0; i < 12; i++) spark({ im: i % 3 ? 'effects/yarn' : 'effects/flake-2', x: s.x, y: s.y - 46, vx: (rnd(i + 3) - .35) * 620, vy: -120 - rnd(i + 9) * 460, g: 1300, size: 34, life: 1.1, vr: 9 * (rnd(i) - .5) });
@@ -292,13 +311,13 @@
 
   function sceneAt(L, b) { let cur = L.def.scenes[0]; for (const s of L.def.scenes) if (b >= s.b) cur = s; return cur.name; }
 
-  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
+  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'lake', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
   function background(L, cam, time, dt, beat) {
     const b = (cam + W * .5) / C.BEAT_PX, sc = SCENES[sceneAt(L, b)];
     for (const k of LAYERS) { const want = sc[k] || 0; mix[k] = mix[k] === undefined ? want : Math.abs(want - mix[k]) < .01 ? want : mix[k] + (want - mix[k]) * Math.min(1, dt * 1.6); }
     const fade = (k, draw) => { if (mix[k] > .02) { g.globalAlpha = mix[k]; draw(); g.globalAlpha = 1; } };
     g.fillStyle = '#0d2350'; g.fillRect(0, 0, W, H);
-    if (mix.dusk < .98 && mix.cave < .98) strip(far.sky, .02, cam, 0, 340);
+    if (mix.dusk < .98 && mix.cave < .98 && mix.lake < .98) strip(far.sky, .02, cam, 0, 340);
     fade('dusk', () => strip(far['sky-dusk'], .02, cam, 0, 400));
     fade('day', () => strip(far['sky-day'], .02, cam, 0, 400));
     fade('aurora', () => strip(far.aurora, .035, cam + time * 60, 0, 300));
@@ -322,6 +341,7 @@
     fade('fair', () => strip(far.fairisle, .22, cam, G - 184, 206));
     fade('woods', () => strip(far.woods, .36, cam, G - 196, 218));
     fade('cave', () => strip(far['ice-cave'], .18, cam, 20, G));
+    fade('lake', () => strip(far['frozen-lake'], .16, cam, -14, G + 34));                      // sky, mountains and ice in one painting
     if (mix.hang > .02) {                                                // rocks and icicles far up on the ceiling, a little nearer than the cave wall
       const gap = 260, left = cam * .34; g.globalAlpha = mix.hang;
       for (let i = Math.floor((left - 300) / gap); i * gap < left + W + 300; i++) { const im = far['scenery/hang-' + (1 + Math.floor(rnd(i + 70) * 4))]; if (!im) continue; const h = 120 + rnd(i + 5) * 60, w = h * im.width / im.height; put(im, i * gap - left - w / 2 + rnd(i + 8) * 60, 34, w, h); }
@@ -331,6 +351,7 @@
     const deep = g.createLinearGradient(0, G - 12, 0, G + 40); deep.addColorStop(0, 'rgba(9,20,52,0)'); deep.addColorStop(1, '#091434'); g.fillStyle = deep; g.fillRect(0, G - 12, W, H);
     if (mix.canyon > .02) { const syrup = g.createLinearGradient(0, G - 12, 0, G + 50); syrup.addColorStop(0, 'rgba(74,12,62,0)'); syrup.addColorStop(1, '#3d0a36'); fade('canyon', () => { g.fillStyle = syrup; g.fillRect(0, G - 12, W, H); }); }
     if (mix.cave > .02) { const lake = g.createLinearGradient(0, G - 12, 0, H); lake.addColorStop(0, 'rgba(8,40,96,0)'); lake.addColorStop(.35, '#0a3f86'); lake.addColorStop(1, '#04163f'); fade('cave', () => { g.fillStyle = lake; g.fillRect(0, G - 12, W, H); }); }
+    fade('lake', () => strip(far['lake-ice'], .5, cam, G - 46, 66));
     fade('townNear', () => strip(far['town-near'], .42, cam, G - 142, 150));
     if (mix.lamps > .02) {                                              // lamp posts joined by strings of lights
       const P = .55, step = 300, left = cam * P, lamp = far['scenery/lamp']; g.globalAlpha = mix.lamps;
@@ -341,7 +362,7 @@
       g.globalAlpha = 1;
     }
     if (mix.wind > .02) for (let i = 0; i < 4; i++) {                   // gusts blowing past high above the trees
-      const im = img[(mix.cave > .5 ? 'effects/gust-' : 'effects/wind-') + (1 + i % 2)], span = W + 460, x = span - (cam * .3 + time * (150 + i * 35) + i * 370) % span - 230; if (!im) continue;
+      const im = img[(mix.cave > .5 || mix.lake > .5 ? 'effects/gust-' : 'effects/wind-') + (1 + i % 2)], span = W + 460, x = span - (cam * .3 + time * (150 + i * 35) + i * 370) % span - 230; if (!im) continue;
       g.globalAlpha = mix.wind * .4; g.save(); g.translate(x, 110 + (i * 83) % 250); g.scale(-1, 1); put(im, -85, -36, 170, 170 * im.height / im.width); g.restore(); g.globalAlpha = 1;
     }
     // Trees and houses, half speed
@@ -349,7 +370,7 @@
     for (let i = Math.floor((left - 220) / gap); i * gap < left + W + 220; i++) {
       const worldB = (i * gap / P + W * .3) / C.BEAT_PX; if (worldB < 0) continue;
       const list = SCENES[sceneAt(L, worldB)].props; if (!list.length) continue;
-      const n = list[mix.cave > .5 ? i % list.length : Math.floor(rnd(i) * list.length)], im = far['scenery/' + n];
+      const n = list[mix.cave > .5 || mix.lake > .5 ? i % list.length : Math.floor(rnd(i) * list.length)], im = far['scenery/' + n];
       if (!im) continue;
       const h = SIZE[n] * (.88 + rnd(i + 50) * .24), w = h * im.width / im.height;
       const x = i * gap + (rnd(i + 20) - .5) * 80 - left - w / 2; put(im, x, G + 8 - h, w, h);
@@ -398,14 +419,20 @@
   }
 
   /** The drawing for an enemy that has just been landed on, and the one for an enemy that has just stopped the player. */
-  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh' };
-  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4' };
-  const LOOK = { thrower: 'elf', hopper: 'crystal', bigfoot: 'yeti' }, look = m => `enemies/${LOOK[m.t] || m.t}-`;      // enemies that share their drawings with another one
+  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh', pingu: 'land', waddler: 'land', slider: 'happy', pusher: 'dizzy' };
+  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4', seal: 'laugh', slider: 'happy' };
+  const LOOK = { waddler: 'pingu', thrower: 'elf', hopper: 'crystal', bigfoot: 'yeti' }, look = m => `enemies/${LOOK[m.t] || m.t}-`;      // enemies that share their drawings with another one
   const BALL = { ball: 'snowball-thrown' };
-  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7 }, HOP = { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' };          // walking drawings (the rest have 8), and the frosted gumdrop's three poses
+  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7, waddler: 10 };            // walking drawings (the rest have 8)
+  const HOP = { frosted: { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' }, pingu: { push: 'squat', up: 'up', top: 'glide', land: 'down', rest: 'land', sit: 'rest' } };      // hoppers with their own set of drawings
+  const SEAL = { shut: 'hole', peek: 'low', hat: 'peek', scared: 'laugh' };                   // the pop-up crate's poses, done by a seal
 
   /** Landed on: squashed flat for a moment, then he tumbles off the screen. */
   function flattened(m, t, cam) {
+    if (m.t === 'seal') {                                                // he has the best trick: ducks under, and only a splash is left
+      const x = m.x - cam, n = t < .16 ? 'dive' : 'hole', d = img['effects/splash-' + (1 + Math.floor((t - .12) / .5 * 7))]; if (x < -200) return;
+      bold('enemies/seal-' + n, x - m.w / 2, m.y + 5 - m.h, m.w, m.h); if (d && t > .12) put(d, x - 62, m.y - 112, 124, 92); return;
+    }
     const at = Sim.enemyAt(m, m.bonkedAt), x = at.x - cam, name = look(m) + (FLAT[m.t] || 'walk-1'); if (x < -200 || t > 1.6) return;
     const squash = t < .2, k = Math.max(0, t - .2), y = at.y + 5 - 330 * k + 1150 * k * k; if (y > H + 160) return;
     g.save(); g.translate(x + k * 130, y); if (!squash) { g.translate(0, -m.h * .3); g.rotate(k * 7); g.translate(0, m.h * .3); }
@@ -422,6 +449,15 @@
       const top = at.y - m.h + 8; g.strokeStyle = '#2a0714'; g.lineWidth = 7; g.beginPath(); g.moveTo(m.x - cam, -20); g.lineTo(x, top); g.stroke(); g.strokeStyle = '#e0a63c'; g.lineWidth = 4; g.setLineDash([8, 3]); g.stroke(); g.setLineDash([]);
       g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
     }
+    if (m.move === 'roll') {                                            // rolls along in a spray of snow
+      const z = m.w * at.k, d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; g.globalAlpha = .22; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, at.y + 3, z * .42, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+      if (d && !s.dead) { g.globalAlpha = .85; put(d, x + z * .2, at.y - z * .5, z * .75, z * .75 * d.height / d.width); g.globalAlpha = 1; }
+      g.save(); g.translate(x, at.y + 4 - z * .46); g.rotate(-at.step / (z * .46)); bold('hazards/snowroll', -z / 2, -z * .46, z, z * .923); g.restore(); return;
+    }
+    if (m.slides) {                                                     // an ice cube: never turns, only leaves a little snow behind
+      const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d && !s.dead) { g.globalAlpha = .7; put(d, x + 22, at.y - 28, 44, 44 * d.height / d.width); g.globalAlpha = 1; }
+      bold('hazards/slidecube', x - m.w / 2, at.y + 5 - m.h, m.w, m.h); return;
+    }
     if (m.move === 'ball') {
       g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); bold('hazards/' + (BALL[m.t] || m.t), -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
     }
@@ -430,7 +466,12 @@
     if (m.move === 'walk') {
       const n = STEPS[m.t] || 8, gone = at.step * 4 * m.range / m.every * (n === 8 ? .8 : 1), turning = Math.abs(at.x - m.x) > m.range * .94;
       pose = turning && m.t === 'walker' ? 'stand' : 'walk-' + (1 + Math.floor(gone / 11) % n);
-    } else if (m.move === 'pop') pose = at.pose === 'up' ? 'up-' + (1 + Math.floor(beat * 2) % 2) : at.pose;
+    } else if (m.t === 'seal') pose = at.pose === 'up' ? 'up-' + (1 + Math.floor(beat * 2) % 3) : SEAL[at.pose];
+    else if (m.move === 'pop') pose = at.pose === 'up' ? 'up-' + (1 + Math.floor(beat * 2) % 2) : at.pose;
+    else if (m.t === 'slider') {                                        // the seal on its belly
+      pose = at.pose === 'slide' ? 'slide-' + (2 + Math.floor(at.step / 34) % 5) : at.pose === 'crouch' ? 'happy' : 'rest'; tilt = at.pose === 'slide' ? Math.sin(at.step / 40) * .04 : 0;
+      const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d && at.pose === 'slide' && !s.dead) { g.globalAlpha = .8; put(d, x + 44, at.y - 32, 52, 52 * d.height / d.width); g.globalAlpha = 1; }
+    }
     else if (m.t === 'train') { pose = 'roll-' + (1 + Math.floor(time * 8) % 2); bounce = Math.abs(Math.sin(time * 13)) * 2.5; smoke = at.pose === 'slide' ? 1 : .5; }
     else if (m.move === 'slide') {
       pose = at.pose === 'walk' ? 'walk-' + (Math.floor(beat * 2) % 2 ? 1 : 3) : at.pose === 'crouch' ? 'crouch' : 'slide-' + (1 + Math.floor(at.step / 42) % 3);
@@ -443,19 +484,19 @@
     } else if (m.move === 'hop') pose = at.pose === 'air' ? (at.k < .12 ? 'push' : at.k < .36 ? 'up' : at.k < .68 ? 'top' : 'land') : at.k < .2 ? 'rest' : at.k > .78 ? 'push' : 'sit';
     else {
       pose = 'idle-' + (1 + Math.floor(beat) % 2);
-      for (const b of m.balls || []) { const d = p - (b.x - (b.from - b.x) / b.speed); if (d > -200 && d < 120) pose = d < -90 ? 'wind-1' : d < 0 ? 'wind-2' : 'throw'; }
+      for (const b of m.balls || []) { const d = p - (b.x - (b.from - b.x) / b.speed); if (d > -200 && d < 120) pose = m.t === 'pusher' ? (d < 0 ? 'push-' + (1 + Math.floor((d + 200) / 22) % 3) : 'laugh-3') : d < -90 ? 'wind-1' : d < 0 ? 'wind-2' : 'throw'; }
       if (p > m.x - 70) pose = m.t === 'thrower' ? 'idle-2' : 'shock';
     }
     if (hit) {                                                          // snowmen find it funny, small animals see stars
       const jolly = GLAD[m.t] !== 'dizzy'; smoke = 0; pose = GLAD[m.t] || 'laugh-' + (1 + Math.floor(time * 7) % 2); dir = -1;
       if (jolly && m.move !== 'swoop') bounce = Math.abs(Math.sin(time * 11)) * 5; if (m.t === 'frosty') { w = 120; h = 100; }
     }
-    if (m.t === 'frosted' && HOP[pose]) pose = HOP[pose];
+    if (HOP[m.t] && HOP[m.t][pose]) pose = HOP[m.t][pose];
     if (!s.dead || hit) { g.globalAlpha = .2; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, (m.move === 'swoop' ? G : m.y) + 3, w * .34, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
     if (smoke && !s.dead) for (let i = 0; i < 4; i++) {                 // puffs from the train's funnel
       const k = (time * 1.5 + i / 4) % 1, d = img['effects/dust-3'], z = 20 + k * 30; if (d) { g.globalAlpha = (1 - k) * .75 * smoke; put(d, x - 46 + k * 80 - z / 2, at.y - 72 - k * 46 - z / 2, z, z * d.height / d.width); g.globalAlpha = 1; }
     }
-    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); if (tilt && !hit) { g.translate(0, -h / 2); g.rotate(tilt); g.translate(0, h / 2); } bold(look(m) + pose, -w / 2, -h, w, h); g.restore();
+    g.save(); g.translate(x, at.y + 5 - bounce); if (dir > 0) g.scale(-1, 1); if (tilt && !hit) { g.translate(0, -h / 2); g.rotate(tilt); g.translate(0, h / 2); } if (pose.startsWith('push-')) bold(look(m) + pose, -w * .815, -h, w * 1.2, h); else bold(look(m) + pose, -w / 2, -h, w, h); g.restore();      // while he pushes, the picture is wider: the ice cube is in it
   }
 
   /** A fat gold arrowhead: this way! */
@@ -472,6 +513,48 @@
       const im = img['terrain/crack-' + (gone > 34 ? 4 : gone > 0 ? 3 : on ? 2 : 1)], shake = on && gone <= 0 && !reduced ? Math.sin(p * .5) * 1.2 : 0; put(im, x0 - cam - 4 * k + shake, y, 266 * k, 146 * k);
     }
   }
+  /** Open water between two pieces of ground. front = false: the dark lake itself. front = true: a see-through layer over everything that is floating or falling in. */
+  function water(L, cam, time, front) {
+    for (const [a, b] of L.gaps) {
+      const x0 = Math.max(-10, a - cam - 14), x1 = Math.min(W + 10, b - cam + 14), y = G + (front ? 38 : 10); if (x1 < 0 || x0 > W) continue;
+      const wave = x => y + Math.sin((x + cam) * .035 + time * 2.2) * 3 + Math.sin((x + cam) * .013 - time * 1.3) * 3, f = g.createLinearGradient(0, y - 6, 0, H);
+      if (front) { f.addColorStop(0, 'rgba(38,120,190,.55)'); f.addColorStop(1, 'rgba(8,30,90,.90)'); } else { f.addColorStop(0, '#2c7fc0'); f.addColorStop(.3, '#14478f'); f.addColorStop(1, '#071a4a'); }
+      g.beginPath(); g.moveTo(x0, H); for (let x = x0; x < x1; x += 14) g.lineTo(x, wave(x)); g.lineTo(x1, wave(x1)); g.lineTo(x1, H); g.closePath(); g.fillStyle = f; g.fill();
+      g.beginPath(); for (let x = x0; x < x1; x += 14) g.lineTo(x, wave(x)); g.lineTo(x1, wave(x1)); g.strokeStyle = front ? 'rgba(225,248,255,.75)' : 'rgba(160,220,255,.55)'; g.lineWidth = front ? 3 : 2.5; g.stroke();
+    }
+  }
+  /** Something heavy has gone into the lake at x, t seconds ago. */
+  function splash(x, t, size) {
+    if (t < 0 || t > .9) return; const a = img['effects/splash-' + (1 + Math.floor(t / .55 * 7))], r = img['effects/ripple-' + (1 + Math.floor(t / .9 * 7))];
+    if (r) put(r, x - size * .55, G + 38 - size * .28, size * 1.1, size * .56); if (a) put(a, x - size / 2, G + 44 - size * .746, size, size * .746);
+  }
+  /** How far a broken sheet of ice has gone down, and whatever stood on it. */
+  const sunk = (q, p) => { const t = Math.max(0, p - q.x1 - 12) / C.SPEED; return 50 * t + 820 * t * t; };
+  /** One long sheet of ice: cracks when he steps on it, breaks and goes under when he has left. */
+  function thinIce(q, cam, p) {
+    const w = q.x1 - q.x0, n = w < 200 ? 1 : w < 345 ? 2 : 3, on = p > q.x0 - 14, gone = p - q.x1 - 12, t = Math.max(0, gone) / C.SPEED, y = q.y - 11 + sunk(q, p), x = q.x0 - cam - 5;
+    const im = img[`terrain/thin-${n}-${gone > 0 ? 3 : on ? 2 : 1}`], shake = on && gone <= 0 && !reduced ? Math.sin(p * .5) * 1.1 : 0, h = Math.min(132, (w + 10) * (im ? im.height / im.width : .5)); if (y < H + 10) put(im, x + shake, y, w + 10, h);
+    if (on && gone < -20) for (let i = 1; i * 70 < w - 20; i++) {          // little stars of broken ice under his hooves
+      const cx = q.x0 + i * 70, k = p - cx, c = k > 0 && img['effects/crack-' + Math.min(7, 1 + Math.floor(k / 16))]; if (c) put(c, cx - cam - 31 + shake, q.y - 14, 62, 26);
+    }
+    if (gone > 0) { const hit = Math.sqrt(Math.max(0, G + 8 - q.y) / 820) + .08, m = Math.max(1, Math.round(w / 170)); for (let i = 0; i < m; i++) splash(q.x0 + (i + .5) * w / m - cam, t - hit - i * .05, 150); }
+  }
+  /** An ice floe: rocks on the water, goes down while he is on it, and rolls under once he has gone. */
+  function floe(q, cam, p, time) {
+    const w = q.x1 - q.x0, im = img['terrain/floe-' + (w < 235 ? 1 : w < 330 ? 2 : 3)]; if (!im) return;
+    const gone = Math.max(0, p - q.x1 - 12) / C.SPEED, near = Math.min(1, Math.max(0, q.x0 - p) / 260), y = Sim.surface(q, p) - 12 + Math.sin(time * 2 + q.x0) * 4 * near + 420 * gone * gone, h = (w + 16) * im.height / im.width; if (y > H + 10) return;
+    g.save(); g.translate(q.x0 + w / 2 - cam, y + 14); g.rotate(Math.sin(time * 1.4 + q.x0) * .02 * near - gone * .3); put(im, -w / 2 - 8, -14, w + 16, h); g.restore();
+    splash(q.x0 + w / 2 - cam, gone - .12, 170);
+  }
+  /** RUN! A giant snowball comes after him (def.chase). It can never catch him: it is only there to look at, and it ends with a big splash where the ice ends. */
+  function chaser(L, cam, p) {
+    const c = L.def.chase; if (!c) return; const from = c.from * C.BEAT_PX, edge = L.gaps.find(q => q[0] > from)[0], k = p - from; if (k < 0) return;
+    const r = 104, want = p - 520 + 330 * Math.min(1, k / 420) + Math.sin(p / 170) * 10 * Math.min(1, k / 420), over = Math.max(0, want - edge), t = over / C.SPEED, x = want - over * .45, y = G + 6 - r + 620 * t * t; if (t > 1.6) return;
+    const d = img['effects/dust-' + (2 + Math.floor(now * 14) % 5)]; if (d && !t) for (let i = 0; i < 3; i++) put(d, x - cam - 150 + i * 62, G - 62 + (i % 2) * 14, 104, 104 * d.height / d.width);
+    if (y < H + r) { g.save(); g.translate(x - cam, y); g.rotate(x / r); bold('hazards/snowroll', -r, -r * .923, r * 2, r * 1.846); g.restore(); }
+    splash(x - cam, t - .34, 330);
+  }
+
   /** An icicle on the ceiling: trembles, falls, and sticks in the ground in a puff of snow. A dark spot shows where it will land. */
   function icicle(h, x, y, p, time) {
     const k = Sim.fallen(h, p), soon = p - h.x + Sim.LET_GO, w = h.w, tremble = k === 0 && soon > -190 && !reduced ? Math.sin(time * 70) * 2.2 : 0, since = p - h.x + Sim.LET_GO - Sim.FALL;
@@ -487,21 +570,23 @@
   function world(L, s, cam, time, opt, beat, p) {
     const here = p;
     const skinAt = x => SCENES[sceneAt(L, x / C.BEAT_PX)].ground;
+    if (L.def.water) water(L, cam, time, false);
     L.ground.forEach(([a, b], i) => { if (b - cam > -60 && a - cam < W + 60) L.skins[i] === 'houses' ? house(a - cam, b - cam, G, 0, beat, a) : slab(a - cam, b - cam, G, false, L.skins[i]); });
     // Knitted ceiling over the flying section
     const fly = L.portals.find(p => p.mode === 'fly'), run = L.portals.find(p => p.mode === 'run');
     if (L.def.cave) slab(-400 - cam, L.length + 3000 - cam, C.CEILING, true, 'cave');       // under the mountain there is a ceiling all the way
     else if (fly && run) { const a = fly.x + 200 - cam, b = run.x - 120 - cam; if (b > -60 && a < W + 60) {
       const skin = skinAt(fly.x + 640);
-      if (skin !== 'houses') slab(a, b, C.CEILING, true, skin);
-      else for (let x = a, i = 0; x < b; x += 160, i++) if (x > -170 && x < W + 10) lights(x, 52, x + 160, 52, 10, 5, i * 5, beat, 38);     // over the town the ceiling is a string of lights
+      if (skin !== 'houses' && !L.def.water) slab(a, b, C.CEILING, true, skin);
+      else for (let x = a, i = 0; x < b; x += 160, i++) if (x > -170 && x < W + 10) lights(x, 52, x + 160, 52, 10, 5, i * 5, beat, 38);     // over the town and the lake the ceiling is a string of lights
     } }
 
     for (const p of L.platforms) {
-      if (p.x1 < cam - 40 || p.x0 > cam + W + 40) continue;
+      if (p.x1 < cam - (p.ice || p.floe ? 300 : 40) || p.x0 > cam + W + 40) continue;
       if (p.ledge) { slab(p.x0 - cam, p.x1 - cam, p.y, false, 'stripe'); continue; }
       if (p.hill) { slab(p.x0 - cam, p.x1 - cam, p.y, false, skinAt(p.x0), true); continue; }
-      if (p.ice) { cracking(p, cam, here); continue; }
+      if (p.floe) { floe(p, cam, here, time); continue; }
+      if (p.ice) { (p.thin ? thinIce : cracking)(p, cam, here); continue; }
       if (p.plank) { const im = img['terrain/plank'], n = Math.max(1, Math.round((p.x1 - p.x0) / 170)), w = (p.x1 - p.x0) / n; for (let i = 0; i < n; i++) put(im, p.x0 - cam + i * w - 2, p.y - 8, w + 4, 47); continue; }
       if (p.roof) { house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; }
       put(img['terrain/platform-' + p.size], p.x0 - cam, p.y - 9, p.x1 - p.x0, 62);
@@ -527,12 +612,14 @@
     });
     for (const h of L.hazards) {
       if (h.x < cam - 160) continue; if (h.x > cam + W + 160) break;
-      const y = Sim.hazardY(h, p), x = h.x - cam;
+      const y = Sim.hazardY(h, p) + (h.on ? sunk(h.on, p) : 0), x = h.x - cam; if (y > H + 120) continue;
       if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); if (h.pic) { g.scale(1, -1); bold('hazards/' + h.pic, -h.w / 2, -16, h.w, h.h + 18); } else bold('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
       else if (h.drop) icicle(h, x, y, p, time);
       else if (h.t === 'ice-spikes') { const k = Math.max(0, Math.min(.999, (p - h.x + 5.2 * C.BEAT_PX) / (2.6 * C.BEAT_PX))), n = 'hazards/ice-spikes-' + (1 + Math.floor(k * 5)), im = img[n]; if (im) bold(n, x - im.width / 4, y + 7 - im.height / 2, im.width / 2, im.height / 2); }
       else if (h.t === 'stalagmite') bold('hazards/stalagmite', x - h.w / 2, G + 8 - h.h, h.w, h.h);
       else if (h.t === 'stack') bold(h.pic, x - h.art.width / 4, G + 10 - h.art.height / 2, h.art.width / 2, h.art.height / 2);
+      else if (h.t === 'berg') bold('hazards/berg', x - h.w / 2, y - h.h, h.w, h.h);
+      else if (h.t === 'skyfloe') bold('hazards/skyfloe', x - h.w / 2, y - 6, h.w, h.h + 4);
       else if (h.t === 'lolly') bold(h.pink ? 'hazards/lolly-pink' : 'hazards/lolly', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
       else if (h.t === 'clock') bold('hazards/clock', x - h.w / 2, G + 8 - h.h, h.w, h.h + 2);
       else if (h.t === 'pine') { const im = img[h.pic]; if (im) { const w = h.h * im.width / im.height; bold(h.pic, x - w / 2, G + 8 - h.h, w, h.h + 2); } }
@@ -558,7 +645,8 @@
     if (s.dead) {
       const t = now - crashAt, last = hero.count.crash, step = 1 + Math.floor(t * 12), spin = hero.dizzy;
       const n = 'crash-' + (spin && t >= .5 ? spin[Math.floor(t * 5) % 2] : Math.min(spin ? 6 : last, step)), im = pic(n); if (!im) return;
-      const hop = t < .5 ? Math.sin(t / .5 * Math.PI) * 70 : 0, floor = s.y > G + 20 ? G + 26 : s.mode === 'fly' ? Math.min(G, s.y + t * t * 900) : s.y, w = im.width / 2 - PAD, h = im.height / 2 - PAD;
+      const hop = t < .5 ? Math.sin(t / .5 * Math.PI) * 70 : 0, wet = s.L.def.water && s.y > G + 20, floor = wet ? G + 22 + Math.sin(time * 3) * 2 : s.y > G + 20 ? G + 26 : s.mode === 'fly' ? Math.min(G, s.y + t * t * 900) : s.y, w = im.width / 2 - PAD, h = im.height / 2 - PAD;
+      if (wet) for (let i = 0; i < 2; i++) { const k = (t * .8 + i * .5) % 1, r = img['effects/ripple-' + (1 + Math.floor(k * 7))], z = 150 + k * 90; if (r) put(r, px - z / 2, G + 34 - z * .255, z, z * .51); }      // he bobs in the lake, with his head above the water
       bold(hero.dir + n, px - 5 - w / 2, floor + 2 - h - hop, w, h);
       if (!spin && t > .5) for (let i = 0; i < 4; i++) {                // stars going round and round
         const a = time * 4.5 + i * Math.PI / 2, z = 15 + Math.sin(a) * 4; put(img['items/star'], px + hero.head + Math.cos(a) * 34 - z / 2, floor - hero.tall + Math.sin(a) * 9 - z / 2, z, z);
@@ -566,16 +654,18 @@
       return;
     }
     if (s.won) { const n = 'victory-' + (1 + Math.floor(time * 7) % hero.count.victory), im = pic(n), w = im && im.width / 2 - PAD, h = im && im.height / 2 - PAD; if (im) bold(hero.dir + n, px + 1 - w / 2, G + 8 - h, w, h); return; }
-    let n, tilt = 0; const flying = s.mode === 'fly', pick = list => list[Math.floor(time * 8) % list.length];
+    let n, tilt = 0, lift = 0; const flying = s.mode === 'fly', pick = list => list[Math.floor(time * 8) % list.length];
     if (flying) { const f = hero.fly; n = 'fly-' + pick(s.v < -190 ? f.climb : s.v < -90 ? f.up : s.v > 150 ? f.down : f.level); tilt = s.v / 900; }
-    else if (s.grounded) n = 'run-' + hero.run[Math.floor(beat * 1.02 * hero.run.length) % hero.run.length];
+    else if (s.grounded) {                                              // the body rocks along with the stride: nose up before the leap, down after it
+      const k = beat * 1.02 % 1, a = (k - hero.leap) * Math.PI * 2; n = 'gallop-' + (1 + Math.floor(k * hero.count.gallop)); if (!reduced) { lift = 2.2 * (1 + Math.cos(a)); tilt = .032 * Math.sin(a); }
+    }
     else { n = hero.air.find(([v]) => s.v < v)[1]; tilt = Math.max(-.2, Math.min(.16, s.v / 3600)); }
     const im = pic(n); if (!im) { g.fillStyle = '#b51d30'; g.fillRect(px - 25, s.y - 80, 50, 80); return; }
     if (flying || (s.speed > 1 && s.mode === 'run')) { const t = img['effects/trail']; if (t) { g.globalAlpha = .85; g.save(); g.translate(px - 34, s.y - 44); g.rotate(tilt * .6 + .28); put(t, -104, -26 + Math.sin(time * 20) * 2, 118, 60); g.restore(); g.globalAlpha = 1; } }
     let under = null; for (const [a, b] of s.L.ground) if (s.x >= a && s.x <= b) under = G;
-    for (const p of s.L.platforms) if (s.x >= p.x0 && s.x <= p.x1 && s.y <= p.y + 4 && (under === null || p.y < under)) under = p.y;
+    for (const p of s.L.platforms) { const y = Sim.surface(p, s.x); if (s.x >= p.x0 && s.x <= p.x1 && s.y <= y + 4 && (under === null || y < under)) under = y; }
     if (s.mode === 'run' && under !== null) { g.globalAlpha = .22; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(px + 4, under + 3, 46 * Math.max(.4, 1 - (under - s.y) / 260), 7, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-    g.save(); g.translate(px, s.y - 48); g.rotate(tilt); bold(hero.dir + n, -82, -62, 165, 125); g.restore();
+    g.save(); g.translate(px, s.y - 48 - lift); g.rotate(tilt); bold(hero.dir + n, -82, -62, 165, 125); g.restore();
   }
 
   function particles(cam, dt) {
@@ -637,8 +727,9 @@
     const x = s.x + (s.dead || s.won ? 0 : lead * C.SPEED * s.speed), px = playerX(), cam = x - px;
     fps += ((dt ? 1 / dt : 60) - fps) * .05;
     g.setTransform(scale, 0, 0, scale, 0, 0);
+    if (L.def.chase && !reduced && !s.dead) { const k = s.x / C.BEAT_PX; if (k > L.def.chase.from && k < L.def.chase.to) g.translate(0, Math.sin(time * 46) * 1.3); }      // the ground trembles
     if (shake > 0) { shake -= dt * 3; g.translate(Math.sin(time * 90) * 7 * shake, Math.cos(time * 70) * 5 * shake); }
-    const beat = x / C.BEAT_PX; background(L, cam, time, dt, beat); world(L, s, cam, time, opt, beat, x); reindeer(s, px, time); particles(cam, dt); rush(s, cam); snow(cam, time); hint(L, s);
+    const beat = x / C.BEAT_PX; background(L, cam, time, dt, beat); world(L, s, cam, time, opt, beat, x); chaser(L, cam, x); reindeer(s, px, time); if (L.def.water) water(L, cam, time, true); particles(cam, dt); rush(s, cam); snow(cam, time); if (opt.hints) hint(L, s);
     if (opt.debug) debug(L, s, cam, fps);
   }
   window.View = { HEROES, need, ready, init, resize, frame, happened, clear() { parts = []; shake = 0; foe = -1; padHit = {}; }, get fps() { return fps; } };

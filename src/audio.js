@@ -1,7 +1,7 @@
 /*
  * All music and sounds are generated here: no audio files, nothing to license.
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
- * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914),
+ * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914), God Rest Ye Merry, Gentlemen (trad., 1700s),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -35,6 +35,9 @@
   // Carol of the Bells (Leontovych, Shchedryk, 1914). Three beats to a bar in the original; here each of its bars is squeezed into two of our beats.
   const hark = 'Bb4:.5 A4:.25 Bb4:.25 G4 ', pound = 'D5:.5 C5:.25 D5:.25 Bb4 ', down = (a, b, c) => `${a}:.25 ${a}:.25 ${a}:.5 ${b}:.5 ${c}:.5 `, merry = 'D4:.25 E4:.25 F#4:.25 G4:.25 A4:.5 Bb4:.5  C5:.25 D5:.25 C5:.5 Bb4 ';
   const bells = tune(`${hark.repeat(8)} ${pound.repeat(4)} ${hark.repeat(4)}  ${down('G5', 'F5', 'Eb5')} ${down('D5', 'C5', 'Bb4')} ${down('C5', 'D5', 'C5')} G4:.5 G4:.5 G4  ${merry} ${merry}  ${hark.repeat(6)} G4:4`);
+  // God Rest Ye Merry, Gentlemen (trad., printed around 1760). It starts on the last beat of a bar, so the first bar is nearly empty. 20 bars: twice round is a whole level.
+  const merryA = 'E4 B4 B4 A4  G4 F#4 E4 D4  E4 F#4 G4 A4  B4:3 ';
+  const gentlemen = tune(`-:3 E4  ${merryA} E4  ${merryA} B4  C5 A4 B4 C5  D5 E5 B4 A4  G4 E4 F#4 G4  A4:2 G4 A4  B4:2 C5 B4  B4 A4 G4 F#4  E4:2 G4:.5 F#4:.5 E4  A4:2 G4 A4  B4 C5 D5 E5  B4 A4 G4 F#4  E4:4`);
   /** Every tune the levels can ask for. ch = one chord per bar. */
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
@@ -43,6 +46,7 @@
     king: { t: king, ch: 'G G C G G G C G G G C G D D G G' },
     plum: { t: plum, ch: 'Em Em G C Em B Em B Em Em G C Em B Em Em' },
     bells: { t: bells, ch: 'Gm Gm Eb Cm Gm Bb Eb Cm Gm Cm D D Gm Eb Cm Gm' },
+    gentlemen: { t: gentlemen, ch: 'Em Em Em C B Em Em C B Am G Em D G B Em D G B Em' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 
@@ -186,6 +190,9 @@
     bonk: (t, n) => { osc(sfx, 'triangle', 300, t, .1, .34, 110); hiss(sfx, t, .06, .14, 900, 'lowpass'); osc(sfx, 'sine', hz(72 + [0, 2, 4, 7, 9, 12][(n - 1) % 6]), t + .07, .22, .24); },
     faster: t => [67, 72, 76, 79, 84].forEach((m, i) => osc(sfx, 'triangle', hz(m), t + i * .05, .2, .2)),
     slower: t => [79, 76, 72].forEach((m, i) => osc(sfx, 'triangle', hz(m), t + i * .08, .22, .16)),
+    splash: t => { hiss(sfx, t, .5, .34, 1100, 'bandpass'); hiss(sfx, t + .12, .5, .16, 3200, 'bandpass'); osc(sfx, 'sine', 420, t, .3, .2, 90); },
+    crack: t => { hiss(sfx, t, .05, .3, 3600, 'bandpass'); hiss(sfx, t + .07, .04, .22, 2500, 'bandpass'); hiss(sfx, t + .34, .34, .12, 1000, 'bandpass'); },      // snap, snap... splosh
+    chase: t => { hiss(sfx, t, 2.4, .5, 130, 'lowpass'); osc(sfx, 'triangle', 70, t, 1.8, .3, 42); },
     portal: t => { osc(sfx, 'sine', 240, t, .5, .26, 1100); hiss(sfx, t, .45, .08, 2500, 'bandpass'); },
     crash: t => { osc(sfx, 'triangle', 420, t, .42, .32, 70); hiss(sfx, t, .22, .25, 700, 'lowpass'); osc(sfx, 'sine', 620, t + .3, .25, .10, 900); },
     check: t => [79, 84].forEach((m, i) => osc(sfx, 'sine', hz(m), t + i * .09, .3, .18)),

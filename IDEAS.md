@@ -4,9 +4,16 @@
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
-- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town, Candy Cane Canyon and Frostbite Caverns, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
-- [ ] **Level 7: Thin Ice** — next on the roadmap. Already in the ice-cave art and not used yet: rolling snowballs in five sizes, a sliding ice cube, the ice gate with a moving shield, tilted ice slabs, and floating icicle ledges (already cut: `terrain/ice-1` to `ice-4`). Only a frozen-lake backdrop is missing
-- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: frozen lake (needed first), stormy mountain, toy workshop inside, gingerbread village
+- [ ] **Next levels from the roadmap** — `docs/LEVEL_DESIGN.md` has all 12. Done so far: Snowflake Summit, Tinsel Town, Candy Cane Canyon, Frostbite Caverns and Thin Ice, plus two extras that are not on the roadmap (Frosty Forest, Elf Village)
+- [ ] **Level 8: Blizzard Blitz** — next on the roadmap: heavy snow, wind, an avalanche and fast downhill runs. Already here and not used yet (Dec 17 pictures, sheet 06): blue sweater slopes, stone cliffs, rope bridges, small blocks. Also left over: the ice gate with a moving shield and tilted ice slabs. Still needed: a stormy mountain backdrop, and one or two new enemies that fit (on sleds or skis?)
+- [ ] **Art to make for those levels** — one wide picture each, 2000+ pixels, no characters or words, left and right edges matching: stormy mountain (needed first), toy workshop inside, gingerbread village
+- [ ] **Different skills for each reindeer** (asked Dec 17: "speed, jump height, etc") — to decide. Advice: everybody keeps today's jump and each one gets ONE extra that only helps, so no level can break:
+  - Rudolph: lucky nose, one free bump per run
+  - Comet: faster, everything including the music speeds up a little
+  - Prancer: high jumper, hold for a higher jump
+  - Dancer: one extra jump in the air
+  - Cupid: star magnet
+- [ ] **Short tap = small jump, hold = big jump** (asked Dec 17) — tested with the robot: if a quick tap jumps lower, none of the 7 levels can be finished with quick taps. The other way round works: tap = today's jump, hold = higher. Best as Prancer's skill first, then decide about everybody
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most? Is Turbo fast enough? (one number per speed: `PACES` in `src/main.js`)
 - [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
 
@@ -24,6 +31,10 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Level 7: Thin Ice**, across the frozen lake: breaking ice, sinking floes, splashes, penguins, seals, a yeti who shoves ice cubes and a giant rolling snowball, with God Rest Ye Merry, Gentlemen — 2026-12-17
+- [x] **Smoother running** for all five reindeer: 30 drawings per stride instead of 7 or 8 — 2026-12-17
+- [x] **No hint signs on Fast and Turbo** — 2026-12-17
+- [x] **Plain off-white border around the reindeer** instead of the stitching, the same look as the enemies — 2026-12-17
 - [x] **Level 6: Frostbite Caverns**, inside the ice mountain: swooping bats, falling icicles, cracking ice, crystal critters and a yeti, with Carol of the Bells — 2026-12-17
 - [x] **Easy / Fast / Turbo picker** with techno music, extra obstacles on Turbo and separate best scores for each speed — 2026-12-17
 - [x] **Second jump in the air after bonking a bad guy** — 2026-12-17

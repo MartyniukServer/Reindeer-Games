@@ -20,6 +20,7 @@
     COYOTE: 0.07,        // may still jump this long after running off an edge
     BUFFER: 0.13,        // a tap this early before landing still counts
     PIT_DEPTH: 130,
+    LAKE: 64,            // how far under the ground open water counts as a splash (levels with water: true)
     BOUNCE: 540,         // the little hop after landing on an enemy. Holding the screen makes it a full jump
     PAD: 1100,           // a bouncy gumdrop: exactly two beats in the air, more than twice as high as a jump
   };
@@ -57,6 +58,11 @@
     'ice-flake':    { w: 80, h: 86, r: 28, spin: 1.3 },
     'ice-flake-big': { w: 124, h: 133, r: 46, spin: 1, pic: 'ice-flake' },
     'ice-saw':      { w: 108, h: 106, r: 41, spin: -2.6 },
+    // Thin Ice
+    'ice-teeth':    { w: 104, h: 66, boxes: [[0, 0, 66, 26], [-24, 26, 9, 16], [0, 26, 10, 18], [24, 26, 9, 16]] },
+    'lake-rock':    { w: 112, h: 66, boxes: [[0, 0, 58, 40]] },
+    'cube':         { w: 63, h: 66, boxes: [[0, 0, 44, 48]] },
+    'lake-crystal': { w: 88, h: 90, boxes: [[0, 0, 46, 30], [-4, 30, 22, 28]] },
   };
   /*
    * Enemies. Where one is depends only on how far the player has come (p), never on chance or on a clock,
@@ -66,6 +72,7 @@
    *   hop    up and down on the beat               throw  stands still and throws things
    *   pop    jumps up out of a box, then ducks     swing  hangs on a rope and swings left and right
    *   swoop  flies in high, dives to height h where you meet, and climbs away again
+   *   roll   a snowball that comes rolling at you and grows until you meet
    * Everything with a face can be jumped on (STOMP). After that he may jump once more in the air (s.again). Thrown and swinging things always hurt.
    */
   const STOMP = { walk: 1, slide: 1, hop: 1, throw: 1, pop: 1, swoop: 1 };
@@ -97,6 +104,14 @@
     bigfoot: { move: 'walk', w: 135, h: 133, boxes: [[0, 0, 44, 60]], range: .6, every: 8 },
     yeti:    { move: 'throw', w: 135, h: 133, boxes: [[0, 0, 44, 60]], ammo: 'iceball', hand: 84 },
     iceball: { move: 'ball', w: 46, h: 45, r: 17, up: 20, speed: .8 },
+    // Thin Ice. near = how far in front of him the thrown thing starts, slides = it stays flat on the ice
+    pingu:   { move: 'hop', w: 115, h: 95, boxes: [[0, 0, 36, 46]], every: 2, air: 1.2, high: 165 },
+    waddler: { move: 'walk', w: 115, h: 95, boxes: [[0, 0, 36, 46]], range: .5, every: 5 },
+    seal:    { move: 'pop', w: 140, h: 103, boxes: [[0, 0, 66, 16], [0, 16, 38, 32]] },
+    slider:  { move: 'slide', w: 160, h: 69, boxes: [[-8, 0, 66, 34]], speed: .65, lead: 2.6 },
+    pusher:  { move: 'throw', w: 146, h: 125, boxes: [[0, 0, 42, 60]], ammo: 'slidecube', near: 52 },
+    slidecube: { move: 'ball', w: 66, h: 60, boxes: [[0, 0, 44, 44]], speed: 1, slides: true },
+    snowroll: { move: 'roll', w: 84, h: 78, r: 31, speed: .55, lead: 5 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
@@ -114,8 +129,10 @@
       const rest = m.every - m.air, q = wrap(away + (m.up ? m.air / 2 : -rest / 2), m.every), k = q / m.air;
       return k < 1 ? { x: m.x, y: m.y - m.high * 4 * k * (1 - k), dir: -1, pose: 'air', k } : { x: m.x, y: m.y, dir: -1, pose: 'sit', k: (q - m.air) / rest };
     }
+    if (m.move === 'roll') return { x: m.x - m.speed * away, y: m.y, dir: -1, k: .5 + .5 * Math.max(0, Math.min(1, 1 + away / m.lead)), step: m.speed * away };      // k = how big it has grown
     if (m.move === 'ball') {
       const x = m.x - m.speed * away; if (x > m.from) return null;                                   // still in his hand
+      if (m.slides) return { x, y: m.y, dir: -1, step: 0 };
       const k = (m.from - x) / (m.from - m.x), hand = m.hand || 58;
       const h = m.h0 === 0 ? (k < .5 ? hand * (1 - k * k * 4) : Math.abs(Math.sin((k - .5) * 9)) * 9 * Math.max(0, 1 - (k - .5) * 1.6)) : hand + (m.h0 - hand) * Math.min(1, k * 1.8);
       return { x, y: m.y - h, dir: -1, step: k };
@@ -144,7 +161,7 @@
         if (m.move === 'hop' || m.move === 'pop') m.reach = 60; else m.reach = m.range ? m.range + 90 : 170;
         L.enemies.push(m);
         // throws: [beat where you meet the ball, height it flies at]. 0 = rolls along the ground, 100 = stay low
-        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES[m.ammo || 'ball'], t: m.ammo || 'ball', x: px(at), y: base, h0: h, from: x - 26, by: m, reach: 170, hand: m.hand });
+        for (const [at, h] of e.throws || []) L.enemies.push({ ...ENEMIES[m.ammo || 'ball'], t: m.ammo || 'ball', x: px(at), y: base, h0: h, from: x - (m.near || 26), by: m, reach: 170, hand: m.hand });
       } else if (e.t === 'pines') {
         // Flying gate: a tall pine from below, a giant ice spike from above, e.y is the middle of the opening
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, hh = C.GROUND - bottom;
@@ -164,6 +181,15 @@
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ledge: true });
       } else if (e.t === 'ice') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ice: true });      // cracks under his feet and falls once he is gone, so it is always solid when it matters
+      } else if (e.t === 'thin') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, ice: true, thin: true });      // the same in one long piece: cracks, breaks and splashes into the lake behind him
+      } else if (e.t === 'floe') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, floe: true, sink: e.sink === undefined ? 20 : e.sink });      // floating ice: goes down slowly while he is on it
+      } else if (e.t === 'berg') {
+        // Flying gate: an iceberg from below, a floating ice island with its point down from above, e.y is the middle of the opening
+        const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, foot = C.GROUND + 44, hh = foot - bottom, w = hh * 1.22, sw = 250, sh = 188;      // foot: it stands in the water
+        if (hh > 70) L.hazards.push({ t: 'berg', x, y: foot, y0: foot, w, h: hh, sway: 0, boxes: [[0, 0, w * .72, hh * .3], [w * .05, hh * .3, w * .42, hh * .28], [w * .12, hh * .58, w * .15, hh * .34]] });
+        if (!e.open) L.hazards.push({ t: 'skyfloe', x: x + (e.lean || 0), y: top - sh, y0: top - sh, w: sw, h: sh, dir: -1, sway: 0, boxes: [[0, 0, sw * .84, sh * .34], [0, sh * .34, sw * .6, sh * .26], [sw * .03, sh * .6, sw * .34, sh * .2], [sw * .05, sh * .8, sw * .13, sh * .14]] });
       } else if (e.t === 'plank') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, plank: true });
       } else if (e.t === 'gate') {
@@ -252,6 +278,9 @@
     return false;
   }
 
+  /** How high a platform is when the player has reached x. Only floating ice moves: it sinks while he runs over it. */
+  const surface = (p, x) => { if (!p.sink) return p.y; const k = Math.max(0, Math.min(1, (x - p.x0) / (p.x1 - p.x0))); return p.y + p.sink * k * k; };
+
   const overGround = (L, x) => { for (const [a, b] of L.ground) if (x >= a - 12 && x <= b + 12) return true; return false; };
 
   /**
@@ -262,6 +291,10 @@
     const out = [], dt = C.STEP, L = s.L;
     if (s.dead || s.won) return out;
     s.time += dt; s.x += C.SPEED * s.speed * dt; s.held = input.held;
+
+    const back = s.x - C.SPEED * s.speed * dt;             // where he was a moment ago. These two are only for show and sound:
+    for (const p of L.platforms) if (p.ice && s.x >= p.x1 && back < p.x1) out.push({ e: 'crack', x: p.x1, y: p.y });
+    if (L.def.chase && s.x >= L.def.chase.from * BEAT_PX && back < L.def.chase.from * BEAT_PX) out.push({ e: 'chase' });
 
     while (s.portal < L.portals.length && s.x >= L.portals[s.portal].x) {
       s.mode = L.portals[s.portal++].mode; s.grounded = false; s.air = 1; s.v *= .4; s.buffer = 0; s.again = false;
@@ -284,12 +317,16 @@
       if (s.buffer > 0 && (s.grounded || s.air < C.COYOTE || s.again)) {
         const air = !s.grounded && s.again; s.v = -C.JUMP; s.grounded = false; s.air = 1; s.buffer = 0; s.again = false; out.push({ e: 'jump', air });
       }
-      const was = s.y;
+      const was = s.y, stood = s.grounded;
       s.v += C.GRAVITY * dt; s.y += s.v * dt;
       let floor = null;
       if (s.v >= 0) {
         if (overGround(L, s.x) && was <= C.GROUND + 14 && s.y >= C.GROUND) floor = C.GROUND;
-        for (const p of L.platforms) if (s.x >= p.x0 - 10 && s.x <= p.x1 + 10 && was <= p.y + (p.roof || p.hill || p.ledge || p.ice ? 18 : 6) && s.y >= p.y && (floor === null || p.y < floor)) floor = p.y;
+        for (const p of L.platforms) {
+          if (s.x < p.x0 - 10 || s.x > p.x1 + 10) continue;
+          const y = surface(p, s.x), rides = stood && p.sink && Math.abs(was - y) < 4;      // rides = goes down together with the floe, instead of falling after it in tiny hops
+          if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.ice || p.floe ? 18 : 6) && s.y >= y)) && (floor === null || y < floor)) floor = y;
+        }
       }
       if (floor !== null) {
         if (!s.grounded) out.push({ e: 'land', hard: s.v > 500 });
@@ -319,7 +356,7 @@
       }
       s.dead = true; out.push({ e: 'crash', by: m.t, enemy: i }); return out;
     }
-    if (s.y > C.GROUND + C.PIT_DEPTH) { s.dead = true; out.push({ e: 'crash', by: 'pit' }); return out; }
+    if (s.y > C.GROUND + (L.def.water ? C.LAKE : C.PIT_DEPTH)) { s.dead = true; out.push({ e: 'crash', by: L.def.water ? 'lake' : 'pit' }); return out; }
 
     const cy = (b.t + b.b) / 2;
     for (const [list, got, e] of [[L.stars, s.stars, 'star'], [L.gifts, s.gifts, 'gift']]) {
@@ -336,5 +373,5 @@
   }
 
   const copy = s => ({ ...s, stars: new Set(s.stars), gifts: new Set(s.gifts), bonked: new Map(s.bonked) });
-  return { C, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, fallen, LET_GO, FALL, copy, touches };
+  return { C, HAZARDS, ENEMIES, STOMP, enemyAt, build, create, placeAt, step, body, hazardY, surface, fallen, LET_GO, FALL, copy, touches };
 });
