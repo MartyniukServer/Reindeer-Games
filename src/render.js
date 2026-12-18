@@ -62,6 +62,27 @@
       ...from('scenery', 'bent-1', 'bent-2', 'bent-3', 'bent-4', 'firs', 'buried-1', 'buried-2', 'buried-3', 'crag-1', 'crag-2', 'crag-3', 'snowhill-1', 'snowhill-2', 'flag', 'cornice', 'snowcliff'),
       ...seq('enemies/penguin-slide', 3), 'enemies/penguin-dizzy', ...seq('enemies/snowman-idle', 2), ...from('enemies', 'snowman-laugh', 'snowman-shock'), ...seq('enemies/yeti-idle', 2), ...seq('enemies/yeti-wind', 2), ...seq('enemies/yeti-laugh', 2), 'enemies/yeti-throw', 'enemies/yeti-shock',
     ],
+    'workshop-mayhem': [
+      'backgrounds/workshop', ...['metal', 'crate', 'belt'].flatMap(k => from('terrain', k + '-left', k + '-mid', k + '-right')), 'objects/giftpad-1', ...seq('hazards/press', 8), ...seq('hazards/hammer', 8),
+      ...from('hazards', 'woodbox', 'toolbox', 'toolbox-red', 'spool', 'spikes', 'spikes-down', 'gear', 'bauble', 'present', 'block'),
+      ...from('scenery', 'shelves-1', 'shelves-2', 'shelves-3', 'workbench', 'sewing', 'giftbelt-1', 'giftbelt-2', 'machine-1', 'machine-2', 'machine-3', 'gifts-1', 'gifts-2', 'barrel', 'sack', 'toybox', 'lantern', 'gear-tower', 'gear-arch'),
+      ...seq('enemies/nutcracker-walk', 4), ...seq('enemies/robot-walk', 4), ...from('enemies', 'nutcracker-stand', 'nutcracker-toot', 'nutcracker-dizzy', 'robot-stand', 'robot-crouch', 'robot-laugh', 'robot-dizzy'),
+      ...from('enemies', 'jester-idle-1', 'jester-idle-2', 'jester-laugh-1', 'jester-laugh-2', 'jester-wind-1', 'jester-wind-2', 'jester-throw', 'jester-shock', 'jester-cheer', 'jack-shut', 'jack-peek', 'jack-hat', 'jack-scared', 'jack-up-1', 'jack-up-2'),
+    ],
+    'gingerbread-gauntlet': [
+      'backgrounds/gingerbread', ...['cookie', 'cookie2', 'icing'].flatMap(k => from('terrain', k + '-left', k + '-mid', k + '-right')), ...seq('objects/spring', 3), ...seq('terrain/crumble', 4),
+      ...from('hazards', 'gspike-1', 'gspike-2', 'gspike-3', 'gbox-1', 'gbox-2', 'mintsaw', 'cookiesaw', 'pinwheel', 'mintroll', 'gumball', 'gblock'),
+      ...from('scenery', 'ghouse-1', 'ghouse-2', 'ghouse-3', 'ggate', 'gtree-1', 'gtree-2', 'gtree-3', 'gtree-4', 'glolly-1', 'glolly-2', 'glolly-3', 'glolly-4', 'gdrops', 'gmints', 'gfence', 'gwall', 'glamp', 'gsign', 'grocks'),
+      ...seq('enemies/cookieman-walk', 7), ...seq('enemies/cupcake-walk', 7), ...from('enemies', 'cookieman-stand', 'cookieman-angry', 'cookieman-laugh', 'cookieman-dizzy', 'cupcake-crouch', 'cupcake-slide-1', 'cupcake-slide-2', 'cupcake-chomp', 'cupcake-dizzy'),
+      ...from('enemies', 'mallow-sit', 'mallow-push', 'mallow-up', 'mallow-top', 'mallow-land', 'mallow-rest', 'mallow-laugh', 'mallow-dizzy'),
+    ],
+    'midnight-express': [
+      'backgrounds/midnight', ...['roof', 'roof2', 'beam'].flatMap(k => from('terrain', k + '-left', k + '-mid', k + '-right')), ...seq('effects/smoke', 8),
+      ...from('hazards', 'chim-1', 'chim-2', 'chim-brick', 'stack-1', 'stack-2', 'stack-3', 'stack-4', 'lantern', 'ornfall', 'ornfall-hang', 'ornfall-fall', 'present'),
+      ...from('scenery', 'mhouse-1', 'mhouse-2', 'mhouse-3', 'mclock', 'mhall', 'mturret-1', 'mturret-2', 'mfence-1', 'mfence-2', 'mlights', 'mdormer-1', 'mdormer-2', 'mdormer-3', 'mdormer-4'),
+      ...seq('enemies/cat-walk', 8), ...from('enemies', 'cat-stand', 'cat-laugh', 'cat-dizzy'), ...seq('enemies/owl-fly', 7), ...seq('enemies/owl-dive', 7), ...from('enemies', 'owl-shout', 'owl-dizzy', 'owl-laugh'), ...seq('enemies/giftbird-fly', 7),
+      ...seq('enemies/postelf-run', 8), ...from('enemies', 'postelf-idle-1', 'postelf-idle-2', 'postelf-wind-1', 'postelf-wind-2', 'postelf-throw', 'postelf-shock', 'postelf-cheer', 'postelf-dizzy'),
+    ],
   };
 
   /*
@@ -174,10 +195,16 @@
   /** Work out once per level where things stand, and build its tall chimneys. Call after its pictures are loaded. */
   function ready(L, who) {
     hero = HEROES[who] || HEROES.rudolph; mix = {};
-    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge || p.bridge || p.ice || p.floe) && p.x0 <= x && p.x1 >= x).map(p => p.y));
+    const top = x => Math.min(C.GROUND, ...L.platforms.filter(p => (p.roof || p.hill || p.ledge || p.bridge || p.ice || p.floe || p.lift) && p.x0 <= x && p.x1 >= x).map(p => p.y));
     for (const p of L.portals) p.base = top(p.x);
     L.signs = L.checkpoints.map(top);
-    L.skins = L.ground.map(([a]) => SCENES[sceneAt(L, Math.max(0, a / C.BEAT_PX))].ground);
+    // The ground in pieces, each with what you run on there. With def.floors a piece also ends where a new scene has another floor (metal blocks that turn into crates)
+    L.floor = [];
+    for (const [a, b] of L.ground) {
+      let from = a, skin = SCENES[sceneAt(L, Math.max(0, a / C.BEAT_PX))].ground, joined = false;
+      for (const sc of L.def.scenes) { const x = sc.b * C.BEAT_PX, next = SCENES[sc.name].ground; if (L.def.floors && x > from + 200 && x < b - 200 && next !== skin) { L.floor.push({ a: from, b: x, skin, joined, more: true }); from = x; skin = next; joined = true; } }
+      L.floor.push({ a: from, b, skin, joined, more: false });
+    }
     let k = 0;
     for (const h of L.hazards) {
       h.on = L.platforms.find(q => q.thin && h.x > q.x0 && h.x < q.x1 && h.y0 === q.y);          // goes down together with the ice it stands on
@@ -194,18 +221,21 @@
   const warm = new Set(), far = {}, NAVY = '#101f4d';
   const TINT = {
     mountains: ['#14245a', .34, true], hills: ['#16306b', .42], forest: [NAVY, .40], 'mountains-near': ['#3a1c5e', .40], 'town-far': ['#2a1a56', .22], 'town-near': ['#1c1448', .34],
-    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46], 'frozen-lake': ['#241560', .40], 'lake-ice': ['#16104e', .42], 'storm-peaks': ['#1a1650', .42],
+    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46], 'frozen-lake': ['#241560', .40], 'lake-ice': ['#16104e', .42], 'storm-peaks': ['#1a1650', .42], workshop: ['#1a1050', .56], gingerbread: ['#2a1048', .50], midnight: ['#0a0a36', .40],
   };
   /** Get a freshly loaded picture ready for its job: scenery gets darker, dangers get their edge. */
   function polish(name, im) {
     const [dir, n] = name.split('/');
     if (dir === 'scenery' && /^(canes|lolly|gumdrops|ginger|candy)/.test(n)) far[name] = tint(im, '#54429c', .42);          // candy country: hazy violet, so red and white things in front stand out
     else if (dir === 'scenery' && /^(glow|crystal|mound|pillar|ruin|stack|cave|stalag|hang)/.test(n)) far[name] = tint(im, '#1d1458', n === 'glow-lit' ? .25 : .56);      // deep in the cave: dark violet, so bright ice in front stands out
+    else if (dir === 'scenery' && /^(shelves|workbench|sewing|giftbelt|machine|gifts|barrel|sack|toybox|lantern|gear-)/.test(n)) far[name] = tint(im, '#211550', n === 'lantern' ? .34 : .52);      // the toy factory is red and gold like the toys in front: so everything at the back goes dark
+    else if (dir === 'scenery' && /^g(house|gate|tree|lolly|drops|mints|fence|wall|lamp|sign|rocks)/.test(n)) far[name] = tint(im, '#2e1452', n === 'glamp' ? .30 : .48);      // the gingerbread village is as brown and red as the cookies in front: so the back goes dark
+    else if (dir === 'scenery' && /^m(house|clock|hall|turret|fence|lights|dormer)/.test(n)) far[name] = tint(im, '#120e42', n === 'mlights' ? .30 : .46);      // the town at midnight: red roofs at the back go dark, so the red chimneys in front stand out
     else if (dir === 'scenery') far[name] = tint(im, NAVY, /^buried/.test(n) ? .30 : /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
     if (dir === 'scenery') far[name] = soften(far[name], 3.2);
     if (dir === 'backgrounds') far[n] = soften(TINT[n] ? tint(im, ...TINT[n]) : im, /^(sky|aurora)/.test(n) ? 1.8 : 4);
-    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal|stalag|cube|snowroll|berg|floe|lake-|pingu|seal|slider|pusher|shelf|snowblocks|storm|barrier|wreck|woolball/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice: the warm rim is a little wider there
-    if (/^objects.gumdrop/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
+    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal|stalag|cube|snowroll|berg|floe|lake-|pingu|seal|slider|pusher|shelf|snowblocks|storm|barrier|wreck|woolball|press|hammer|gear|spikes|woodbox|toolbox|spool|bauble|present|block|nutcracker|robot|jester|jack|gspike|gbox|saw|pinwheel|mintroll|gumball|cookieman|mallow|cupcake|chim|stack|lantern|ornfall|cat-|owl|giftbird|postelf/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice, toys in front of toys: the warm rim is a little wider there
+    if (/^objects.(gumdrop|giftpad|spring)/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
     if (dir === 'bordered') edge[name] = shadow(im);
     if (name === 'effects/drift-2') edge[name] = outline(im, '#ffc58c', 5, 5);            // the heap of snow with a snowman in it
     if (/^effects.drift-[567]/.test(name)) far[name] = tint(im, '#20265c', .62);          // the same heaps upside down and dark: storm clouds
@@ -215,7 +245,7 @@
   // Repeatable randomness: the scenery is the same on every attempt
   const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' }, LAKE = { lake: 1, ground: 'lake' }, STORM = { storm: 1, blizzard: .6, ground: 'stone' };
+  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' }, LAKE = { lake: 1, ground: 'lake' }, STORM = { storm: 1, blizzard: .6, ground: 'stone' }, SHOP = { shop: 1, ground: 'metal' }, GINGER = { ginger: 1, ground: 'cookie' }, MIDNIGHT = { midnight: 1, ground: 'roof' };
   const SCENES = {
     forest:    { ...NIGHT, forest: 1, props: ['pine-1', 'pine-2', 'pine-3', 'pine-4', 'rock', 'pine-1'] },
     mountains: { ...NIGHT, aurora: .25, props: ['pine-4', 'rock', 'igloo', 'pine-2', 'rock'] },
@@ -259,6 +289,26 @@
     buried:    { ...STORM, blizzard: .5, late: .22, props: ['buried-1', 'bent-4', 'buried-2', 'cornice', 'buried-3', 'firs'] },
     avalanche: { ...STORM, blizzard: .9, wind: .5, late: .3, violet: .4, props: ['bent-3', 'crag-2', 'bent-1', 'snowcliff', 'bent-2', 'crag-1'] },
     aftermath: { sky: 1, aurora: 1, peaks: 1, ground: 'stone', lamps: 1, props: ['buried-1', 'firs', 'snowhill-1', 'buried-2', 'cornice'] },
+    // Level 9, inside Santa's toy factory. shop = the painted hall. ground: metal blocks, or red crates
+    toyroom:   { ...SHOP, ground: 'crate', props: ['shelves-1', 'toybox', 'shelves-2', 'lantern', 'shelves-3', 'gifts-1', 'barrel'] },
+    assembly:  { ...SHOP, props: ['machine-1', 'giftbelt-1', 'machine-2', 'gear-tower', 'machine-3', 'giftbelt-2'] },
+    rafters:   { ...SHOP, violet: .3, props: [] },
+    packing:   { ...SHOP, ground: 'crate', props: ['gifts-1', 'sack', 'giftbelt-2', 'gifts-2', 'toybox', 'sack', 'lantern'] },
+    express:   { ...SHOP, aqua: .22, props: ['gear-arch', 'machine-3', 'giftbelt-1', 'machine-1', 'gear-tower', 'machine-2'] },
+    tinker:    { ...SHOP, ground: 'crate', props: ['workbench', 'sewing', 'shelves-3', 'lantern', 'workbench', 'gifts-2'] },
+    // Level 10, the gingerbread village. ginger = the painted village. ground: cookie with red zigzags, or with green ones
+    gvillage:  { ...GINGER, props: ['ghouse-1', 'gtree-1', 'glolly-1', 'ghouse-2', 'gtree-2', 'gdrops', 'ghouse-3', 'gtree-4'] },
+    gbridges:  { ...GINGER, ground: 'cookie2', props: ['gfence', 'gtree-3', 'glolly-2', 'gwall', 'gmints', 'glamp', 'gtree-1'] },
+    gsky:      { ...GINGER, violet: .25, props: [] },
+    gcastle:   { ...GINGER, props: ['ggate', 'gtree-2', 'glolly-3', 'ghouse-1', 'gsign', 'gtree-4', 'grocks'] },
+    gfinale:   { ...GINGER, ground: 'cookie2', aqua: .15, props: ['ghouse-2', 'glolly-4', 'gtree-3', 'glamp', 'ghouse-3', 'gdrops', 'gtree-1'] },
+    // Level 11, over the roofs at midnight. midnight = the painted town under the moon. ground: knitted roofs
+    mtown:     { ...MIDNIGHT, props: ['mdormer-1', 'mturret-1', 'mfence-1', 'mdormer-2', 'mlights', 'mdormer-3'] },
+    mroofs:    { ...MIDNIGHT, ground: 'roof2', props: ['mhouse-2', 'mdormer-4', 'mturret-2', 'mfence-2', 'mdormer-1'] },
+    msky:      { ...MIDNIGHT, violet: .2, props: ['mhouse-1', 'mclock', 'mhall', 'mhouse-3'] },
+    mexpress:  { ...MIDNIGHT, aqua: .15, props: ['mdormer-2', 'mlights', 'mturret-1', 'mdormer-3', 'mfence-1'] },
+    mclocks:   { ...MIDNIGHT, ground: 'roof2', props: ['mclock', 'mdormer-4', 'mhall', 'mturret-2', 'mdormer-1'] },
+    mhome:     { ...MIDNIGHT, late: .12, props: ['mhouse-3', 'mfence-2', 'mdormer-2', 'mlights', 'mhouse-1'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
     frosthills: { ...FROST, fair: 1, clouds: 1, props: ['bush-2', 'pine-3', 'fence-1', 'pine-4', 'bush-1'] },
@@ -266,7 +316,7 @@
     treetops:   { ...FROST, fair: 1, aurora: 1, wind: 1, props: [] },
     grove:      { ...FROST, fair: 1, aurora: .7, lamps: 1, props: ['tree-1', 'bush-1', 'tree-2', 'hut', 'tree-3', 'bush-3'] },
   };
-  const SIZE = { 'bent-1': 190, 'bent-2': 186, 'bent-3': 182, 'bent-4': 136, firs: 170, 'buried-1': 158, 'buried-2': 136, 'buried-3': 104, 'crag-1': 104, 'crag-2': 112, 'crag-3': 88, 'snowhill-1': 84, 'snowhill-2': 78, cornice: 116, snowcliff: 132, 'fishhut-1': 140, 'fishhut-2': 136, tackle: 92, 'lantern-post': 122, 'ice-arch': 150, 'ice-peaks': 170, 'ice-peaks-2': 160, 'boulder-1': 78, 'boulder-2': 84, 'boulder-3': 80, 'reeds-1': 88, 'reeds-2': 76, 'reeds-3': 92, 'berries-1': 92, 'berries-2': 78, island: 84, glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
+  const SIZE = { 'mhouse-1': 200, 'mhouse-2': 150, 'mhouse-3': 190, mclock: 230, mhall: 170, 'mturret-1': 110, 'mturret-2': 110, 'mfence-1': 50, 'mfence-2': 50, mlights: 50, 'mdormer-1': 84, 'mdormer-2': 84, 'mdormer-3': 84, 'mdormer-4': 84, 'ghouse-1': 190, 'ghouse-2': 190, 'ghouse-3': 186, ggate: 196, 'gtree-1': 150, 'gtree-2': 136, 'gtree-3': 136, 'gtree-4': 140, 'glolly-1': 126, 'glolly-2': 126, 'glolly-3': 122, 'glolly-4': 126, gdrops: 58, gmints: 58, gfence: 66, gwall: 84, glamp: 104, gsign: 76, grocks: 58, 'shelves-1': 168, 'shelves-2': 160, 'shelves-3': 164, workbench: 146, sewing: 136, 'giftbelt-1': 100, 'giftbelt-2': 116, 'machine-1': 150, 'machine-2': 116, 'machine-3': 160, 'gifts-1': 96, 'gifts-2': 90, barrel: 84, sack: 90, toybox: 84, lantern: 96, 'gear-tower': 172, 'gear-arch': 128, 'bent-1': 190, 'bent-2': 186, 'bent-3': 182, 'bent-4': 136, firs: 170, 'buried-1': 158, 'buried-2': 136, 'buried-3': 104, 'crag-1': 104, 'crag-2': 112, 'crag-3': 88, 'snowhill-1': 84, 'snowhill-2': 78, cornice: 116, snowcliff: 132, 'fishhut-1': 140, 'fishhut-2': 136, tackle: 92, 'lantern-post': 122, 'ice-arch': 150, 'ice-peaks': 170, 'ice-peaks-2': 160, 'boulder-1': 78, 'boulder-2': 84, 'boulder-3': 80, 'reeds-1': 88, 'reeds-2': 76, 'reeds-3': 92, 'berries-1': 92, 'berries-2': 78, island: 84, glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
   let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {}, twirlAt = -9, luckyAt = -9, puff = 0;
@@ -345,13 +395,13 @@
   const skyAt = x => G - (G + (x - playerX()) * Math.sin(tilted)) / Math.cos(tilted);
   const turn = a => { if (a) { g.translate(playerX(), G); g.rotate(a); g.translate(-playerX(), -G); } };
 
-  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'lake', 'storm', 'blizzard', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
+  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'lake', 'storm', 'shop', 'ginger', 'midnight', 'blizzard', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
   function background(L, cam, time, dt, beat, slope) {
     const b = (cam + W * .5) / C.BEAT_PX, sc = SCENES[sceneAt(L, b)];
     for (const k of LAYERS) { const want = sc[k] || 0; mix[k] = mix[k] === undefined ? want : Math.abs(want - mix[k]) < .01 ? want : mix[k] + (want - mix[k]) * Math.min(1, dt * 1.6); }
     const fade = (k, draw) => { if (mix[k] > .02) { g.globalAlpha = mix[k]; draw(); g.globalAlpha = 1; } };
     g.fillStyle = '#0d2350'; g.fillRect(0, 0, W, H);
-    if (mix.dusk < .98 && mix.cave < .98 && mix.lake < .98 && mix.storm < .98) strip(far.sky, .02, cam, 0, 340);
+    if (mix.dusk < .98 && mix.cave < .98 && mix.lake < .98 && mix.storm < .98 && mix.shop < .98 && mix.ginger < .98 && mix.midnight < .98) strip(far.sky, .02, cam, 0, 340);
     fade('dusk', () => strip(far['sky-dusk'], .02, cam, 0, 400));
     fade('day', () => strip(far['sky-day'], .02, cam, 0, 400));
     fade('aurora', () => strip(far.aurora, .035, cam + time * 60, 0, 300));
@@ -377,6 +427,9 @@
     fade('cave', () => strip(far['ice-cave'], .18, cam, 20, G));
     fade('lake', () => strip(far['frozen-lake'], .16, cam, -14, G + 34));                      // sky, mountains and ice in one painting
     fade('storm', () => strip(far['storm-peaks'], .16, cam, -8, H + 16));                    // reaches down to the bottom, because on a slope you can see below the path
+    fade('shop', () => strip(far.workshop, .16, cam, -6, G + 40));
+    fade('ginger', () => strip(far.gingerbread, .16, cam, -6, G + 40));
+    fade('midnight', () => strip(far.midnight, .16, cam, -6, G + 40));
     if (mix.hang > .02) {                                                // rocks and icicles far up on the ceiling, a little nearer than the cave wall
       const gap = 260, left = cam * .34; g.globalAlpha = mix.hang;
       for (let i = Math.floor((left - 300) / gap); i * gap < left + W + 300; i++) { const im = far['scenery/hang-' + (1 + Math.floor(rnd(i + 70) * 4))]; if (!im) continue; const h = 120 + rnd(i + 5) * 60, w = h * im.width / im.height; put(im, i * gap - left - w / 2 + rnd(i + 8) * 60, 34, w, h); }
@@ -435,6 +488,12 @@
 
   /** The front of a house or terrace from x0 to x1, its snowy roof at y, with lights along the gutter. */
   const wallAt = (c, sx, sw, x, y, h) => { const im = img['town/wall-' + c]; if (im && sw > 0) g.drawImage(im, sx * 2, 0, sw * 2, Math.min(im.height, h * 2), x, y, sw + .6, Math.min(im.height / 2, h)); };
+  /** Midnight Express: a higher roof. Knitted roof on top, the house below it in the dark. */
+  function rooftop(q, cam) {
+    const x0 = q.x0 - cam, x1 = q.x1 - cam; if (x1 < -80 || x0 > W + 80) return;
+    const f = g.createLinearGradient(0, q.y + 40, 0, H); f.addColorStop(0, '#2c0f2e'); f.addColorStop(1, '#0d0724'); g.fillStyle = f; g.fillRect(x0 + 8, q.y + 40, x1 - x0 - 16, H - q.y);
+    slab(x0, x1, q.y, false, q.roof % 2 ? 'roof2' : 'roof', true);
+  }
   function house(x0, x1, y, colour, beat, worldX) {
     const h = H - y + 8, n = Math.floor((x1 - x0) / 160 + .001), side = (x1 - x0 - n * 160) / 2;
     if (colour) { wallAt(colour, 160 - side, side, x0, y, h); wallAt(colour, 0, side, x1 - side, y, h); }
@@ -453,31 +512,31 @@
   }
 
   /** A piece of sweater ground. deep: keep knitting downwards, for hills that stand taller than the pattern. */
-  function slab(x0, x1, y, flip, skin, deep) {
-    const name = 'terrain/' + (skin || 'ground'), mid = img[name + '-mid'], l = img[name + '-left'], r = img[name + '-right']; if (!mid) return;
-    const w = mid.width / 2, cap = l ? l.width / 2 : 0, a = Math.max(x0 + cap - 24, -w), b = Math.min(x1 - cap + 24, W + 60);
+  function slab(x0, x1, y, flip, skin, deep, shift, bare) {
+    const name = 'terrain/' + (skin || 'ground'), mid = img[name + '-mid'], l = bare & 1 ? null : img[name + '-left'], r = bare & 2 ? null : img[name + '-right']; if (!mid) return;      // bare: 1 = no end on the left, 2 = none on the right (it goes on as another floor)
+    const w = mid.width / 2, capL = l ? l.width / 2 : 0, capR = r ? r.width / 2 : 0, a = Math.max(l ? x0 + capL - 24 : x0, -w), b = Math.min(r ? x1 - capR + 24 : x1, W + 60);
     g.save(); if (flip) { g.translate(0, y); g.scale(1, -1); g.translate(0, -y); }
     for (const [from, to] of deep ? [[112, y + 37 + 72], [0, y - 19]] : [[0, y - 19]]) {
       const tall = mid.height - from, row = (im, x, w) => g.drawImage(im, 0, from, im.width, tall, x, to, w, tall / 2);
       if (b > a) {
         g.save(); g.beginPath(); g.rect(a, y - 40, b - a, 260); g.clip();
-        let x = x0 + cap - 24; x += Math.floor((a - x) / w) * w;
+        let x = x0 + capL - 24 + (shift || 0); x += Math.floor((a - x) / w) * w;           // shift: a conveyor belt moves its pattern along
         for (; x < b; x += w) row(mid, x, w + .6);
         g.restore();
       }
-      if (l && x0 > -30 - cap) row(l, x0 - 6, cap);
-      if (r && x1 < W + 30 + cap) row(r, x1 + 6 - cap, cap);
+      if (l && x0 > -30 - capL) row(l, x0 - 6, capL);
+      if (r && x1 < W + 30 + capR) row(r, x1 + 6 - capR, capR);
     }
     g.restore();
   }
 
   /** The drawing for an enemy that has just been landed on, and the one for an enemy that has just stopped the player. */
-  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh', pingu: 'land', waddler: 'land', slider: 'happy', pusher: 'dizzy', racer: 'dizzy', digger: 'shock' };
-  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4', seal: 'laugh', slider: 'happy', racer: 'dizzy', digger: 'laugh' };
-  const LOOK = { waddler: 'pingu', thrower: 'elf', hopper: 'crystal', bigfoot: 'yeti', racer: 'penguin', digger: 'snowman' }, look = m => `enemies/${LOOK[m.t] || m.t}-`;      // enemies that share their drawings with another one
+  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh', pingu: 'land', waddler: 'land', slider: 'happy', pusher: 'dizzy', racer: 'dizzy', digger: 'shock', nutcracker: 'dizzy', robot: 'dizzy', jester: 'shock', jack: 'scared', cookieman: 'dizzy', mallow: 'dizzy', cupcake: 'dizzy', cat: 'dizzy', owl: 'dizzy', giftbird: 'fly-5', postelf: 'shock', dashelf: 'dizzy' };
+  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4', seal: 'laugh', slider: 'happy', racer: 'dizzy', digger: 'laugh', nutcracker: 'toot', robot: 'laugh', jester: 'cheer', jack: 'up-2', cookieman: 'laugh', mallow: 'laugh', cupcake: 'chomp', cat: 'laugh', owl: 'laugh', giftbird: 'fly-1', postelf: 'cheer', dashelf: 'cheer' };
+  const LOOK = { dashelf: 'postelf', waddler: 'pingu', thrower: 'elf', hopper: 'crystal', bigfoot: 'yeti', racer: 'penguin', digger: 'snowman' }, look = m => `enemies/${LOOK[m.t] || m.t}-`;      // enemies that share their drawings with another one
   const BALL = { ball: 'snowball-thrown' };
-  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7, waddler: 10 };            // walking drawings (the rest have 8)
-  const HOP = { frosted: { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' }, pingu: { push: 'squat', up: 'up', top: 'glide', land: 'down', rest: 'land', sit: 'rest' } };      // hoppers with their own set of drawings
+  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7, waddler: 10, nutcracker: 4, cookieman: 7 };            // walking drawings (the rest have 8)
+  const HOP = { giftbird: { 'dive-1': 'fly-1', 'dive-2': 'fly-2', 'dive-3': 'fly-3', 'dive-4': 'fly-4', 'dive-5': 'fly-5', 'dive-6': 'fly-6', 'dive-7': 'fly-7', shout: 'fly-4' }, frosted: { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' }, pingu: { push: 'squat', up: 'up', top: 'glide', land: 'down', rest: 'land', sit: 'rest' } };      // hoppers with their own set of drawings
   const SEAL = { shut: 'hole', peek: 'low', hat: 'peek', scared: 'laugh' };                   // the pop-up crate's poses, done by a seal
 
   /** Landed on: squashed flat for a moment, then he tumbles off the screen. */
@@ -510,19 +569,19 @@
     if (x < -150 || x > W + 150) return;
     if (m.move === 'swing') {                                           // on its rope, up into the sky
       const top = at.y - m.h + 8; g.strokeStyle = '#2a0714'; g.lineWidth = 7; g.beginPath(); g.moveTo(m.x - cam, -20); g.lineTo(x, top); g.stroke(); g.strokeStyle = '#e0a63c'; g.lineWidth = 4; g.setLineDash([8, 3]); g.stroke(); g.setLineDash([]);
-      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
+      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : m.t === 'bauble' || m.t === 'lantern' ? 'hazards/' + m.t : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
     }
     if (m.move === 'roll') {                                            // rolls along in a spray of snow
       const z = m.w * at.k, d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; g.globalAlpha = .22; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, at.y + 3, z * .42, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1;
       if (d && !s.dead) { g.globalAlpha = .85; put(d, x + z * .2, at.y - z * .5, z * .75, z * .75 * d.height / d.width); g.globalAlpha = 1; }
-      g.save(); g.translate(x, at.y + 4 - z * .46); g.rotate(-at.step / (z * .46)); if (m.t === 'woolball') bold('hazards/woolball', -z / 2, -z / 2, z, z); else bold('hazards/snowroll', -z / 2, -z * .46, z, z * .923); g.restore(); return;
+      g.save(); g.translate(x, at.y + 4 - z * .46); g.rotate(-at.step / (z * .46)); if (m.t === 'woolball' || m.t === 'mintroll' || m.t === 'gumball') bold('hazards/' + m.t, -z / 2, -z / 2, z, z); else bold('hazards/snowroll', -z / 2, -z * .46, z, z * .923); g.restore(); return;
     }
     if (m.slides) {                                                     // an ice cube: never turns, only leaves a little snow behind
       const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d && !s.dead) { g.globalAlpha = .7; put(d, x + 22, at.y - 28, 44, 44 * d.height / d.width); g.globalAlpha = 1; }
       bold('hazards/slidecube', x - m.w / 2, at.y + 5 - m.h, m.w, m.h); return;
     }
     if (m.move === 'ball') {
-      g.save(); g.translate(x, at.y - m.up); g.rotate(-at.step * 11); bold('hazards/' + (BALL[m.t] || m.t), -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;
+      g.save(); g.translate(x, at.y - m.up); if (m.t === 'present') { g.scale(-1, 1); g.rotate(Math.sin(at.step * 18) * .25); } else g.rotate(-at.step * 11); bold('hazards/' + (BALL[m.t] || m.t), -m.w / 2, -m.h / 2, m.w, m.h); g.restore(); return;      // a present flies flat, with its streaks behind it
     }
     if (m.t === 'digger') {                                             // only his hat sticks out, until you are close: then he jumps up in a shower of snow
       const away = p - m.x, caught = s.dead && i === foe, k = caught ? 1 : Math.max(0, Math.min(1, (away + 440) / 70)), up = .30 + .70 * k * (2 - k), shiver = away > -640 && away < -440 && !reduced ? Math.sin(time * 50) * 1.8 : 0, hop = caught ? Math.abs(Math.sin(time * 11)) * 6 : 0;
@@ -543,12 +602,14 @@
     else if (m.t === 'train') { pose = 'roll-' + (1 + Math.floor(time * 8) % 2); bounce = Math.abs(Math.sin(time * 13)) * 2.5; smoke = at.pose === 'slide' ? 1 : .5; }
     else if (m.move === 'slide') {
       pose = at.pose === 'walk' ? 'walk-' + (Math.floor(beat * 2) % 2 ? 1 : 3) : at.pose === 'crouch' ? 'crouch' : 'slide-' + (1 + Math.floor(at.step / 42) % 3);
+      if (m.t === 'robot' && at.pose === 'slide') pose = 'walk-' + (1 + Math.floor(at.step / 18) % 4);      // the robot has no slide: he marches at you, very fast
+      if (m.t === 'cupcake' && at.pose === 'slide') pose = 'walk-' + (1 + Math.floor(at.step / 15) % 7);      // so does the cupcake, on its little legs
       if (at.pose === 'slide' && !s.dead) { const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d) { g.globalAlpha = .8; put(d, x + 26, at.y - 34, 52, 52 * d.height / d.width); g.globalAlpha = 1; } }
       if (m.t === 'mint' && at.pose === 'slide' && !hit) {              // the peppermint tucks in its feet and rolls
         g.save(); g.translate(x, at.y + 4 - m.h * .46); g.rotate(-at.step / (m.h * .46)); bold('hazards/wheel', -m.h * .46, -m.h * .46, m.h * .92, m.h * .92); g.restore(); return;
       }
     } else if (m.move === 'race') {                                     // hops over whatever is in his way, as long as he is not next to you
-      pose = 'slide-' + (1 + Math.floor(time * 12) % 3); const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d && !s.dead) { g.globalAlpha = .8; put(d, x - 84, at.y - 36, 56, 56 * d.height / d.width); g.globalAlpha = 1; }
+      pose = m.t === 'dashelf' ? 'run-' + (1 + Math.floor(time * 14) % 8) : 'slide-' + (1 + Math.floor(time * 12) % 3); const d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; if (d && !s.dead) { g.globalAlpha = .8; put(d, x - 84, at.y - 36, 56, 56 * d.height / d.width); g.globalAlpha = 1; }
       if (Math.abs(p - m.x) > 130) { for (const h of L.hazards) { const q = Math.abs(h.x - at.x); if (q < 120 && !h.dir) bounce = Math.max(bounce, (1 - q * q / 14400) * (h.h + 26)); } for (const [a, z] of L.gaps) { const q = (at.x - a + 40) / (z - a + 80); if (q > 0 && q < 1 && !L.platforms.some(v => v.x0 - 20 < at.x && v.x1 + 20 > at.x)) bounce = Math.max(bounce, 4 * q * (1 - q) * 120); } }
     } else if (m.move === 'swoop') {                                    // flaps while he is high up, stretches out to dive, and screams just before you meet
       const near = Math.abs(at.k); pose = near > .8 ? 'fly-' + (1 + Math.floor(time * 14) % 7) : at.k > -.3 && at.k < -.1 ? 'shout' : 'dive-' + (1 + Math.floor(time * 12) % 7); tilt = at.k * -.35;
@@ -577,11 +638,13 @@
   }
 
   /** A bridge of ice blocks. Each cracks when he is on it and drops into the lake when he has passed. */
-  function cracking(q, cam, p) {
-    const n = Math.max(1, Math.round((q.x1 - q.x0) / 118)), w = (q.x1 - q.x0) / n, k = w / 252;
+  function cracking(q, cam, p, cookie) {
+    const n = Math.max(1, Math.round((q.x1 - q.x0) / 118)), w = (q.x1 - q.x0) / n, k = w / 252, z = w / 119;
     for (let i = 0; i < n; i++) {
-      const x0 = q.x0 + i * w, gone = p - x0 - w - 26, on = p > x0 - 14, drop = Math.max(0, gone) / C.SPEED, y = q.y - 33 * k + 60 * drop + 900 * drop * drop; if (y > H + 20) continue;
-      const im = img['terrain/crack-' + (gone > 34 ? 4 : gone > 0 ? 3 : on ? 2 : 1)], shake = on && gone <= 0 && !reduced ? Math.sin(p * .5) * 1.2 : 0; put(im, x0 - cam - 4 * k + shake, y, 266 * k, 146 * k);
+      const x0 = q.x0 + i * w, gone = p - x0 - w - 26, on = p > x0 - 14, drop = Math.max(0, gone) / C.SPEED, fall = 60 * drop + 900 * drop * drop, y = q.y - (cookie ? 48 * z : 33 * k) + fall; if (y > H + 20) continue;
+      const f = gone > 34 ? 4 : gone > 0 ? 3 : on ? 2 : 1, shake = on && gone <= 0 && !reduced ? Math.sin(p * .5) * 1.2 : 0;
+      if (cookie) put(img['terrain/crumble-' + f], x0 + w / 2 - cam - 87 * z + shake, y, 165 * z, 150 * z);      // gingerbread: crumbles into pieces instead
+      else put(img['terrain/crack-' + f], x0 - cam - 4 * k + shake, y, 266 * k, 146 * k);
     }
   }
   /** Open water between two pieces of ground. front = false: the dark lake itself. front = true: a see-through layer over everything that is floating or falling in. */
@@ -625,6 +688,22 @@
       g.save(); g.translate(x0 + w / 2 - cam, y + h / 2); g.rotate(t * -.5); put(im, -w / 2 - 7, -h / 2, w + 14, h); g.restore();
     }
   }
+  /** Fast stretches (def.belts): the floor there is a conveyor belt that carries him along. */
+  function conveyors(L, cam, time) {
+    for (let i = 0; i < L.speeds.length; i++) {
+      const q = L.speeds[i], end = (L.speeds[i + 1] || { x: L.length }).x; if (q.k <= 1 || end < cam - 100 || q.x > cam + W + 100) continue;
+      for (const [a, b] of L.ground) { const x0 = Math.max(a, q.x), x1 = Math.min(b, end); if (x1 - x0 > 60 && x1 > cam - 100 && x0 < cam + W + 100) slab(x0 - cam, x1 - cam, G, false, 'belt', false, reduced ? 0 : time * 150); }
+      for (let k = 0; k < 3; k++) chevron(q.x - cam + 40 + k * 30, G - 66, 16, 0, .25 + .75 * Math.max(0, Math.sin(time * 9 - k * 1.1)));
+    }
+  }
+  /** A conveyor belt hanging on two ropes from the rafters. It goes up while he rides it (Sim.surface). */
+  function lift(q, cam, p, time) {
+    const y = Sim.surface(q, p), a = q.x0 - cam, b = q.x1 - cam;
+    for (const x of [a + 34, b - 34]) { g.strokeStyle = '#2a0714'; g.lineWidth = 7; g.beginPath(); g.moveTo(x, -20); g.lineTo(x, y); g.stroke(); g.strokeStyle = '#e0a63c'; g.lineWidth = 4; g.setLineDash([8, 3]); g.stroke(); g.setLineDash([]); }
+    slab(a, b, y, false, 'belt', false, reduced ? 0 : time * 90);
+    if (p < q.x0 - 30) for (let k = 0; k < 2; k++) chevron((a + b) / 2, y - 40 - k * 17 - Math.sin(time * 6) * 4, 11, -Math.PI / 2, .35 + .65 * Math.max(0, Math.sin(time * 8 - k * 1.2)));      // up arrows: this one goes up
+  }
+
   /** Wind you can see: curls racing up or down a column, with arrows. Inside it he is pushed that way. */
   function gusts(L, cam, time) {
     for (const q of L.gusts) {
@@ -677,6 +756,23 @@
     }
   }
 
+  /** An ornament hangs on its string above the roof, the string breaks, it falls and lies there in a puff of snow. A dark spot shows where it will land. */
+  function ornfall(h, x, y, p, time) {
+    const k = Sim.fallen(h, p), soon = p - h.x + Sim.LET_GO, since = soon - Sim.FALL;
+    if (since < 0 && soon > -260) { const z = Math.min(1, (soon + 260) / 400); g.globalAlpha = .34 * z; g.fillStyle = '#060b2a'; g.beginPath(); g.ellipse(x, h.y0 + 4, 10 + 20 * z, 3 + 4 * z, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (since >= 0) {
+      bold('hazards/ornfall', x - h.w / 2, h.y0 + 6 - h.h, h.w, h.h);
+      const d = since < 150 && img['effects/dust-' + (1 + Math.floor(since / 150 * 8))]; if (d) put(d, x - 46, h.y0 - 40, 92, 92 * d.height / d.width); return;
+    }
+    const top = y - h.h + 6;
+    if (k === 0) {                                                      // still on its string: it swings a little, and trembles when he is near
+      const turn = reduced ? 0 : Math.sin(time * 2.4 + h.x) * .1 + (soon > -190 ? Math.sin(time * 60) * .05 : 0);
+      g.strokeStyle = '#e0a63c'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, -20); g.lineTo(x, top + 4); g.stroke();
+      g.save(); g.translate(x, top); g.rotate(turn); bold('hazards/ornfall-hang', -h.w * .43, 0, h.w * .86, h.w * 1.1); g.restore(); return;
+    }
+    bold('hazards/ornfall-fall', x - h.w * .43, top - 22, h.w * .86, h.w * 1.49);
+  }
+
   /** Ice breaks off high in the clouds, falls, and lies there as a heap with a spike in it. A dark spot shows where it will land. */
   function icefall(h, x, y, p, time, i) {
     const k = Sim.fallen(h, p), soon = p - h.x + Sim.LET_GO, since = soon - Sim.FALL, shiver = k === 0 && soon > -240 && !reduced ? Math.sin(time * 70) * 2.4 : 0;
@@ -693,8 +789,9 @@
     const here = p;
     const skinAt = x => SCENES[sceneAt(L, x / C.BEAT_PX)].ground;
     if (L.def.water) water(L, cam, time, false);
-    L.ground.forEach(([a, b], i) => { if (b - cam > -60 && a - cam < W + 60) L.skins[i] === 'houses' ? house(a - cam, b - cam, G, 0, beat, a) : slab(a - cam, b - cam, G, false, L.skins[i]); });
+    for (const f of L.floor) if (f.b - cam > -60 && f.a - cam < W + 60) f.skin === 'houses' ? house(f.a - cam, f.b - cam, G, 0, beat, f.a) : slab(f.a - cam, f.b - cam, G, false, f.skin, false, 0, (f.joined ? 1 : 0) + (f.more ? 2 : 0));
     gusts(L, cam, time);
+    if (L.def.belts) conveyors(L, cam, time);
     // Knitted ceiling over the flying section
     const fly = L.portals.find(p => p.mode === 'fly'), run = L.portals.find(p => p.mode === 'run');
     if (L.def.cave) slab(-400 - cam, L.length + 3000 - cam, C.CEILING, true, 'cave');       // under the mountain there is a ceiling all the way
@@ -708,12 +805,13 @@
     for (const p of L.platforms) {
       if (p.x1 < cam - (p.ice || p.floe || p.bridge ? 300 : 40) || p.x0 > cam + W + 40) continue;
       if (p.bridge) { ropeBridge(L, p, cam, here, time); continue; }
-      if (p.ledge) { slab(p.x0 - cam, p.x1 - cam, p.y, false, 'stripe'); continue; }
+      if (p.lift) { lift(p, cam, here, time); continue; }
+      if (p.ledge) { slab(p.x0 - cam, p.x1 - cam, p.y, false, L.def.ledge || 'stripe', false, L.def.ledge === 'belt' && !reduced ? time * 90 : 0); continue; }
       if (p.hill) { slab(p.x0 - cam, p.x1 - cam, p.y, false, skinAt(p.x0), true); continue; }
       if (p.floe) { floe(p, cam, here, time); continue; }
-      if (p.ice) { (p.thin ? thinIce : cracking)(p, cam, here); continue; }
+      if (p.ice) { if (p.thin) thinIce(p, cam, here); else cracking(p, cam, here, L.def.crumble); continue; }
       if (p.plank) { const im = img['terrain/plank'], n = Math.max(1, Math.round((p.x1 - p.x0) / 170)), w = (p.x1 - p.x0) / n; for (let i = 0; i < n; i++) put(im, p.x0 - cam + i * w - 2, p.y - 8, w + 4, 47); continue; }
-      if (p.roof) { house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; }
+      if (p.roof) { if (L.def.roofs) rooftop(p, cam); else house(p.x0 - cam, p.x1 - cam, p.y, p.roof, beat, p.x0); continue; }
       put(img['terrain/platform-' + p.size], p.x0 - cam, p.y - 9, p.x1 - p.x0, 62);
     }
     if (opt.practice) L.checkpoints.forEach((x, i) => { if (i && x > cam - 60 && x < cam + W + 60) { g.globalAlpha = i <= s.checkpoint ? 1 : .75; put(img['objects/sign'], x - cam - 42, L.signs[i] - 90, 84, 95); g.globalAlpha = 1; } });
@@ -729,7 +827,7 @@
       for (const [ox, h] of [[-96, 150], [44, 172]]) { g.save(); g.translate(x + ox, G + 10); g.transform(1, reduced ? 0 : Math.sin(time * 7 + ox) * .05, 0, 1, 0, 0); put(im, 0, -h, h * im.width / im.height, h); g.restore(); }
       if (q.k > 1) for (let i = 0; i < 3; i++) chevron(x - 24 + i * 32, G - 66, 18, 0, .25 + .75 * Math.max(0, Math.sin(time * 9 - i * 1.1)));
     });
-    else L.speeds.forEach(q => {                                         // candy arches that change your speed
+    else if (!L.def.belts) L.speeds.forEach(q => {                       // candy arches that change your speed
       const im = img['objects/arch-' + (q.k > 1 ? 'fast' : 'slow')]; if (!im || q.x < cam - 220 || q.x > cam + W + 220) return;
       const h = q.k > 1 ? 262 : 220, w = h * im.width / im.height; put(im, q.x - cam - w / 2, G + 9 - h, w, h);
       if (q.k > 1) for (let i = 0; i < 3; i++) chevron(q.x - cam - 34 + i * 30, G - 92, 17, 0, .25 + .75 * Math.max(0, Math.sin(time * 9 - i * 1.1)));
@@ -737,7 +835,8 @@
     L.pads.forEach((q, i) => {
       const x = q.x - cam; if (x < -80 || x > W + 80) return;
       const t = now - (padHit[i] ?? -9), sq = 1 - .5 * Math.exp(-t * 7) * Math.cos(t * 26) + Math.sin(time * Math.PI * 4 + i) * .03, w = 66 * (1.5 - sq * .5), h = 58 * sq;
-      bold('objects/gumdrop-' + q.c, x - w / 2, q.y + 5 - h, w, h);
+      if (L.def.springs) bold('objects/spring-' + (t < .06 ? 1 : t < .5 ? 3 : 2), x - 42, q.y + 4 - 84, 84, 84);      // a spring: squashed for a moment, then it shoots up
+      else bold((L.def.pads || 'objects/gumdrop-') + q.c, x - w / 2, q.y + 5 - h, w, h);
       if (t > .6) for (let k = 0; k < 2; k++) chevron(x, q.y - 76 - k * 17 - Math.sin(time * 6) * 4, 11, -Math.PI / 2, .35 + .65 * Math.max(0, Math.sin(time * 8 - k * 1.2)));
     });
     for (const [i, h] of L.hazards.entries()) {
@@ -745,6 +844,7 @@
       const y = Sim.hazardY(h, p) + (h.on ? sunk(h.on, p) : 0), x = h.x - cam; if (y > H + 120) continue;
       if (h.t === 'tall') { g.save(); g.translate(x, y + h.dir * 8); g.scale(1, h.dir); if (h.pic) { g.scale(1, -1); bold('hazards/' + h.pic, -h.w / 2, -16, h.w, h.h + 18); } else bold('hazards/spike-tall', -h.w / 2, -h.h - 8, h.w, h.h + 8); g.restore(); }
       else if (h.t === 'icefall') icefall(h, x, y, p, time, i);
+      else if (h.t === 'ornfall') ornfall(h, x, y, p, time);
       else if (h.drop) icicle(h, x, y, p, time);
       else if (h.t === 'tower') bold('hazards/ice-tower', x - h.w / 2, G + 8 - h.h, h.w, h.h);
       else if (h.t === 'hail') { bold('hazards/ice-shelf', x - h.w / 2, h.y, h.w, h.h + 2); cloud(i, x - h.w * .34, 26 + h.h * .16, h.w * .8); cloud(i + 1, x + h.w * .34, 22 + h.h * .16, h.w * .8); cloud(i + 2, x, 18 + h.h * .12, h.w * .8); }
@@ -761,8 +861,26 @@
         g.strokeStyle = '#2a0714'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, -20); g.lineTo(0, top); g.stroke(); g.strokeStyle = '#f2bd45'; g.lineWidth = 3; g.setLineDash([7, 3]); g.stroke(); g.setLineDash([]);
         bold(h.pic, -h.w / 2, y - h.h, h.w, h.h); g.restore();
       }
+      else if (h.t === 'press' || h.t === 'hammer') {                 // they pound away on the beat; when he gets there the press is shut and the hammer lies on the floor
+        const d = (p - h.x) / C.BEAT_PX, f = reduced || (d > -1.5 && d < .6) ? 5 : 1 + (Math.floor(beat * 8) % 8 + 8) % 8;
+        if (h.t === 'press') bold('hazards/press-' + f, x - h.w / 2, y - h.h + 6, h.w, h.h); else bold('hazards/hammer-' + f, x - 103, y - h.h + 4, h.w, h.h);      // 103: where the hammer's stand is in its picture
+      }
+      else if (h.t === 'column') {                                     // metal blocks piled up with spikes at the end: from the floor up, or from the ceiling down
+        const up = h.dir > 0, body = h.h - 24, bh = 64, from = up ? y - body : y;
+        g.save(); g.beginPath(); g.rect(x - 70, from, 140, body); g.clip();
+        const [block, cap] = L.def.column || ['hazards/block', 'hazards/spikes'];      // gingerbread: cookie blocks with cookie spikes
+        for (let k = 0; k * bh < body + bh; k++) bold(block, x - 37, up ? y - body + k * bh - 4 : y + body - (k + 1) * bh + 4, 74, bh);
+        g.restore();
+        if (up) bold(cap, x - 44, y - h.h - 2, 88, 34 + (L.def.column ? 8 : 0));
+        else if (L.def.column) { g.save(); g.translate(0, 2 * (y + body + 13)); g.scale(1, -1); bold(cap, x - 44, y + body - 8, 88, 42); g.restore(); }      // the same spikes upside down
+        else bold('hazards/spikes-down', x - 44, y + body - 8, 88, 36);
+      }
       else if (h.r) { g.save(); g.translate(x, y - h.h / 2); g.rotate(time * h.spin); bold('hazards/' + (h.pic || h.t), -h.w / 2, -h.h / 2, h.w, h.h); g.restore(); }
       else bold('hazards/' + h.t, x - h.w / 2, y - h.h + 6, h.w, h.h);
+      if (/^chim/.test(h.t) && !reduced) for (let j = 0; j < 2; j++) {    // smoke from the chimney, rising and growing
+        const k = (time * .45 + j * .5 + h.x * .0007) % 1, im = img['effects/smoke-' + (1 + Math.floor(k * 8))], z = 46 + 40 * k;
+        if (im) { g.globalAlpha = .7 * (1 - k * k); put(im, x - z * .35 + k * 24, y - h.h - z * .8 - k * 46, z, z); g.globalAlpha = 1; }
+      }
     }
     for (let i = 0; i < L.enemies.length; i++) if (Math.abs(L.enemies[i].x - cam - W / 2) < W / 2 + 700) enemy(L, i, s, p, cam, time);
     for (const p of L.portals) if (p.x > cam - 200 && p.x < cam + W + 200) {

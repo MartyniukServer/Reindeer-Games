@@ -2,9 +2,9 @@
 
 ## 🔥 In Progress
 - [ ] **Build the last six levels** (started Dec 17: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
-  - [ ] 9 **Workshop Mayhem** — Nutcracker March. Conveyor belts, crushers, swinging hammers, gears; nutcracker, toy robot, elf, jack-in-the-box
-  - [ ] 10 **Gingerbread Gauntlet** — Twelve Days of Christmas. Cookie ground, spring pads, crumbling bridges, rolling peppermints, candy saws; gingerbread man, marshmallow, cupcake
-  - [ ] 11 **Midnight Express** — Up on the Housetop. Fast rooftop run over chimneys under the moon; cats, owls, falling ornaments
+  - [x] 9 **Workshop Mayhem** — done Dec 17. Conveyor belts, presses, hammers, gears, a lift, flying through the rafters; nutcracker, toy robot, jester elf throwing presents, jack-in-the-box. Music is Ding Dong Merrily on High (see below)
+  - [x] 10 **Gingerbread Gauntlet** — done Dec 17. Cookie ground, springs, cookie bridges that crumble behind you, rolling peppermints and gumballs, spinning candy, flying over the rooftops; gingerbread man, marshmallow, cupcake. Music: The Twelve Days of Christmas
+  - [x] 11 **Midnight Express** — done Dec 17. Roof to roof under the moon, smoking chimneys, swinging lanterns, falling ornaments, flying over chimney stacks, two fast stretches; cat, owl, presents with wings, postman elf who throws presents or races up from behind. Music: Up on the Housetop
   - [ ] 12 **Aurora Ascension** — Silent Night. Nearly all flying through northern lights and floating ice islands; wisps, owls, star sprites, crystal gates
   - [ ] 13 **Sweater Overload** — Christmas medley. Sweater patterns that keep changing, neon speed arrows, lots of run-to-fly switches; sweater monster, angry ornaments, yarn octopus
   - [ ] 14 **The Night Before Christmas** — Joy to the World. Finale with a bit of every level, ends catching Santa's sleigh at sunrise with fireworks
@@ -17,6 +17,7 @@
 - [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
 
 ## 📋 Backlog
+- [ ] **Nutcracker March for Workshop Mayhem** — the level design asked for it, but no written-out melody could be found online to check the notes, so the level plays Ding Dong Merrily on High. If you have sheet music (a photo is fine), it can go in.
 - [ ] Rebuild Santa Delivery with the new knitted artwork (it still uses the old drawings)
 - [ ] Offline play
 - [ ] Unlockable sweaters and trails (rainbow trail is already cut)

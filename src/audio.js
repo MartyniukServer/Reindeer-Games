@@ -2,7 +2,8 @@
  * All music and sounds are generated here: no audio files, nothing to license.
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
  * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914), God Rest Ye Merry, Gentlemen (trad., 1700s),
- * We Three Kings (Hopkins, 1857),
+ * We Three Kings (Hopkins, 1857), Ding Dong Merrily on High (Branle de l'Official, Arbeau's Orchésographie, 1589),
+ * The Twelve Days of Christmas (English, with Frederic Austin's tune of 1909), Up on the Housetop (Hanby, 1864),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -43,6 +44,20 @@
   const threeKings = 'B4:1.5 A4:.5 G4:1.5 E4:.5  F#4:.5 G4:.5 F#4 E4:2 ', starOf = 'G4:1.5 G4:.5 G4:1.5 D4:.5  G4:1.5 E4:.5 G4:2 ';
   const orient = tune(`${threeKings} ${threeKings}  G4:1.5 G4:.5 A4:1.5 A4:.5  B4:1.5 B4:.5 D5:.5 C5:.5 B4  A4:.5 B4:.5 A4 G4:1.5 F#4:.5  E4:2 F#4:1.5 A4:.5  ${starOf} ${starOf}  G4:1.5 G4:.5 A4:1.5 B4:.5  C5:1.5 B4:.5 A4:1.5 B4:.5  ${starOf}`);
   /** Every tune the levels can ask for. ch = one chord per bar. */
+  // Ding Dong Merrily on High: a French dance tune printed in 1589. Two bars of bells, then the long Gloria that runs down like a machine.
+  const ding = 'Bb4 Bb4 C5:.5 Bb4:.5 A4:.5 G4:.5  F4:3 F4  G4 Bb4 Bb4 A4  Bb4:2 Bb4:2 ';
+  const dingdong = tune(`${ding} ${ding}  F5:1.5 Eb5:.5 D5:.5 Eb5:.5 F5:.5 D5:.5  Eb5:1.5 D5:.5 C5:.5 D5:.5 Eb5:.5 C5:.5  D5:1.5 C5:.5 Bb4:.5 C5:.5 D5:.5 Bb4:.5
+                         C5:1.5 Bb4:.5 A4:.5 Bb4:.5 C5:.5 A4:.5  Bb4:1.5 A4:.5 G4:.5 A4:.5 Bb4:.5 G4:.5  A4:1.5 G4:.5 F4 F4  G4 Bb4 Bb4 A4  Bb4:2 Bb4:2`);
+  // The Twelve Days of Christmas: the first day, the second day, then the fifth with its five gold rings, counting back down to the partridge.
+  // The two bars in 3/4 ('four calling birds, three French hens') are stretched to 4/4 here, so every bar has one chord.
+  const partridge = 'C5 D5:.5 Bb4:.5 A4:.5 F4:.5 G4  F4:3 C4:.5 C4:.5 ';
+  const twelve = tune(`C4 F4:.5 F4:.5 F4 E4:.5 F4:.5  G4:.5 A4:.5 Bb4:.5 G4:.5 A4:1.5 Bb4:.5  ${partridge}
+                       C4:.5 F4:.5 F4:.5 F4:.5 F4 E4:.5 F4:.5  G4:.5 A4:.5 Bb4:.5 G4:.5 A4:2  C5 G4:.5 A4:.5 Bb4 A4:.5 Bb4:.5  ${partridge}
+                       C4 F4:.5 F4:.5 F4 E4:.5 F4:.5  G4:.5 A4:.5 Bb4:.5 G4:.5 A4:2  C5:2 D5:.5 B4:1.5  C5:4
+                       C5:.5 Bb4:.5 A4:.5 G4:.5 F4:2  Bb4 D4 F4:2  G4:.5 F4:.5 E4:.5 D4:.5 C4 A4:.5 Bb4:.5  ${partridge}`);
+  // Up on the Housetop: the verse, then the 'Ho, ho, ho! Who wouldn't go!' chorus.
+  const housetop = tune(`D5 D5:.5 E5:.5 D5 B4:.5 A4:.5  G4 B4 D5:2  E5 E5 D5 B4  A4 D5 D5:2  D5 D5:.5 E5:.5 D5 B4:.5 A4:.5  G4 B4 D5:2  E5 E5:.5 E5:.5 D5:.5 D5:.5 B4  A4 D5 G4:2
+                         C5 C5 E5:2  D5 D5:.5 D5:.5 B4:2  A4 C5 C5:2  B4 D5:.5 D5:.5 G4 B4  D5 D5:.5 E5:.5 D5 B4  C5 D5 E5 -  D5 D5:.5 E5:.5 D5:.5 D5:.5 B4  A4 D5 G4 -`);
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
     'jingle-chorus': { t: chorus, ch: 'C C C C F C Dm G C C C C F C G C' },
@@ -52,6 +67,9 @@
     bells: { t: bells, ch: 'Gm Gm Eb Cm Gm Bb Eb Cm Gm Cm D D Gm Eb Cm Gm' },
     gentlemen: { t: gentlemen, ch: 'Em Em Em C B Em Em C B Am G Em D G B Em D G B Em' },
     orient: { t: orient, ch: 'Em B Em B Em G Am Em G C G C Em C G G' },
+    dingdong: { t: dingdong, ch: 'Bb F Eb Bb Bb F Eb Bb Bb Cm Bb F Gm F Eb Bb' },
+    housetop: { t: housetop, ch: 'G G C D G G C G  C Bm Am G G C G G' },
+    twelve: { t: twelve, ch: 'F C Bb F  F C C Bb F  F C G C F Bb C Bb F' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
   };
 

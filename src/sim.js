@@ -86,6 +86,31 @@
     'icefall':      { w: 124, h: 71, boxes: [[0, 0, 64, 26], [3, 26, 20, 24]], drop: true },     // a lump of ice breaks off high above, and is a heap of snow by the time he is there
     'storm-flake':  { w: 84, h: 93, r: 30, spin: 1.7 },
     'storm-flake-big': { w: 126, h: 139, r: 46, spin: 1.3, pic: 'storm-flake' },
+    // Workshop Mayhem. press and hammer pound away to the music, but only the drawing moves: when he gets there
+    // the press is shut and the hammer lies on the floor in front of its stand, and that is what the boxes are
+    'press':        { w: 115, h: 106, boxes: [[0, 0, 72, 24], [0, 24, 52, 30]] },
+    'hammer':       { w: 165, h: 118, boxes: [[0, 0, 46, 24], [0, 24, 24, 20], [-44, 0, 26, 22]] },
+    'gear':         { w: 80, h: 80, r: 27, spin: -2.2 },
+    // Gingerbread Gauntlet: cookie spikes, cookie blocks with spikes on top, spinning candy
+    'gspike-1':  { w: 52, h: 52, boxes: [[0, 0, 36, 18], [0, 18, 18, 16]] },
+    'gspike-2':  { w: 95, h: 60, boxes: [[0, 0, 76, 18], [-20, 18, 18, 18], [20, 18, 18, 18]] },
+    'gspike-3':  { w: 118, h: 58, boxes: [[0, 0, 98, 18], [-38, 18, 14, 16], [0, 18, 14, 16], [38, 18, 14, 16]] },
+    'gbox-1':    { w: 58, h: 75, boxes: [[0, 0, 48, 42], [0, 42, 20, 18]] },
+    'gbox-2':    { w: 86, h: 80, boxes: [[0, 0, 66, 40], [-16, 40, 14, 16], [16, 40, 14, 16]] },
+    'mintsaw':   { w: 82, h: 80, r: 28, spin: 3.2 },
+    'cookiesaw': { w: 80, h: 80, r: 28, spin: -2.6 },
+    'pinwheel':  { w: 120, h: 120, r: 44, spin: 2.4 },
+    // Midnight Express: chimneys on the roofs, and an ornament that falls off its string in front of you
+    'chim-1':     { w: 60, h: 61, boxes: [[0, 0, 44, 48]] },
+    'chim-2':     { w: 52, h: 78, boxes: [[0, 0, 34, 62]] },
+    'chim-brick': { w: 52, h: 67, boxes: [[0, 0, 40, 52]] },
+    'ornfall':    { w: 56, h: 63, boxes: [[0, 0, 44, 28], [0, 28, 32, 22]], drop: true },
+    'gear-big':     { w: 136, h: 136, r: 48, spin: 1.5, pic: 'gear' },
+    'spikes':       { w: 115, h: 44, boxes: [[0, 0, 84, 16], [-30, 16, 10, 12], [0, 16, 10, 14], [30, 16, 10, 12]] },
+    'woodbox':      { w: 82, h: 70, boxes: [[0, 0, 54, 46]] },
+    'toolbox':      { w: 77, h: 64, boxes: [[0, 0, 50, 38]] },
+    'toolbox-red':  { w: 82, h: 64, boxes: [[0, 0, 52, 38]] },
+    'spool':        { w: 67, h: 62, boxes: [[0, 0, 44, 42]] },
   };
   /*
    * Enemies. Where one is depends only on how far the player has come (p), never on chance or on a clock,
@@ -140,6 +165,26 @@
     racer:   { move: 'race', w: 120, h: 90, boxes: [[-2, 0, 54, 32]], speed: 2, lead: 5.2 },
     digger:  { move: 'pop', w: 100, h: 105, boxes: [[0, 0, 54, 22], [0, 22, 34, 34]] },
     woolball: { move: 'roll', w: 92, h: 92, r: 34, speed: .55, lead: 5 },
+    // Workshop Mayhem. The jester elf throws presents; the jack-in-the-box springs up and ducks back in before you get there
+    nutcracker: { move: 'walk', w: 120, h: 131, boxes: [[0, 0, 34, 62]], range: .5, every: 6 },
+    robot:   { move: 'slide', w: 115, h: 111, boxes: [[0, 0, 46, 54]], speed: .6, lead: 2.6 },
+    jester:  { move: 'throw', w: 135, h: 115, boxes: [[0, 0, 36, 52]], ammo: 'present' },
+    present: { move: 'ball', w: 48, h: 32, r: 14, up: 16, speed: .8 },
+    jack:    { move: 'pop', w: 100, h: 131, boxes: [[0, 0, 50, 46]] },
+    bauble:  { move: 'swing', w: 69, h: 75, r: 28, range: .3, every: 3 },
+    // Gingerbread Gauntlet. The cupcake charges at you; peppermints and gumballs roll at you
+    cookieman: { move: 'walk', w: 110, h: 100, boxes: [[0, 0, 36, 62]], range: .5, every: 6 },
+    mallow:  { move: 'hop', w: 110, h: 98, boxes: [[0, 0, 42, 50]], every: 2, air: 1.2, high: 165 },
+    cupcake: { move: 'slide', w: 115, h: 105, boxes: [[0, 0, 46, 58]], speed: .6, lead: 2.6 },
+    mintroll: { move: 'roll', w: 92, h: 92, r: 34, speed: .55, lead: 5 },
+    gumball: { move: 'roll', w: 92, h: 92, r: 34, speed: .7, lead: 5 },
+    // Midnight Express. The postman elf throws presents, or comes running from behind (dashelf); owls and presents with wings swoop down
+    cat:     { move: 'walk', w: 110, h: 80, boxes: [[0, 0, 50, 40]], range: .5, every: 6 },
+    owl:     { move: 'swoop', w: 115, h: 70, boxes: [[0, 10, 40, 30]], speed: .5, lead: 3, high: 200 },
+    giftbird: { move: 'swoop', w: 110, h: 75, boxes: [[0, 12, 40, 34]], speed: .5, lead: 3, high: 200 },
+    postelf: { move: 'throw', w: 110, h: 90, boxes: [[0, 0, 34, 52]], ammo: 'present' },
+    dashelf: { move: 'race', w: 110, h: 90, boxes: [[-2, 0, 40, 50]], speed: 2, lead: 5.2 },
+    lantern: { move: 'swing', w: 50, h: 64, r: 22, range: .3, every: 3 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
@@ -228,6 +273,16 @@
         const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2, foot = C.GROUND + 44, hh = foot - bottom, w = hh * 1.22, sw = 250, sh = 188;      // foot: it stands in the water
         if (hh > 70) L.hazards.push({ t: 'berg', x, y: foot, y0: foot, w, h: hh, sway: 0, boxes: [[0, 0, w * .72, hh * .3], [w * .05, hh * .3, w * .42, hh * .28], [w * .12, hh * .58, w * .15, hh * .34]] });
         if (!e.open) L.hazards.push({ t: 'skyfloe', x: x + (e.lean || 0), y: top - sh, y0: top - sh, w: sw, h: sh, dir: -1, sway: 0, boxes: [[0, 0, sw * .84, sh * .34], [0, sh * .34, sw * .6, sh * .26], [sw * .03, sh * .6, sw * .34, sh * .2], [sw * .05, sh * .8, sw * .13, sh * .14]] });
+      } else if (e.t === 'lift') {
+        L.platforms.push({ x0: x, x1: x + px(e.w), y: base, sink: -e.rise, lift: true });      // a conveyor belt on ropes: it goes UP while he rides it
+      } else if (e.t === 'machines') {
+        // Flying gate in the workshop: a pile of metal blocks with spikes on top, and one hanging from the ceiling with spikes underneath. e.y = middle of the opening
+        const top = e.y - e.gap / 2, bottom = e.y + e.gap / 2;
+        if (C.GROUND - bottom > 30) L.hazards.push(column(x, C.GROUND, C.GROUND - bottom, 1));
+        if (top - C.CEILING > 30 && !e.open) L.hazards.push(column(x + (e.lean || 0), C.CEILING, top - C.CEILING, -1));
+      } else if (e.t === 'stack') {
+        // A big chimney stack to fly over: picture n (1-4), h tall
+        const hh = e.h, w = hh * [.836, .805, .706, .87][e.n - 1]; L.hazards.push({ t: 'stack-' + e.n, x, y: C.GROUND, y0: C.GROUND, w, h: hh, sway: 0, boxes: [[0, 0, w * .78, hh * .62], [0, hh * .62, w * .58, hh * .3]] });
       } else if (e.t === 'plank') {
         L.platforms.push({ x0: x, x1: x + px(e.w), y: base, plank: true });
       } else if (e.t === 'gate') {
@@ -264,6 +319,11 @@
     L.ground.push([from, L.length + 4000]);
     for (const k of ['hazards', 'enemies', 'platforms', 'stars', 'gifts', 'portals', 'pads', 'speeds', 'gusts']) L[k].sort((a, b) => (a.x ?? a.x0) - (b.x ?? b.x0));
     return L;
+  }
+
+  /** A pile of metal blocks with a row of spikes at its end. dir -1 = hangs from the ceiling. */
+  function column(x, y, h, dir) {
+    return { t: 'column', x, y, y0: y, w: 76, h, dir, sway: 0, boxes: [[0, 0, 62, h - 18], [0, h - 18, 50, 14]] };
   }
 
   function tallSpike(x, y, h, dir) {
@@ -316,7 +376,7 @@
     return false;
   }
 
-  /** How high a platform is when the player has reached x. Only floating ice moves: it sinks while he runs over it. */
+  /** How high a platform is when the player has reached x. Only floating ice and lifts move: ice sinks while he runs over it, a lift goes up. */
   const surface = (p, x) => { if (!p.sink) return p.y; const k = Math.max(0, Math.min(1, (x - p.x0) / (p.x1 - p.x0))); return p.y + p.sink * k * k; };
 
   const overGround = (L, x) => { for (const [a, b] of L.ground) if (x >= a - 12 && x <= b + 12) return true; return false; };
@@ -328,7 +388,7 @@
     for (const p of L.platforms) {
       if (x < p.x0 - 10 || x > p.x1 + 10) continue;
       const y = surface(p, x), rides = stood && p.sink && Math.abs(was - y) < 4;      // rides = goes down together with the floe, instead of falling after it in tiny hops
-      if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.bridge || p.ice || p.floe ? 18 : 6) && to >= y)) && (floor === null || y < floor)) floor = y;
+      if ((rides || (was <= y + (p.roof || p.hill || p.ledge || p.bridge || p.ice || p.floe || p.lift ? 18 : 6) && to >= y)) && (floor === null || y < floor)) floor = y;
     }
     return floor;
   }

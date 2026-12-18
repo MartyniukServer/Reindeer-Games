@@ -47,6 +47,30 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - `chase` with `avalanche: true` = wall of snow behind him, drawn only. It ends at `to`, which must be the start of a gap. Rope bridges after `from` are torn away behind him.
 - `icefall` = `drop` like the icicles, but it hangs from the clouds and lands as a heap.
 
+### Workshop Mayhem (level 9)
+- `belts: true` = the fast stretches (`speed` events, 1.2, `quick()` in the level file) are drawn as conveyor belts on the floor (`conveyors()`), not candy arches. `ledge: 'belt'` = ledges are small belts. `pads: 'objects/giftpad-'` = the bouncy pads are presents.
+- `floors: true` = the floor changes with the scene (metal blocks, red crates) even without a gap. Older levels do not set it, so they look as before.
+- `press` and `hammer` pound to the music, but that is only drawn: from 1.5 beats before him they are shut / lying on the floor, and that is what their boxes are. The hammer's head lies in front of its stand, so `hammer(n)` in the level file sits .11 beat further on than `jump(n)`.
+- `lift` = a belt on ropes that goes UP by `rise` while he crosses it: a floe with negative `sink` (`Sim.surface`). It moves less than 4 px a step, so he rides it.
+- `machines(b, y, gap)` = flying gate: metal blocks with spikes from below and from the ceiling (`column()` in sim.js). Plain rectangles in the rules.
+- Enemies: `nutcracker` (walk), `robot` (slide: marches at you), `jester` (throw, ammo `present`), `jack` (pop, the jack-in-the-box), `bauble` (swing: run under it).
+- Music: Ding Dong Merrily on High (1589). The design asked for the Nutcracker March, but no written-out melody could be found to check it against, and it is not played from memory.
+
+### Gingerbread Gauntlet (level 10)
+- `crumble: true` = `ice` bridges (`cookies(b, w, h)` in the level file) are cookie blocks that crumble and fall behind him (`cracking()` draws `terrain/crumble-1..4`). In the rules they are solid, as in Frostbite Caverns.
+- `springs: true` = bouncy pads are springs: squashed for a moment, then stretched (`objects/spring-1..3`). `ledge: 'icing'`.
+- `column: [block, cap]` = the flying gates (`machines`) drawn with other pictures: cookie blocks and cookie spikes, turned upside down when they hang.
+- Enemies: `cookieman` (walk), `mallow` (hop), `cupcake` (slide: runs at you), `mintroll` and `gumball` (roll). Dangers: `gspike-1..3`, `gbox-1..2`, spinning `mintsaw`, `cookiesaw`, `pinwheel` (flying).
+- Music: The Twelve Days of Christmas, tune from a 1970 BBC school songbook (Frederic Austin's 1909 tune). The two 3/4 bars are stretched to 4/4.
+
+### Midnight Express (level 11)
+- `roofs: true` = `roof(b, w, h, c)` platforms are knitted roofs (`rooftop()` in render.js: `roof` or `roof2` picture, a dark house below) instead of Tinsel Town's houses. The rooftop passages copy Tinsel Town's layout, which the robot had already proven. `ledge: 'beam'`.
+- `stack(b, n, h)` = a big chimney stack to fly over (picture `stack-n`, n 1-4). Chimneys (`chim-*`) smoke: drawn only (`effects/smoke-1..8`).
+- `ornfall` = a `drop` hazard like the icicles: an ornament hangs on a string from the top of the screen, falls, and lies in a puff of snow (`ornfall()` in render.js).
+- Enemies: `cat` (walk), `owl` and `giftbird` (swoop; the winged present uses its flying drawings for the dive too, via `HOP`), `postelf` (throws presents), `dashelf` (race: comes from behind; drawings shared with postelf through `LOOK`), `lantern` (swing: run under it).
+- The backdrop is cut through the middle of the moon before it is mirrored, so there is one moon instead of two side by side.
+- Music: Up on the Housetop (Hanby, 1864).
+
 ### A skill for every reindeer
 - `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
 - **The rule: a quick tap does exactly the same for everybody, and a skill only adds something on top.** So one set of levels fits all. Keep to it with any new skill, and run `tests/skills.js`.
@@ -70,7 +94,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -93,7 +117,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files
