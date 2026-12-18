@@ -102,6 +102,11 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - Enemies: `harry` (walk), `marv` (slide), `spider` (hop), `pcan` (swing). Dangers: `hpaint-1..4`, `htoy-1..3`, `hball-1..4`, `iron` (drop: hangs on a cord, falls, drawn by `iron()`), `bshelf` (tips over in front of him: only drawn, the rules see the heap). Burglars burst into feathers when flattened.
 - Art: `tools/build_booby_trap.py` from `assets/source/2026-12-17-batch10`. Kevin: `heroes/kevin` → `build_borders.py kevin` → `bordered/kevin` (4 running drawings only; no `build_gallop`).
 - Music: Carol of the Bells (`bells`), three times.
+- **Holiday Meltdown** (Christmas Vacation): the picked reindeer plays, the Griswolds are the enemies. `roofs: ['vsnow', 'vroof', 'vdeck']`, `ledge: 'vgutter'` (rain gutters with lights), `pads: 'objects/vpad-'` (snow pile). Backdrop `griswold` (cut through the moon and mirrored).
+- Scene layers: `unlit` darkens the street (the lights are not on yet), `garland` = strings of lights across the sky that blink on every beat (`effects/vlights-1..5`). The last scene `vlit` has neither darkness nor dim lights: the whole street lights up, with fireworks.
+- `sled: { from, to }` = he rides a sled down the hill (`objects/vsled` under him, `vspray` snow behind, one gallop drawing held still): drawing only, with `slopes` and the usual fast `speed` stretch. Only arrows mark where the fast part starts.
+- Enemies: `clark`, `eddie`, `art` (walk, 4 steps), `aunt` (throw, ammo `pie`, which wiggles like a present), `squirrel` (race: from behind), `vsled` (slide: runaway sled). Dangers: `ladder` and `xtree` tip over like `bshelf` (6 drawings; one rule in `render.js` for all three), `vtangle-1/2`, `vpost-1/2` (boxes kept small for the tap windows), `vwire` (sparks, `effects/vspark-1..8`).
+- Art: `tools/build_holiday_meltdown.py` from `assets/source/2026-12-17-batch11` (the tools read the `.png` copies of the sheets there). Music: Deck the Halls, Jingle Bells chorus, Deck the Halls 2 semitones up.
 
 ### A skill for every reindeer
 - `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
@@ -126,7 +131,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`, `tools/build_booby_trap.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`, `tools/build_booby_trap.py`, `tools/build_holiday_meltdown.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -150,7 +155,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, the Christmas Movie Collection (1 of 18: Booby Trap Blitz), three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, the Christmas Movie Collection (2 of 18: Booby Trap Blitz, Holiday Meltdown), three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files
