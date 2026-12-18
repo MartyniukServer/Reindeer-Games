@@ -132,6 +132,21 @@
     'fmine-1':    { w: 75, h: 76, r: 28, spin: 1.5 },
     'fmine-2':    { w: 75, h: 76, r: 28, spin: 1.5 },
     'fmine-3':    { w: 75, h: 76, r: 28, spin: 1.5 },
+    // Booby Trap Blitz (Home Alone): paint cans, toy cars and glass ornaments on the floor, an iron that falls off a shelf above (drop, like
+    // the icicles), and a bookshelf that tips over in front of him: it falls 1.5 beats before he gets there, and the heap on the floor is its box
+    'hpaint-1':   { w: 56, h: 58, boxes: [[0, 0, 46, 44]] },
+    'hpaint-2':   { w: 56, h: 58, boxes: [[0, 0, 46, 44]] },
+    'hpaint-3':   { w: 56, h: 58, boxes: [[0, 0, 46, 44]] },
+    'hpaint-4':   { w: 56, h: 58, boxes: [[0, 0, 46, 44]] },
+    'htoy-1':     { w: 95, h: 52, boxes: [[0, 0, 84, 24], [4, 24, 46, 20]] },
+    'htoy-2':     { w: 95, h: 57, boxes: [[0, 0, 84, 26], [0, 26, 50, 22]] },
+    'htoy-3':     { w: 95, h: 56, boxes: [[0, 0, 84, 24], [0, 24, 50, 18]] },
+    'hball-1':    { w: 48, h: 69, boxes: [[0, 0, 40, 40]] },
+    'hball-2':    { w: 48, h: 70, boxes: [[0, 0, 40, 40]] },
+    'hball-3':    { w: 48, h: 69, boxes: [[0, 0, 40, 40]] },
+    'hball-4':    { w: 48, h: 70, boxes: [[0, 0, 40, 40]] },
+    'iron':       { w: 62, h: 60, boxes: [[0, 0, 50, 28], [4, 28, 30, 18]], drop: true },
+    'bshelf':     { w: 180, h: 145, boxes: [[0, 0, 92, 22], [0, 22, 48, 14]] },
     'zap':        { w: 72, h: 51, boxes: [[0, 0, 58, 14], [0, 14, 42, 16], [-25, 14, 10, 24], [25, 14, 10, 24]] },
     'gear-big':     { w: 136, h: 136, r: 48, spin: 1.5, pic: 'gear' },
     'spikes':       { w: 115, h: 44, boxes: [[0, 0, 84, 16], [-30, 16, 10, 12], [0, 16, 10, 14], [30, 16, 10, 12]] },
@@ -222,6 +237,11 @@
     // The Night Before Christmas: the fairy dives from the sky, the lantern swings (run under it). Everybody else comes from the earlier levels
     fairy: { move: 'swoop', w: 160, h: 80, boxes: [[-10, 14, 42, 38]], speed: .5, lead: 3, high: 160 },
     flamp: { move: 'swing', w: 50, h: 79, r: 22, range: .3, every: 3 },
+    // Booby Trap Blitz: Harry walks up and down with his sack, Marv runs at you, the tarantula hops. The paint can swings on its rope: run under it
+    harry: { move: 'walk', w: 150, h: 110, boxes: [[0, 0, 42, 64]], range: .5, every: 6 },
+    marv: { move: 'slide', w: 150, h: 120, boxes: [[0, 0, 44, 66]], speed: .6, lead: 2.6 },
+    spider: { move: 'hop', w: 145, h: 80, boxes: [[0, 0, 62, 34]], every: 2, air: 1.2, high: 150 },
+    pcan: { move: 'swing', w: 58, h: 74, r: 24, range: .3, every: 3 },
     monster: { move: 'slide', w: 140, h: 100, boxes: [[0, 0, 54, 60]], speed: .6, lead: 2.6 },
     octopus: { move: 'walk', w: 150, h: 90, boxes: [[0, 0, 60, 40]], range: .5, every: 6 },
     rorn: { move: 'hop', w: 75, h: 80, boxes: [[0, 4, 46, 46]], every: 2, air: 1.2, high: 150 },

@@ -4,6 +4,11 @@
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
+- [ ] **Christmas Movie Collection** (asked Dec 17: "Christmas movie theme levels. Some will have new characters, like the Home Alone Theme will play as kevin instead of a reindeer, or John McClain in Die Hard". Owner: family game only, real movie names and characters are fine). Full plan: `docs/movie-collection-plan.md` (18 levels). Build order: Home Alone, Polar Express, Die Hard, Grinch, Christmas Vacation, Nightmare.
+  - [x] 1 **Booby Trap Blitz** (Home Alone) — done Dec 17. Kevin runs through his house: paint cans, toy cars, Christmas balls, falling irons, a bookshelf that tips over, bouncy armchair, iced kitchen floor, bookshelves over a hole in the cellar, roof to roof; Harry, Marv and the tarantula. Carol of the Bells. Kevin cannot fly, so no flights.
+  - [ ] **Second batch of art (17 pictures: Polar Express, Grinch, Elf, city) never arrived as files.** Put them in a folder, e.g. `assets/source/2026-12-17-batch11`, or send them again.
+  - [ ] **Kevin needs more drawings to move as smoothly as the reindeer:** he has 4 running drawings (the reindeer have 7-8, blended into 30), none for jumping, and his crash is his standing drawing tipped over. Wanted for every new player: 8 running (one whole stride), 3 jumping (take-off, top, coming down), 3-4 falling over / dazed, 3-4 cheering, 1 head-and-shoulders picture, all facing right, same size.
+  - The level picker has two shelves now: Reindeer Dash and Christmas Movies (`def.movie`).
 - [ ] **Hold = higher jump for everybody?** (asked Dec 17) — Prancer has it now, as a try-out. If the kids like it, all five could get it: the robot proved it is safe on every level. A quick tap must stay the normal jump, because with a smaller one none of the levels can be finished
 - [ ] **Tune difficulty** — after the kids play: which spot stops them most? Is Turbo fast enough? (one number per speed: `PACES` in `src/main.js`)
 - [ ] **Listen to the techno music** on a phone and on the PC: drum too loud, tune clear enough?
@@ -25,6 +30,7 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Longer pause after a crash** — completed Dec 17 (asked: "a little bit of a pause in between dying and restarting... Just another second or 2"). 3 seconds on every speed (was 1.5, and only 1 on Turbo). A tap restarts sooner, but not in the first 1.2 seconds.
 - [x] **Build the last six levels** — completed Dec 17, all six published. (started Dec 17: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
   - [x] 9 **Workshop Mayhem** — done Dec 17. Conveyor belts, presses, hammers, gears, a lift, flying through the rafters; nutcracker, toy robot, jester elf throwing presents, jack-in-the-box. Music is Ding Dong Merrily on High (see below)
   - [x] 10 **Gingerbread Gauntlet** — done Dec 17. Cookie ground, springs, cookie bridges that crumble behind you, rolling peppermints and gumballs, spinning candy, flying over the rooftops; gingerbread man, marshmallow, cupcake. Music: The Twelve Days of Christmas

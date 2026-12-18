@@ -95,6 +95,14 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - New enemies: `fairy` (swoop from above, flying drawings also used for the dive via `HOP`), `flamp` (lantern, swing). Dangers: `fgift-1..3`, `fdrum`, `fhorse`, `fsaw-1..3` (only on the fast stretches: at normal speed the tap window is too short), `fmine-1..3`.
 - The backdrop is cut through the moon and through the workshop's gear door before it is mirrored: one moon, one workshop.
 
+### Christmas Movie Collection
+- A level with `movie: '...'` goes on the second shelf of the level picker (`SHELVES` in `main.js`, choice saved as `save.shelf`). Numbers and the Next button stay on their own shelf (`after()`). The plan for all 18: `docs/movie-collection-plan.md`.
+- `hero: 'kevin'` in a level file = who runs there, whatever reindeer was picked (`runner()` in `main.js`). Heroes with `only` in `HEROES` never show in the reindeer picker. Such a hero has no skill.
+- **Booby Trap Blitz** (Home Alone): Kevin has no flying drawings, so the level has no flights. `roofs: [..]` = `roof(b, w, h, c)` uses picture `c` of the list (`rooftop()`), `ledge: 'hshelf'`, `pads: 'objects/hpad-'` (armchair), `slick: true` = the fast stretches are drawn as an iced floor. Scenes `hstreet`, `hliving`, `hkitchen`, `hcellar`, `hroof`, `hyard` over the `house` backdrop (`room` and `cellar` darken it).
+- Enemies: `harry` (walk), `marv` (slide), `spider` (hop), `pcan` (swing). Dangers: `hpaint-1..4`, `htoy-1..3`, `hball-1..4`, `iron` (drop: hangs on a cord, falls, drawn by `iron()`), `bshelf` (tips over in front of him: only drawn, the rules see the heap). Burglars burst into feathers when flattened.
+- Art: `tools/build_booby_trap.py` from `assets/source/2026-12-17-batch10`. Kevin: `heroes/kevin` → `build_borders.py kevin` → `bordered/kevin` (4 running drawings only; no `build_gallop`).
+- Music: Carol of the Bells (`bells`), three times.
+
 ### A skill for every reindeer
 - `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
 - **The rule: a quick tap does exactly the same for everybody, and a skill only adds something on top.** So one set of levels fits all. Keep to it with any new skill, and run `tests/skills.js`.
@@ -118,7 +126,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`, `tools/build_booby_trap.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -132,6 +140,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Console: `__game.replay(await (await fetch('tests/solution-tinsel-town.json')).json())` plays a winning run. `__game.skip(5)` moves on 5 seconds. `__game.state` reports.
 
 ## Gotchas
+- After a crash the game waits `WAIT` (3) seconds on every speed before it restarts; a tap restarts sooner, but not before `SKIP` (1.2 s), so taps a child was still making do not restart at once (`main.js`).
 - Full screen only works from a tap, so Play, Resume and Next all ask for it. iPhone Safari cannot do it at all: those players get the Add to Home Screen tip instead. Chrome's `--headless=new` always refuses full screen; test it with Playwright's `chrome-headless-shell`.
 - The art tools never overwrite. To rebuild, move the old output folder away first. Reason: Acronis Active Protection treats a script that rewrites many pictures as ransomware and freezes it.
 - Always let the robot run a level to the very end in a browser after touching `render.js`: an error in the victory dance freezes the game at the finish, and the Node tests cannot see that (it went live once, 2026-12-17).
@@ -141,7 +150,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, the Christmas Movie Collection (1 of 18: Booby Trap Blitz), three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

@@ -20,10 +20,12 @@
   const KEY = 'reindeerDash.v1';
   let save = { best: {}, music: true, sound: true, hero: 'rudolph', pace: 'easy' };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* private mode */ }
-  if (!View.HEROES[save.hero]) save.hero = 'rudolph';
+  if (!View.HEROES[save.hero] || View.HEROES[save.hero].only) save.hero = 'rudolph';
   if (!PACES[save.pace]) save.pace = 'easy';
   /** The chosen reindeer's skill, and how fast everything runs: the speed setting, times a little more for Comet. */
-  const skill = () => View.HEROES[save.hero].skill, rush = () => pace.k * (skill() === 'speedy' ? Sim.SKILL.ZIP : 1);
+  /** Who runs: the chosen reindeer, unless the level has its own player (Kevin in Booby Trap Blitz). */
+  const runner = (def = level) => def.hero || save.hero;
+  const skill = () => View.HEROES[runner()].skill, rush = () => pace.k * (skill() === 'speedy' ? Sim.SKILL.ZIP : 1);
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* private mode */ } };
   const record = (id = level.id, p = save.pace) => { const key = p === 'easy' ? id : `${id}@${p}`; return save.best[key] = save.best[key] || { percent: 0, practice: 0, stars: 0, gifts: 0, wins: 0 }; };
   function setPace(id) { save.pace = id; pace = PACES[id]; worlds = courses[id === 'turbo' ? 1 : 0]; }
@@ -41,14 +43,14 @@
   async function go(i, isPractice) {
     const mine = ++going, slow = setTimeout(() => show('wait'), 150);
     choose(i); state = 'title'; $('waitFill').style.transform = 'scaleX(0)'; $('waitName').textContent = level.name;
-    await View.need(L, save.hero, p => { $('waitFill').style.transform = `scaleX(${p})`; });
+    await View.need(L, runner(), p => { $('waitFill').style.transform = `scaleX(${p})`; });
     if (mine !== going) return clearTimeout(slow);              // something else was tapped meanwhile
-    View.ready(L, save.hero);
+    View.ready(L, runner());
     await new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 400); });   // let the phone finish unpacking before the music starts
     clearTimeout(slow); if (mine === going) begin(isPractice);
   }
   /** Fetch a level's pictures quietly while the player reads a menu. */
-  const fetchAhead = w => { if (w) View.need(w, save.hero); };
+  const fetchAhead = w => { if (w) View.need(w, runner(w.def)); };
   function begin(isPractice) {
     practice = isPractice; attempt = 0; crashes = 0; checkpoint = null; restart();
   }
@@ -69,7 +71,19 @@
 
   /** The level picker: one picture card per level file, so a new level shows up here by itself. */
   const add = (parent, tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; parent.append(e); return e; };
-  function levels() { going++; state = 'title'; badge(); speeds(); cards(); show('levels'); toNext(); }
+  function levels() { going++; state = 'title'; badge(); shelves(); speeds(); cards(); show('levels'); toNext(); }
+  /** Two shelves of levels: the reindeer levels, and the Christmas Movie Collection (levels with a movie). The choice is remembered. */
+  const SHELVES = { main: '🦌 Reindeer Dash', movies: '🎬 Christmas Movies' };
+  const onShelf = w => !!w.def.movie === (save.shelf === 'movies');
+  /** The level after this one on the same shelf. */
+  const after = w => { const mine = worlds.filter(v => !!v.def.movie === !!w.def.movie); return mine[mine.indexOf(w) + 1]; };
+  function shelves() {
+    const box = $('shelves'); box.textContent = '';
+    for (const [id, label] of Object.entries(SHELVES)) {
+      const b = add(box, 'button', 'small ' + id, label); b.setAttribute('aria-pressed', id === (save.shelf || 'main'));
+      press(b, () => { if (id === (save.shelf || 'main')) return; save.shelf = id; store(); shelves(); cards(); toNext(); });
+    }
+  }
   function speeds() {
     const box = $('speeds'); box.textContent = '';
     for (const [id, p] of Object.entries(PACES)) {
@@ -80,12 +94,14 @@
   }
   function cards() {
     const box = $('cards'); box.textContent = '';
+    let count = 0;
     worlds.forEach((w, i) => {
+      if (!onShelf(w)) return;
       const r = record(w.def.id), card = add(box, 'div', 'level'), pic = add(card, 'button', 'pic');
       pic.style.backgroundImage = `url(assets/game/screens/level-${w.def.id}.webp?v=2)`; pic.setAttribute('aria-label', `Play ${w.def.name}`);
-      add(pic, 'b', 'num', String(i + 1));
+      add(pic, 'b', 'num', String(++count));
       if (r.wins) { const m = add(pic, 'img', 'won'); m.src = `assets/game/ui/${medalFor(w, r.stars, r.gifts)}.webp?v=1`; m.alt = 'Medal'; }
-      add(pic, 'span', 'name', w.def.name);
+      const name = add(pic, 'span', 'name', w.def.name); if (w.def.movie) add(name, 'small', '', '🎬 ' + w.def.movie);
       add(card, 'p', '', r.wins ? `★ ${r.stars}/${w.stars.length}   🎁 ${r.gifts}/3` : r.percent ? `Best so far: ${r.percent}%` : 'New!');
       const row = add(card, 'div', 'row'), play = add(row, 'button', 'small go2', '▶ Play'), prac = add(row, 'button', 'small alt', 'Practice');
       press(pic, () => go(i, false), true); press(play, () => go(i, false), true); press(prac, () => go(i, true), true);
@@ -93,7 +109,8 @@
   }
   /** Slide to the first level that still has to be finished. */
   function toNext() {
-    const at = worlds.findIndex(w => !record(w.def.id).wins); $('cards').children[at < 0 ? 0 : at].scrollIntoView({ inline: 'center', block: 'nearest' }); fetchAhead(worlds[at < 0 ? 0 : at]);
+    const mine = worlds.filter(onShelf), at = Math.max(0, mine.findIndex(w => !record(w.def.id).wins)), card = $('cards').children[at];
+    if (card) card.scrollIntoView({ inline: 'center', block: 'nearest' }); fetchAhead(mine[at]);
   }
 
   /** Pick your reindeer. Tapping one shows what it can do on the little stage. The choice is remembered on this device. */
@@ -110,15 +127,19 @@
     leave = back;
     const box = $('herd'); box.textContent = '';
     for (const [id, h] of Object.entries(View.HEROES)) {
+      if (h.only) continue;                                       // a level's own player is not a reindeer you can pick
       const b = add(box, 'button', 'hero'), im = add(b, 'img'); im.src = portrait(id); im.alt = ''; add(b, 'span', '', h.name); b.dataset.id = id;
       const p = add(b, 'span', 'power'); add(p, 'i', '', h.icon); p.append(' ' + h.power); add(b, 'small', '', h.short);
       press(b, () => { if (save.hero === id) return; save.hero = id; store(); title(); about(); });
     }
     about(); show('heroes');
   }
-  function pause() { if (state !== 'play') return; state = 'paused'; held = false; Sound.pause(); $('pauseInfo').textContent = `${practice ? 'Practice' : 'Attempt ' + attempt}  •  ${percent()}%`; $('pauseSkill').textContent = `${hero().icon} ${hero().name}: ${hero().tip}`; show('pause'); }
+  function pause() { if (state !== 'play') return; state = 'paused'; held = false; Sound.pause(); $('pauseInfo').textContent = `${practice ? 'Practice' : 'Attempt ' + attempt}  •  ${percent()}%`; { const h = View.HEROES[runner()]; $('pauseSkill').textContent = `${h.icon} ${h.name}: ${h.tip}`; } show('pause'); }
   function resume() { if (state !== 'paused') return; state = 'play'; held = pressed = false; show(null); Sound.resume(); }
 
+  /** After a crash: a breather of WAIT seconds on every speed (the owner asked for a longer pause). A tap restarts sooner, but not
+   *  in the first SKIP seconds, or the taps a child was still making when he crashed would restart at once. */
+  const WAIT = 3, SKIP = 1.2;
   function crashed() {
     const r = record(), p = percent(), isBest = p > (practice ? r.practice : r.percent);
     if (isBest) { r[practice ? 'practice' : 'percent'] = p; store(); }
@@ -133,7 +154,7 @@
     if (practice) r.practice = 100;
     else { r.percent = 100; r.wins++; r.stars = Math.max(r.stars, n); r.gifts = Math.max(r.gifts, s.gifts.size); }
     store(); state = 'won'; endedAt = clock; Sound.stop(); Sound.play('win');
-    const medal = practice ? 'trophy' : medalFor(L, n, s.gifts.size), next = worlds[worlds.indexOf(L) + 1], harder = { easy: 'Fast', fast: 'Turbo' }[save.pace];
+    const medal = practice ? 'trophy' : medalFor(L, n, s.gifts.size), next = after(L), harder = { easy: 'Fast', fast: 'Turbo' }[save.pace];
     fetchAhead(next);
     setTimeout(() => {
       if (state !== 'won') return;
@@ -184,8 +205,8 @@
       hud();
       Sound.pump();
     }
-    if (state === 'crash' && clock - endedAt > 1.5 / rush()) restart();
-    if (state !== 'loading' && state !== 'title') View.frame(L, s, state === 'play' ? acc : 0, clock, state === 'paused' ? 0 : dt, { practice, debug: DEBUG, hints: save.pace === 'easy', tip: attempt === 1 && hero().icon + ' ' + hero().tip });
+    if (state === 'crash' && clock - endedAt > WAIT) restart();
+    if (state !== 'loading' && state !== 'title') View.frame(L, s, state === 'play' ? acc : 0, clock, state === 'paused' ? 0 : dt, { practice, debug: DEBUG, hints: save.pace === 'easy', tip: attempt === 1 && View.HEROES[runner()].icon + ' ' + View.HEROES[runner()].tip });
     if (!$('heroes').hidden) { const r = View.demo($('demo'), save.hero, dt); $('demo').style.opacity = r ? 1 : 0; $('finger').classList.toggle('on', !!r && r.tap); }      // blank until this reindeer's pictures are here
   }
 
@@ -193,7 +214,7 @@
   function down() {
     Sound.unlock();
     if (state === 'play') { held = pressed = true; }
-    else if (state === 'crash' && clock - endedAt > .35) restart();
+    else if (state === 'crash' && clock - endedAt > SKIP) restart();
   }
   const up = () => { held = false; };
   const stage = $('stage');
@@ -217,7 +238,7 @@
   click('play', levels); click('back', home);
   click('pauseBtn', pause); click('resume', resume, true); click('again', () => { Sound.resume(); checkpoint = null; restart(); }, true);
   click('home1', () => { Sound.resume(); Sound.stop(); levels(); }); click('home2', levels); click('replay', () => begin(false), true);
-  click('next', () => go(worlds.indexOf(L) + 1, false), true);
+  click('next', () => go(worlds.indexOf(after(L)), false), true);
   click('choose', () => leave()); click('pick', () => heroes(home)); click('who', () => heroes(levels));
 
   // ---- full screen. Browsers only allow it during a tap, so pressing Play does it.
@@ -248,7 +269,7 @@
   // ---- testing: window.__game.replay(solution) plays a recorded winning run
   let robot = null;
   window.__game = {
-    get state() { return { state, level: level.id, hero: save.hero, skill: s.skill, luck: s.luck, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, bonked: s.bonked.size, speed: s.speed, pace: save.pace, attempt, practice, fps: View.fps }; },
+    get state() { return { state, level: level.id, hero: runner(), skill: s.skill, luck: s.luck, mode: s.mode, beat: s.x / C.BEAT_PX, percent: percent(), stars: s.stars.size, gifts: s.gifts.size, bonked: s.bonked.size, speed: s.speed, pace: save.pace, attempt, practice, fps: View.fps }; },
     async replay(sol, inPractice) { let i = 0; if (sol.turbo || save.pace === 'turbo') setPace(sol.turbo ? 'turbo' : 'easy'); await go(worlds.findIndex(w => w.def.id === sol.level), !!inPractice); robot = { next() { const a = sol.actions[Math.floor(i / sol.every)] === '1', first = i % sol.every === 0; i++; return { held: a, pressed: a && first && s.mode === 'run' }; } }; },
     stopRobot() { robot = null; }, setPace,
     /** Move the game on by this many seconds at once (used when the browser pauses hidden pages). */

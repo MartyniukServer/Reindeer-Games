@@ -49,6 +49,9 @@ button[aria-pressed="false"] { --c: #5b6377; }
 #levels, #heroes, #wait { background: linear-gradient(rgba(8, 16, 42, .62), rgba(8, 16, 42, .86)), #0c1a3d url("assets/game/screens/title.webp") center / cover; gap: clamp(6px, 2.4vmin, 22px); }
 #levels h2, #heroes h2, #wait h2 { margin: 0; font-size: clamp(24px, 6vmin, 46px); color: #fff3d2; text-shadow: 0 4px 0 #4c0813; }
 #levels { padding-left: 0; padding-right: 0; }
+#shelves { display: flex; gap: 10px; justify-content: center; } #shelves .small { white-space: nowrap; --c: #3a4468; opacity: .85; }
+#shelves button[aria-pressed="true"] { --c: #a51c2e; opacity: 1; outline: 3px solid var(--gold); outline-offset: -3px; } #shelves .movies[aria-pressed="true"] { --c: #5b2a9e; }
+.level .name small { display: block; margin-top: 2px; font-size: .62em; color: #ffe9b0; }
 #levels .top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
 #speeds { display: flex; gap: 8px; } #speeds .small { white-space: nowrap; } #speeds .fast { --c: #b85a12; } #speeds .turbo { --c: #7a2fb0; } #speeds .easy { --c: var(--green); }
 #speeds button[aria-pressed="false"] { --c: #3a4468; opacity: .85; } #speeds button[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: -3px; }

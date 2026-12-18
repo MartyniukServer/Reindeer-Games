@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="assets/game/icons/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="Reindeer Dash">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main id="stage">
@@ -46,6 +46,7 @@
 
   <section id="levels" class="screen" hidden>
     <h2>Pick a level</h2>
+    <div id="shelves" role="group" aria-label="Which levels?"></div>
     <div class="top"><button id="back" class="small">⌂ Title</button><div id="speeds" role="group" aria-label="How fast?"></div><button id="who" class="small alt" aria-label="Change reindeer"><img id="whoPic" alt=""><span id="whoName"></span> ↻</button></div>
     <p id="speedTip" aria-live="polite"></p>
     <div id="cards"></div>
@@ -77,7 +78,7 @@
 
   <p id="rotate" class="on">↻ Turn your phone sideways for a bigger view</p>
 </main>
-<script src="src/sim.js?v=16"></script>
+<script src="src/sim.js?v=17"></script>
 <script src="levels/snowflake-summit.js?v=3"></script>
 <script src="levels/tinsel-town.js?v=3"></script>
 <script src="levels/frosty-forest.js?v=3"></script>
@@ -92,8 +93,9 @@
 <script src="levels/aurora-ascension.js?v=1"></script>
 <script src="levels/sweater-overload.js?v=1"></script>
 <script src="levels/night-before.js?v=1"></script>
+<script src="levels/booby-trap.js?v=1"></script>
 <script src="src/audio.js?v=15"></script>
-<script src="src/render.js?v=20"></script>
-<script src="src/main.js?v=10"></script>
+<script src="src/render.js?v=21"></script>
+<script src="src/main.js?v=11"></script>
 </body>
 </html>
