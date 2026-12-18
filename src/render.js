@@ -125,15 +125,19 @@
   const drawings = h => Object.entries(h.count).flatMap(([move, n]) => seq(h.dir + move, n));
 
   const asked = {};
-  /** Load one picture, once. A missing picture is skipped, never fatal, and is tried again next time. */
+  /** Load one picture, once. GitHub sometimes answers 503 for a moment, so a failed picture is asked for twice more before it is
+   *  skipped (never fatal; it is tried again next time). */
   const picture = name => asked[name] = asked[name] || new Promise(res => {
-    const im = new Image();
+    const im = new Image(); let tries = 0;
     im.onload = async () => {
       // Unpack it now: otherwise the phone does that the first time it is drawn, and the game hiccups
       if (im.decode) await Promise.race([im.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
       img[name] = im; polish(name, im); res();
     };
-    im.onerror = () => { console.warn('Missing picture:', name); delete asked[name]; res(); };
+    im.onerror = () => {
+      if (++tries < 3) { setTimeout(() => { im.src = ART + name + '.webp' + VERSION + '&again=' + tries; }, 700 * tries); return; }
+      console.warn('Missing picture:', name); delete asked[name]; res();
+    };
     im.src = ART + name + '.webp' + VERSION;
   });
   /** Everything one level and one reindeer need. Safe to call again: pictures already here are not loaded twice. */
