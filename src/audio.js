@@ -3,7 +3,7 @@
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
  * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914), God Rest Ye Merry, Gentlemen (trad., 1700s),
  * We Three Kings (Hopkins, 1857), Ding Dong Merrily on High (Branle de l'Official, Arbeau's Orchésographie, 1589),
- * The Twelve Days of Christmas (English, with Frederic Austin's tune of 1909), Up on the Housetop (Hanby, 1864),
+ * The Twelve Days of Christmas (English, with Frederic Austin's tune of 1909), Up on the Housetop (Hanby, 1864), Silent Night (Gruber, 1818),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -58,6 +58,11 @@
   // Up on the Housetop: the verse, then the 'Ho, ho, ho! Who wouldn't go!' chorus.
   const housetop = tune(`D5 D5:.5 E5:.5 D5 B4:.5 A4:.5  G4 B4 D5:2  E5 E5 D5 B4  A4 D5 D5:2  D5 D5:.5 E5:.5 D5 B4:.5 A4:.5  G4 B4 D5:2  E5 E5:.5 E5:.5 D5:.5 D5:.5 B4  A4 D5 G4:2
                          C5 C5 E5:2  D5 D5:.5 D5:.5 B4:2  A4 C5 C5:2  B4 D5:.5 D5:.5 G4 B4  D5 D5:.5 E5:.5 D5 B4  C5 D5 E5 -  D5 D5:.5 E5:.5 D5:.5 D5:.5 B4  A4 D5 G4 -`);
+  // Silent Night (Franz Xaver Gruber, 1818), the tune as it is sung today. In 6/8 in the original: here each of its bars lasts four of our beats,
+  // so its eighth notes are 2/3 of a beat long and swing against the kick.
+  const silent = tune(`G4 A4:.3333 G4:.6667 E4:2  G4 A4:.3333 G4:.6667 E4:2  D5:1.3333 D5:.6667 B4:2  C5:1.3333 C5:.6667 G4:2
+                       A4:1.3333 A4:.6667 C5 B4:.3333 A4:.6667  G4 A4:.3333 G4:.6667 E4:2  A4:1.3333 A4:.6667 C5 B4:.3333 A4:.6667  G4 A4:.3333 G4:.6667 E4:2
+                       D5:1.3333 D5:.6667 F5 D5:.3333 B4:.6667  C5:2 E5:1.3333 -:.6667  C5 G4:.3333 E4:.6667 G4 F4:.3333 D4:.6667  C4:3.3333 -:.6667`);
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
     'jingle-chorus': { t: chorus, ch: 'C C C C F C Dm G C C C C F C G C' },
@@ -68,6 +73,7 @@
     gentlemen: { t: gentlemen, ch: 'Em Em Em C B Em Em C B Am G Em D G B Em D G B Em' },
     orient: { t: orient, ch: 'Em B Em B Em G Am Em G C G C Em C G G' },
     dingdong: { t: dingdong, ch: 'Bb F Eb Bb Bb F Eb Bb Bb Cm Bb F Gm F Eb Bb' },
+    silent: { t: silent, ch: 'C C G C F C F C G C G C' },
     housetop: { t: housetop, ch: 'G G C D G G C G  C Bm Am G G C G G' },
     twelve: { t: twelve, ch: 'F C Bb F  F C C Bb F  F C G C F Bb C Bb F' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },

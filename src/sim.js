@@ -105,6 +105,13 @@
     'chim-2':     { w: 52, h: 78, boxes: [[0, 0, 34, 62]] },
     'chim-brick': { w: 52, h: 67, boxes: [[0, 0, 40, 52]] },
     'ornfall':    { w: 56, h: 63, boxes: [[0, 0, 44, 28], [0, 28, 32, 22]], drop: true },
+    // Aurora Ascension: crystals, a small ice spike, the crystal gate (it grows out of the snow, but only in the drawing) and a spinning snowflake
+    'acrystal-1': { w: 70, h: 85, boxes: [[0, 0, 52, 26], [0, 26, 28, 32]] },
+    'acrystal-2': { w: 55, h: 81, boxes: [[0, 0, 42, 24], [0, 24, 22, 34]] },
+    'acrystal-3': { w: 48, h: 72, boxes: [[0, 0, 36, 20], [0, 20, 18, 30]] },
+    'aspike':     { w: 36, h: 58, boxes: [[0, 0, 26, 16], [0, 16, 12, 26]] },
+    'cgate':      { w: 88, h: 78, boxes: [[0, 0, 62, 36], [0, 36, 40, 14], [-24, 36, 10, 18], [24, 36, 10, 18]] },
+    'aflake':     { w: 98, h: 106, r: 36, spin: 1.3 },
     'gear-big':     { w: 136, h: 136, r: 48, spin: 1.5, pic: 'gear' },
     'spikes':       { w: 115, h: 44, boxes: [[0, 0, 84, 16], [-30, 16, 10, 12], [0, 16, 10, 14], [30, 16, 10, 12]] },
     'woodbox':      { w: 82, h: 70, boxes: [[0, 0, 54, 46]] },
@@ -185,6 +192,11 @@
     postelf: { move: 'throw', w: 110, h: 90, boxes: [[0, 0, 34, 52]], ammo: 'present' },
     dashelf: { move: 'race', w: 110, h: 90, boxes: [[-2, 0, 40, 50]], speed: 2, lead: 5.2 },
     lantern: { move: 'swing', w: 50, h: 64, r: 22, range: .3, every: 3 },
+    // Aurora Ascension. high below 0 = comes up from below; high 0 = flies straight at you
+    wisp: { move: 'swoop', w: 170, h: 85, boxes: [[-15, 15, 44, 44]], speed: .6, lead: 3, high: -150 },
+    snowowl: { move: 'swoop', w: 130, h: 80, boxes: [[-8, 14, 52, 40]], speed: .5, lead: 3, high: 200 },
+    sprite: { move: 'swoop', w: 160, h: 75, boxes: [[-15, 12, 44, 44]], speed: 1, lead: 4, high: 0 },
+    aorn: { move: 'swing', w: 60, h: 58, r: 26, range: .3, every: 3 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
