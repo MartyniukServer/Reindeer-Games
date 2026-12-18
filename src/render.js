@@ -91,6 +91,13 @@
       ...seq('enemies/snowowl-fly', 7), ...seq('enemies/snowowl-dive', 3), ...from('enemies', 'snowowl-glide', 'snowowl-shout'),
       ...seq('enemies/sprite-fly', 7), ...seq('enemies/sprite-dive', 3), ...from('enemies', 'sprite-dizzy', 'sprite-laugh', 'sprite-shout'),
     ],
+    'sweater-overload': [
+      ...from('backgrounds', 'sw-red', 'sw-purple', 'sw-blue', 'sw-green'), ...['swg-red', 'swg-green', 'swg-blue', 'swg-purple', 'swg-cream', 'swg-cane', 'swledge'].flatMap(k => from('terrain', k + '-left', k + '-mid', k + '-right')),
+      ...seq('effects/arrows', 5), ...seq('effects/fw', 5), ...seq('hazards/swspike', 5), ...seq('hazards/zap', 3), ...from('hazards', 'swsaw', 'swmine', 'swblock', 'swcap', 'gorn'),
+      ...from('scenery', 'swcloud-1', 'swcloud-2', 'swcloud-3', 'swcloud-4', 'swtrees-1', 'swtrees-2', 'swtrees-3'),
+      ...seq('enemies/monster-walk', 8), ...from('enemies', 'monster-laugh', 'monster-slide-1', 'monster-slide-2', 'monster-crouch', 'monster-stand', 'monster-dizzy'),
+      ...seq('enemies/octopus-walk', 7), ...from('enemies', 'octopus-laugh', 'octopus-angry', 'octopus-dizzy'), ...from('enemies', 'rorn-sit', 'rorn-rest', 'rorn-push', 'rorn-up', 'rorn-top', 'rorn-land'),
+    ],
   };
 
   /*
@@ -229,7 +236,7 @@
   const warm = new Set(), far = {}, NAVY = '#101f4d';
   const TINT = {
     mountains: ['#14245a', .34, true], hills: ['#16306b', .42], forest: [NAVY, .40], 'mountains-near': ['#3a1c5e', .40], 'town-far': ['#2a1a56', .22], 'town-near': ['#1c1448', .34],
-    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46], 'frozen-lake': ['#241560', .40], 'lake-ice': ['#16104e', .42], 'storm-peaks': ['#1a1650', .42], workshop: ['#1a1050', .56], gingerbread: ['#2a1048', .50], midnight: ['#0a0a36', .40], northern: ['#120c44', .47],
+    peaks: ['#14245a', .30, true], fairisle: ['#16306b', .36], woods: [NAVY, .46], village: ['#1a1450', .50], canyon: ['#6a55b4', .40], 'ice-cave': ['#17104a', .46], 'frozen-lake': ['#241560', .40], 'lake-ice': ['#16104e', .42], 'storm-peaks': ['#1a1650', .42], workshop: ['#1a1050', .56], gingerbread: ['#2a1048', .50], midnight: ['#0a0a36', .40], northern: ['#120c44', .47], 'sw-red': ['#2a0a24', .50], 'sw-purple': ['#1a0a3c', .46], 'sw-blue': ['#0a1040', .46], 'sw-green': ['#08201a', .50],
   };
   /** Get a freshly loaded picture ready for its job: scenery gets darker, dangers get their edge. */
   function polish(name, im) {
@@ -239,11 +246,12 @@
     else if (dir === 'scenery' && /^(shelves|workbench|sewing|giftbelt|machine|gifts|barrel|sack|toybox|lantern|gear-)/.test(n)) far[name] = tint(im, '#211550', n === 'lantern' ? .34 : .52);      // the toy factory is red and gold like the toys in front: so everything at the back goes dark
     else if (dir === 'scenery' && /^g(house|gate|tree|lolly|drops|mints|fence|wall|lamp|sign|rocks)/.test(n)) far[name] = tint(im, '#2e1452', n === 'glamp' ? .30 : .48);      // the gingerbread village is as brown and red as the cookies in front: so the back goes dark
     else if (dir === 'scenery' && /^m(house|clock|hall|turret|fence|lights|dormer)/.test(n)) far[name] = tint(im, '#120e42', n === 'mlights' ? .30 : .46);      // the town at midnight: red roofs at the back go dark, so the red chimneys in front stand out
+    else if (dir === 'scenery' && /^sw(cloud|trees)/.test(n)) far[name] = tint(im, '#1c1450', .42);      // knitted clouds and trees, behind the sweater
     else if (dir === 'scenery' && /^a(isle|cloud|garland|hang|moon)/.test(n)) far[name] = tint(im, '#1a1052', /^a(garland|moon)/.test(n) ? .30 : .42);      // far off in the sky: floating islands, clouds, the moon
     else if (dir === 'scenery') far[name] = tint(im, NAVY, /^buried/.test(n) ? .30 : /^(house|bakery|toyshop|cottage)/.test(n) ? .40 : /cabin|work|lamp|hut/.test(n) ? .22 : .42);
     if (dir === 'scenery') far[name] = soften(far[name], 3.2);
     if (dir === 'backgrounds') far[n] = soften(TINT[n] ? tint(im, ...TINT[n]) : im, /^(sky|aurora)/.test(n) ? 1.8 : 4);
-    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal|stalag|cube|snowroll|berg|floe|lake-|pingu|seal|slider|pusher|shelf|snowblocks|storm|barrier|wreck|woolball|press|hammer|gear|spikes|woodbox|toolbox|spool|bauble|present|block|nutcracker|robot|jester|jack|gspike|gbox|saw|pinwheel|mintroll|gumball|cookieman|mallow|cupcake|chim|stack|lantern|ornfall|cat-|owl|giftbird|postelf|aspike|cgate|aflake|acap|aorn|wisp|sprite/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice, toys in front of toys: the warm rim is a little wider there
+    if (dir === 'hazards' || dir === 'enemies' || /^town.orn|^scenery.pine/.test(name)) edge[name] = /bat-|ice|crystal|stalag|cube|snowroll|berg|floe|lake-|pingu|seal|slider|pusher|shelf|snowblocks|storm|barrier|wreck|woolball|press|hammer|gear|spikes|woodbox|toolbox|spool|bauble|present|block|nutcracker|robot|jester|jack|gspike|gbox|saw|pinwheel|mintroll|gumball|cookieman|mallow|cupcake|chim|stack|lantern|ornfall|cat-|owl|giftbird|postelf|aspike|cgate|aflake|acap|aorn|wisp|sprite|swspike|swsaw|swmine|swcap|zap|monster|rorn|gorn|octopus/.test(n) ? outline(im, '#ffc58c', 5, 5) : outline(im);          // ice in front of ice, toys in front of toys: the warm rim is a little wider there
     if (/^objects.(gumdrop|giftpad|spring)/.test(name)) edge[name] = outline(im, '#ffe27a');               // gold rim = good to touch
     if (dir === 'bordered') edge[name] = shadow(im);
     if (name === 'effects/drift-2') edge[name] = outline(im, '#ffc58c', 5, 5);            // the heap of snow with a snowman in it
@@ -254,7 +262,7 @@
   // Repeatable randomness: the scenery is the same on every attempt
   const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' }, LAKE = { lake: 1, ground: 'lake' }, STORM = { storm: 1, blizzard: .6, ground: 'stone' }, SHOP = { shop: 1, ground: 'metal' }, GINGER = { ginger: 1, ground: 'cookie' }, MIDNIGHT = { midnight: 1, ground: 'roof' }, NORTH = { northern: 1, ground: 'lights' };
+  const NIGHT = { sky: 1, moon: 1, clouds: 1, mountains: 1, hills: 1 }, DUSK = { dusk: 1, crescent: 1, near: 1, townFar: 1 }, FROST = { sky: 1, moon: 1, peaks: 1, ground: 'green' }, EVE = { dusk: 1, crescent: 1, village: 1, ground: 'blue' }, CANDY = { canyon: 1, ground: 'candy' }, CAVE = { cave: 1, ground: 'cave' }, LAKE = { lake: 1, ground: 'lake' }, STORM = { storm: 1, blizzard: .6, ground: 'stone' }, SHOP = { shop: 1, ground: 'metal' }, GINGER = { ginger: 1, ground: 'cookie' }, MIDNIGHT = { midnight: 1, ground: 'roof' }, NORTH = { northern: 1, ground: 'lights' }, KNIT = ['swtrees-1', 'swcloud-1', 'swtrees-2', 'swcloud-3', 'swtrees-3', 'swcloud-2', 'swcloud-4'];
   const SCENES = {
     forest:    { ...NIGHT, forest: 1, props: ['pine-1', 'pine-2', 'pine-3', 'pine-4', 'rock', 'pine-1'] },
     mountains: { ...NIGHT, aurora: .25, props: ['pine-4', 'rock', 'igloo', 'pine-2', 'rock'] },
@@ -324,6 +332,13 @@
     aisles:    { ...NORTH, curtain: .5, props: ['aisle-4', 'acloud-2', 'aisle-2', 'ahang-2', 'acloud-3'] },
     ahigh:     { ...NORTH, curtain: 1, violet: .15, props: ['amoon', 'acloud-1', 'aisle-3', 'agarland-1', 'acloud-4', 'aisle-1'] },
     acrown:    { ...NORTH, curtain: .6, props: ['aisle-2', 'ahang-1', 'acloud-3', 'aisle-4'] },
+    // Level 13: the sweater keeps changing. fireworks: bursts in the sky
+    sred:      { swred: 1, ground: 'swg-red', props: KNIT },
+    spurple:   { swpurple: 1, ground: 'swg-purple', props: KNIT },
+    sblue:     { swblue: 1, ground: 'swg-blue', props: KNIT },
+    sgreen:    { swgreen: 1, ground: 'swg-green', props: KNIT },
+    scream:    { swred: 1, ground: 'swg-cream', props: KNIT },
+    scane:     { swpurple: 1, fireworks: 1, ground: 'swg-cane', props: KNIT },
     apeak:     { ...NORTH, curtain: 1, aqua: .15, props: ['acloud-1', 'aisle-1', 'agarland-2', 'acloud-2', 'aisle-3', 'ahang-2'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
@@ -333,9 +348,10 @@
     grove:      { ...FROST, fair: 1, aurora: .7, lamps: 1, props: ['tree-1', 'bush-1', 'tree-2', 'hut', 'tree-3', 'bush-3'] },
   };
   const SIZE = { 'mhouse-1': 200, 'mhouse-2': 150, 'mhouse-3': 190, mclock: 230, mhall: 170, 'mturret-1': 110, 'mturret-2': 110, 'mfence-1': 50, 'mfence-2': 50, mlights: 50, 'mdormer-1': 84, 'mdormer-2': 84, 'mdormer-3': 84, 'mdormer-4': 84, 'ghouse-1': 190, 'ghouse-2': 190, 'ghouse-3': 186, ggate: 196, 'gtree-1': 150, 'gtree-2': 136, 'gtree-3': 136, 'gtree-4': 140, 'glolly-1': 126, 'glolly-2': 126, 'glolly-3': 122, 'glolly-4': 126, gdrops: 58, gmints: 58, gfence: 66, gwall: 84, glamp: 104, gsign: 76, grocks: 58, 'shelves-1': 168, 'shelves-2': 160, 'shelves-3': 164, workbench: 146, sewing: 136, 'giftbelt-1': 100, 'giftbelt-2': 116, 'machine-1': 150, 'machine-2': 116, 'machine-3': 160, 'gifts-1': 96, 'gifts-2': 90, barrel: 84, sack: 90, toybox: 84, lantern: 96, 'gear-tower': 172, 'gear-arch': 128, 'bent-1': 190, 'bent-2': 186, 'bent-3': 182, 'bent-4': 136, firs: 170, 'buried-1': 158, 'buried-2': 136, 'buried-3': 104, 'crag-1': 104, 'crag-2': 112, 'crag-3': 88, 'snowhill-1': 84, 'snowhill-2': 78, cornice: 116, snowcliff: 132, 'fishhut-1': 140, 'fishhut-2': 136, tackle: 92, 'lantern-post': 122, 'ice-arch': 150, 'ice-peaks': 170, 'ice-peaks-2': 160, 'boulder-1': 78, 'boulder-2': 84, 'boulder-3': 80, 'reeds-1': 88, 'reeds-2': 76, 'reeds-3': 92, 'berries-1': 92, 'berries-2': 78, island: 84, glow: 150, 'crystals-1': 180, 'crystals-2': 165, 'mound-1': 100, 'mound-2': 80, 'pillar-1': 190, 'pillar-2': 190, ruin: 130, 'stack-1': 140, 'stack-2': 180, 'cave-arch': 215, 'cave-arch-2': 190, 'crystal-rock': 150, stalagmites: 150, cabin: 120, 'cabin-trees': 108, workshop: 112, igloo: 78, lamp: 112, snowman: 80, gifts: 52, 'tree-1': 190, 'tree-2': 180, 'tree-3': 186, 'pine-1': 190, 'pine-2': 160, 'pine-3': 165, 'pine-4': 150, rock: 58, 'bush-1': 58, 'bush-2': 60, 'bush-3': 62, 'fence-1': 70, 'fence-2': 66, hut: 112, house: 196, bakery: 188, toyshop: 204, 'cottage-1': 150, 'cottage-2': 150, 'xmas-1': 176, 'xmas-2': 128, lamps: 136, postbox: 70, 'canes-1': 190, 'canes-2': 190, 'lolly-1': 165, 'lolly-2': 160, 'gumdrops-1': 92, 'gumdrops-2': 72, gingerbread: 165, 'candy-tree': 165,
-    'aisle-1': 120, 'aisle-2': 105, 'aisle-3': 110, 'aisle-4': 100, 'acloud-1': 70, 'acloud-2': 62, 'acloud-3': 58, 'acloud-4': 45, 'agarland-1': 60, 'agarland-2': 64, 'ahang-1': 80, 'ahang-2': 88, amoon: 120 };
+    'aisle-1': 120, 'aisle-2': 105, 'aisle-3': 110, 'aisle-4': 100, 'acloud-1': 70, 'acloud-2': 62, 'acloud-3': 58, 'acloud-4': 45, 'agarland-1': 60, 'agarland-2': 64, 'ahang-1': 80, 'ahang-2': 88, amoon: 120,
+    'swtrees-1': 52, 'swtrees-2': 66, 'swtrees-3': 48, 'swcloud-1': 40, 'swcloud-2': 38, 'swcloud-3': 42, 'swcloud-4': 36 };
   /** Scenery that floats: how far above the ground it hangs */
-  const LIFT = { 'aisle-1': 170, 'aisle-2': 210, 'aisle-3': 150, 'aisle-4': 240, 'acloud-1': 250, 'acloud-2': 290, 'acloud-3': 200, 'acloud-4': 310, 'agarland-1': 300, 'agarland-2': 280, 'ahang-1': 260, 'ahang-2': 250, amoon: 260 };
+  const LIFT = { 'aisle-1': 170, 'aisle-2': 210, 'aisle-3': 150, 'aisle-4': 240, 'acloud-1': 250, 'acloud-2': 290, 'acloud-3': 200, 'acloud-4': 310, 'agarland-1': 300, 'agarland-2': 280, 'ahang-1': 260, 'ahang-2': 250, amoon: 260, 'swcloud-1': 240, 'swcloud-2': 290, 'swcloud-3': 200, 'swcloud-4': 320 };
 
   let cv, g, W = 960, scale = 1, reduced = false;
   let parts = [], flakes = [], shake = 0, mix = {}, crashAt = 0, foe = -1, now = 0, padHit = {}, twirlAt = -9, luckyAt = -9, puff = 0;
@@ -414,13 +430,13 @@
   const skyAt = x => G - (G + (x - playerX()) * Math.sin(tilted)) / Math.cos(tilted);
   const turn = a => { if (a) { g.translate(playerX(), G); g.rotate(a); g.translate(-playerX(), -G); } };
 
-  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'lake', 'storm', 'shop', 'ginger', 'midnight', 'northern', 'curtain', 'blizzard', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
+  const LAYERS = ['sky', 'dusk', 'day', 'canyon', 'cave', 'lake', 'storm', 'shop', 'ginger', 'midnight', 'northern', 'curtain', 'swred', 'swpurple', 'swblue', 'swgreen', 'fireworks', 'blizzard', 'violet', 'aqua', 'hang', 'late', 'aurora', 'moon', 'crescent', 'clouds', 'sleigh', 'mountains', 'near', 'peaks', 'forest', 'hills', 'village', 'townFar', 'fair', 'woods', 'townNear', 'lamps', 'wind'];
   function background(L, cam, time, dt, beat, slope) {
     const b = (cam + W * .5) / C.BEAT_PX, sc = SCENES[sceneAt(L, b)];
     for (const k of LAYERS) { const want = sc[k] || 0; mix[k] = mix[k] === undefined ? want : Math.abs(want - mix[k]) < .01 ? want : mix[k] + (want - mix[k]) * Math.min(1, dt * 1.6); }
     const fade = (k, draw) => { if (mix[k] > .02) { g.globalAlpha = mix[k]; draw(); g.globalAlpha = 1; } };
     g.fillStyle = '#0d2350'; g.fillRect(0, 0, W, H);
-    if (mix.dusk < .98 && mix.cave < .98 && mix.lake < .98 && mix.storm < .98 && mix.shop < .98 && mix.ginger < .98 && mix.midnight < .98 && mix.northern < .98) strip(far.sky, .02, cam, 0, 340);
+    if (mix.dusk < .98 && mix.cave < .98 && mix.lake < .98 && mix.storm < .98 && mix.shop < .98 && mix.ginger < .98 && mix.midnight < .98 && mix.northern < .98 && mix.swred + mix.swpurple + mix.swblue + mix.swgreen < .98) strip(far.sky, .02, cam, 0, 340);
     fade('dusk', () => strip(far['sky-dusk'], .02, cam, 0, 400));
     fade('day', () => strip(far['sky-day'], .02, cam, 0, 400));
     fade('aurora', () => strip(far.aurora, .035, cam + time * 60, 0, 300));
@@ -450,6 +466,12 @@
     fade('ginger', () => strip(far.gingerbread, .16, cam, -6, G + 40));
     fade('midnight', () => strip(far.midnight, .16, cam, -6, G + 40));
     fade('northern', () => strip(far.northern, .16, cam, -6, H + 16));      // down to the bottom: below the floating islands you see the valley
+    for (const [k, n] of [['swred', 'sw-red'], ['swpurple', 'sw-purple'], ['swblue', 'sw-blue'], ['swgreen', 'sw-green']]) fade(k, () => strip(far[n], .16, cam, -6, H + 16));      // the four sweaters take turns, down to the bottom: you see them through the gaps
+    if (mix.fireworks > .02 && !reduced) for (let i = 0; i < 3; i++) {      // fireworks: a new burst every other beat, each in its own spot
+      const n = Math.floor(beat / 2) - i, k = (beat / 2 - n) / 3, im = img['effects/fw-' + (1 + ((n % 5) + 5) % 5)]; if (k > 1 || !im) continue;
+      const z = 120 + 260 * Math.sqrt(k), cx = 120 + rnd(n + 3) * (W - 240), cy = 70 + rnd(n + 9) * 140;
+      g.globalAlpha = mix.fireworks * .5 * (1 - k); put(im, cx - z / 2, cy - z * .32, z, z * .64); g.globalAlpha = 1;
+    }
     if (mix.curtain > .02) for (let i = 0; i < 3; i++) {                // the northern lights ripple across the sky
       const im = img['effects/aurora-' + (reduced ? 1 + i : 1 + (Math.floor(time * 5) + i * 3) % 8)], span = W + 760, x = span - (cam * .06 + i * 560) % span - 380; if (!im) continue;
       g.globalAlpha = mix.curtain * .22; put(im, x - 260, -40 + (i % 2) * 36, 520, 470); g.globalAlpha = 1;
@@ -555,12 +577,12 @@
   }
 
   /** The drawing for an enemy that has just been landed on, and the one for an enemy that has just stopped the player. */
-  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh', pingu: 'land', waddler: 'land', slider: 'happy', pusher: 'dizzy', racer: 'dizzy', digger: 'shock', nutcracker: 'dizzy', robot: 'dizzy', jester: 'shock', jack: 'scared', cookieman: 'dizzy', mallow: 'dizzy', cupcake: 'dizzy', cat: 'dizzy', owl: 'dizzy', giftbird: 'fly-5', postelf: 'shock', dashelf: 'dizzy', wisp: 'happy', snowowl: 'shout', sprite: 'dizzy' };
-  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4', seal: 'laugh', slider: 'happy', racer: 'dizzy', digger: 'laugh', nutcracker: 'toot', robot: 'laugh', jester: 'cheer', jack: 'up-2', cookieman: 'laugh', mallow: 'laugh', cupcake: 'chomp', cat: 'laugh', owl: 'laugh', giftbird: 'fly-1', postelf: 'cheer', dashelf: 'cheer', wisp: 'laugh', snowowl: 'glide', sprite: 'laugh' };
+  const FLAT = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'shout', yeti: 'shock', bigfoot: 'shock', snowman: 'shock', crate: 'scared', mint: 'laugh', pingu: 'land', waddler: 'land', slider: 'happy', pusher: 'dizzy', racer: 'dizzy', digger: 'shock', nutcracker: 'dizzy', robot: 'dizzy', jester: 'shock', jack: 'scared', cookieman: 'dizzy', mallow: 'dizzy', cupcake: 'dizzy', cat: 'dizzy', owl: 'dizzy', giftbird: 'fly-5', postelf: 'shock', dashelf: 'dizzy', wisp: 'happy', snowowl: 'shout', sprite: 'dizzy', monster: 'dizzy', octopus: 'dizzy', rorn: 'push' };
+  const GLAD = { walker: 'dizzy', bunny: 'dizzy', penguin: 'dizzy', train: 'dizzy', gumdrop: 'dizzy', frosted: 'dizzy', crystal: 'dizzy', hopper: 'dizzy', bat: 'laugh', snowman: 'laugh', crate: 'up-2', mint: 'laugh', runner: 'walk-4', seal: 'laugh', slider: 'happy', racer: 'dizzy', digger: 'laugh', nutcracker: 'toot', robot: 'laugh', jester: 'cheer', jack: 'up-2', cookieman: 'laugh', mallow: 'laugh', cupcake: 'chomp', cat: 'laugh', owl: 'laugh', giftbird: 'fly-1', postelf: 'cheer', dashelf: 'cheer', wisp: 'laugh', snowowl: 'glide', sprite: 'laugh', monster: 'laugh', octopus: 'laugh', rorn: 'up' };
   const LOOK = { dashelf: 'postelf', waddler: 'pingu', thrower: 'elf', hopper: 'crystal', bigfoot: 'yeti', racer: 'penguin', digger: 'snowman' }, look = m => `enemies/${LOOK[m.t] || m.t}-`;      // enemies that share their drawings with another one
   const BALL = { ball: 'snowball-thrown' };
-  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7, waddler: 10, nutcracker: 4, cookieman: 7 };            // walking drawings (the rest have 8)
-  const HOP = { wisp: { 'dive-5': 'dive-1', 'dive-6': 'dive-2', 'dive-7': 'dive-3' }, snowowl: { 'dive-4': 'dive-1', 'dive-5': 'dive-2', 'dive-6': 'dive-3', 'dive-7': 'glide' }, sprite: { 'dive-4': 'dive-1', 'dive-5': 'dive-2', 'dive-6': 'dive-3', 'dive-7': 'dive-2' }, giftbird: { 'dive-1': 'fly-1', 'dive-2': 'fly-2', 'dive-3': 'fly-3', 'dive-4': 'fly-4', 'dive-5': 'fly-5', 'dive-6': 'fly-6', 'dive-7': 'fly-7', shout: 'fly-4' }, frosted: { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' }, pingu: { push: 'squat', up: 'up', top: 'glide', land: 'down', rest: 'land', sit: 'rest' } };      // hoppers with their own set of drawings
+  const STEPS = { walker: 7, runner: 7, gumdrop: 6, crystal: 7, waddler: 10, nutcracker: 4, cookieman: 7, octopus: 7 };            // walking drawings (the rest have 8)
+  const HOP = { monster: { 'slide-3': 'slide-1' }, wisp: { 'dive-5': 'dive-1', 'dive-6': 'dive-2', 'dive-7': 'dive-3' }, snowowl: { 'dive-4': 'dive-1', 'dive-5': 'dive-2', 'dive-6': 'dive-3', 'dive-7': 'glide' }, sprite: { 'dive-4': 'dive-1', 'dive-5': 'dive-2', 'dive-6': 'dive-3', 'dive-7': 'dive-2' }, giftbird: { 'dive-1': 'fly-1', 'dive-2': 'fly-2', 'dive-3': 'fly-3', 'dive-4': 'fly-4', 'dive-5': 'fly-5', 'dive-6': 'fly-6', 'dive-7': 'fly-7', shout: 'fly-4' }, frosted: { push: 'sit', up: 'up', top: 'up', land: 'rest', rest: 'rest', sit: 'sit' }, pingu: { push: 'squat', up: 'up', top: 'glide', land: 'down', rest: 'land', sit: 'rest' } };      // hoppers with their own set of drawings
   const SEAL = { shut: 'hole', peek: 'low', hat: 'peek', scared: 'laugh' };                   // the pop-up crate's poses, done by a seal
 
   /** Landed on: squashed flat for a moment, then he tumbles off the screen. */
@@ -593,7 +615,7 @@
     if (x < -150 || x > W + 150) return;
     if (m.move === 'swing') {                                           // on its rope, up into the sky
       const top = at.y - m.h + 8; g.strokeStyle = '#2a0714'; g.lineWidth = 7; g.beginPath(); g.moveTo(m.x - cam, -20); g.lineTo(x, top); g.stroke(); g.strokeStyle = '#e0a63c'; g.lineWidth = 4; g.setLineDash([8, 3]); g.stroke(); g.setLineDash([]);
-      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : m.t === 'bauble' || m.t === 'lantern' || m.t === 'aorn' ? 'hazards/' + m.t : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
+      g.save(); g.translate(x, top); g.rotate(at.tilt * .3); bold(m.t === 'hangcane' ? 'hazards/hook-cane' : m.t === 'bauble' || m.t === 'lantern' || m.t === 'aorn' || m.t === 'gorn' ? 'hazards/' + m.t : 'hazards/wreath', -m.w / 2, -6, m.w, m.h); g.restore(); return;
     }
     if (m.move === 'roll') {                                            // rolls along in a spray of snow
       const z = m.w * at.k, d = img['effects/dust-' + (2 + Math.floor(time * 14) % 5)]; g.globalAlpha = .22; g.fillStyle = '#0b1638'; g.beginPath(); g.ellipse(x, at.y + 3, z * .42, 6, 0, 0, 7); g.fill(); g.globalAlpha = 1;
@@ -845,7 +867,14 @@
       const im = img[pic], w = size * pulse, bob = Math.sin(time * 3 + o.x * .01) * 4;
       if (im) { if (size === 60) { g.globalAlpha = .35; put(img['effects/star-5'], o.x - cam - 62, o.y - 62 + bob, 124, 124); g.globalAlpha = 1; } bold(pic, o.x - cam - w / 2, o.y - w / 2 + bob, w, w * im.height / im.width); }
     }
-    if (L.def.flags) L.speeds.forEach(q => {                             // two flags, like the start of a ski run
+    if (L.def.arrows) L.speeds.forEach((q, i) => {                      // Sweater Overload: neon arrows on the floor all along a fast stretch
+      if (q.k <= 1) return; const end = (L.speeds[i + 1] || { x: L.length }).x;
+      for (let x = q.x; x < end - 60; x += 320) {
+        const sx = x - cam, im = img['effects/arrows-' + (1 + Math.floor((x - q.x) / 320) % 5)]; if (!im || sx < -120 || sx > W + 120 || L.gaps.some(([a, b]) => x > a - 40 && x < b + 40)) continue;      // not over a hole
+        g.globalAlpha = reduced ? .8 : .6 + .4 * Math.abs(Math.sin(time * 6.3)); put(im, sx - 30, G + 4, 60, 60 * im.height / im.width); g.globalAlpha = 1;
+      }
+    });
+    else if (L.def.flags) L.speeds.forEach(q => {                             // two flags, like the start of a ski run
       const im = img['scenery/flag'], x = q.x - cam; if (!im || x < -260 || x > W + 260) return;
       for (const [ox, h] of [[-96, 150], [44, 172]]) { g.save(); g.translate(x + ox, G + 10); g.transform(1, reduced ? 0 : Math.sin(time * 7 + ox) * .05, 0, 1, 0, 0); put(im, 0, -h, h * im.width / im.height, h); g.restore(); }
       if (q.k > 1) for (let i = 0; i < 3; i++) chevron(x - 24 + i * 32, G - 66, 18, 0, .25 + .75 * Math.max(0, Math.sin(time * 9 - i * 1.1)));
@@ -898,6 +927,7 @@
         else if (L.def.column) { g.save(); g.translate(0, 2 * (y + body + 13)); g.scale(1, -1); bold(cap, x - 44, y + body - 8, 88, 42); g.restore(); }      // the same spikes upside down
         else bold('hazards/spikes-down', x - 44, y + body - 8, 88, 36);
       }
+      else if (h.t === 'zap') bold('hazards/zap-' + (reduced ? 2 : 1 + Math.floor(time * 14) % 3), x - h.w / 2, y - h.h + 6, h.w, h.h);      // the lightning flickers
       else if (h.t === 'cgate') {                                      // the crystal grows out of the snow as he comes, and sinks back once he is over it (only drawn: the rules see it full size)
         const d = (p - h.x) / C.BEAT_PX, f = reduced ? 6 : d < -4 ? 1 : d < -1.5 ? 1 + Math.floor((d + 4) / 2.5 * 5) : d < .8 ? 6 : d < 1.6 ? 7 : 8;
         bold('hazards/cgate-' + f, x - h.w / 2, y - h.h + 6, h.w, h.h);

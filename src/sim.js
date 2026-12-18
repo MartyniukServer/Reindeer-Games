@@ -112,6 +112,15 @@
     'aspike':     { w: 36, h: 58, boxes: [[0, 0, 26, 16], [0, 16, 12, 26]] },
     'cgate':      { w: 88, h: 78, boxes: [[0, 0, 62, 36], [0, 36, 40, 14], [-24, 36, 10, 18], [24, 36, 10, 18]] },
     'aflake':     { w: 98, h: 106, r: 36, spin: 1.3 },
+    // Sweater Overload: knitted spikes in five colours, a peppermint saw, a spiky snowflake mine, a zapper (two posts with lightning between)
+    'swspike-1':  { w: 62, h: 43, boxes: [[0, 0, 52, 18], [0, 18, 28, 14]] },
+    'swspike-2':  { w: 62, h: 43, boxes: [[0, 0, 52, 18], [0, 18, 28, 14]] },
+    'swspike-3':  { w: 62, h: 43, boxes: [[0, 0, 52, 18], [0, 18, 28, 14]] },
+    'swspike-4':  { w: 62, h: 43, boxes: [[0, 0, 52, 18], [0, 18, 28, 14]] },
+    'swspike-5':  { w: 62, h: 43, boxes: [[0, 0, 52, 18], [0, 18, 28, 14]] },
+    'swsaw':      { w: 85, h: 84, r: 31, spin: 3 },
+    'swmine':     { w: 75, h: 75, r: 28, spin: 1.5 },
+    'zap':        { w: 72, h: 51, boxes: [[0, 0, 58, 14], [0, 14, 42, 16], [-25, 14, 10, 24], [25, 14, 10, 24]] },
     'gear-big':     { w: 136, h: 136, r: 48, spin: 1.5, pic: 'gear' },
     'spikes':       { w: 115, h: 44, boxes: [[0, 0, 84, 16], [-30, 16, 10, 12], [0, 16, 10, 14], [30, 16, 10, 12]] },
     'woodbox':      { w: 82, h: 70, boxes: [[0, 0, 54, 46]] },
@@ -197,6 +206,11 @@
     snowowl: { move: 'swoop', w: 130, h: 80, boxes: [[-8, 14, 52, 40]], speed: .5, lead: 3, high: 200 },
     sprite: { move: 'swoop', w: 160, h: 75, boxes: [[-15, 12, 44, 44]], speed: 1, lead: 4, high: 0 },
     aorn: { move: 'swing', w: 60, h: 58, r: 26, range: .3, every: 3 },
+    // Sweater Overload: the sweater monster charges at you, the yarn octopus crawls back and forth, the red ornament hops, the green one swings
+    monster: { move: 'slide', w: 140, h: 100, boxes: [[0, 0, 54, 60]], speed: .6, lead: 2.6 },
+    octopus: { move: 'walk', w: 150, h: 90, boxes: [[0, 0, 60, 40]], range: .5, every: 6 },
+    rorn: { move: 'hop', w: 75, h: 80, boxes: [[0, 4, 46, 46]], every: 2, air: 1.2, high: 150 },
+    gorn: { move: 'swing', w: 62, h: 70, r: 28, range: .3, every: 3 },
   };
   const wrap = (v, m) => ((v % m) + m) % m;
   /** Where an enemy is when the player has reached p: { x, y, dir (-1 looks left), and what it is doing }. */
