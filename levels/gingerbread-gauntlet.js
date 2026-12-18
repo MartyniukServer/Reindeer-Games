@@ -31,14 +31,14 @@
   const pinwheel = (b, h, sway) => ({ b, t: 'pinwheel', h, sway, swayBeats: 4 });
   return {
     id: 'gingerbread-gauntlet', name: 'Gingerbread Gauntlet', beats: 180, floors: true, crumble: true, springs: true, ledge: 'icing', column: ['hazards/gblock', 'hazards/gspike-2'],
-    checkpoints: [0, 35, 52, 71, 107, 122, 143],
+    checkpoints: [0, 37, 52.5, 68, 88, 103, 125.5, 143],
     hints: [
       { from: 8.8, to: 11.6, text: 'Jump over the gingerbread man… or land ON him!' },
       { from: 14.6, to: 17.2, text: 'Run onto the spring: BOING!' },
       { from: 18.2, to: 20.6, text: 'A peppermint rolls at you. Jump!' },
-      { from: 36.4, to: 40, text: 'The cookie bridge crumbles: keep going!' },
-      { from: 72, to: 77, text: 'HOLD to fly up  •  LET GO to drop' },
-      { from: 107.4, to: 110, text: 'Here comes a cupcake!' },
+      { from: 34, to: 39, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 52.4, to: 56, text: 'The cookie bridge crumbles: keep going!' },
+      { from: 88.4, to: 91, text: 'Here comes a cupcake!' },
     ],
     music: [
       { at: 0, song: 'twelve', len: 36, style: 'musicbox' },
@@ -47,7 +47,7 @@
       { at: 108, song: 'twelve', len: 36 },
       { at: 144, song: 'twelve', skip: 36, len: 36, style: 'big' },
     ],
-    scenes: [{ b: 0, name: 'gvillage' }, { b: 35, name: 'gbridges' }, { b: 71, name: 'gsky' }, { b: 105.5, name: 'gcastle' }, { b: 143, name: 'gfinale' }],
+    scenes: [{ b: 0, name: 'gvillage' }, { b: 35, name: 'gsky' }, { b: 50.5, name: 'gbridges' }, { b: 86.5, name: 'gcastle' }, { b: 123.5, name: 'gsky' }, { b: 142.5, name: 'gfinale' }],
     events: [
       // 1. Into the village
       line(3.5, 4, 50),
@@ -62,47 +62,50 @@
       jump(31, 'cookieman'), arc(31),
       jump(33.5, 'gspike-1'), arc(33.5),
 
-      // 2. The cookie bridges
-      gap(38.25, 10.5),
-      cookies(38.25, 2.5, 0), arc(40, 15), cookies(41.3, 2, 25), arc(43, 45), cookies(43.95, 2, 50), gift(46.55, 208), cookies(46.4, 2.35, 0),
-      jump(51, 'gumball'), arc(51),
-      jump(54, 'cookieman'), arc(54),
-      { b: 56, t: 'speed', k: FAST },
-      quick(59, 'gspike-2'), quickArc(59),
-      quick(62, 'mintroll'), quickArc(62),
-      gap(64.25, 6.75), quickArc(64, 10), ledge(65, 1.5, 20), quickArc(66, 30), cookies(67, 1.5, 45), gift(67.79, 220), ledge(69, 1.5, 20), quickArc(70, 10),
-      { b: 71.5, t: 'speed', k: 1 },
+      // 2. Up over the rooftops
+      { b: 36, t: 'fly' },
+      line(37.5, 4, 140, 12),
+      machines(41, 255, 215), star(41, 175),
+      pinwheel(43.4, 60, 0), line(42.6, 5, 200, 10),
+      machines(45.3, 235, 212), star(45.3, 195),
+      pinwheel(47.6, 230, 0), line(46.8, 5, 120, -10),
+      machines(49.8, 300, 210), star(49.8, 130),
 
-      // 3. Over the rooftops
-      { b: 72, t: 'fly' },
-      line(73.5, 4, 140, 12),
-      machines(77, 255, 215), star(77, 175),
-      pinwheel(79.4, 60, 0), line(78.6, 5, 200, 10),
-      machines(81.3, 235, 212), star(81.3, 195),
-      pinwheel(83.6, 230, 0), line(82.8, 5, 120, -10),
-      machines(85.8, 300, 210), star(85.8, 130),
-      pinwheel(88.6, 130, 30), gift(88.6, 320),
-      line(90.1, 4, 140, 24),
-      machines(93, 240, 208), star(93, 190),
-      machines(96.2, 280, 210), star(96.2, 150),
-      pinwheel(98.6, 200, 20), line(98, 4, 90, 10),
-      machines(101, 250, 212), star(101, 185),
-      machines(104, 270, 210), star(104, 160),
+      // 3. Down to the cookie bridges
+      { b: 51.5, t: 'run' },
+      gap(54.25, 10.5),
+      cookies(54.25, 2.5, 0), arc(56, 15), cookies(57.3, 2, 25), arc(59, 45), cookies(59.95, 2, 50), gift(62.55, 208), cookies(62.4, 2.35, 0),
+      jump(67, 'gumball'), arc(67),
+      jump(70, 'cookieman'), arc(70),
+      { b: 72, t: 'speed', k: FAST },
+      quick(75, 'gspike-2'), quickArc(75),
+      quick(78, 'mintroll'), quickArc(78),
+      gap(80.25, 6.75), quickArc(80, 10), ledge(81, 1.5, 20), quickArc(82, 30), cookies(83, 1.5, 45), gift(83.79, 220), ledge(85, 1.5, 20), quickArc(86, 10),
+      { b: 87.5, t: 'speed', k: 1 },
 
       // 4. Past the gingerbread castle
-      { b: 106, t: 'run' },
-      jump(109, 'cupcake'), arc(109),
-      jump(111.5, 'gspike-1'), arc(111.5),
-      jump(114, 'mallow'), arc(114),
-      pad(117), ...boing(117),
-      jump(120.5, 'cookiesaw'), arc(120.5),
-      gap(123.25, 10.5),
-      cookies(123.25, 2.5, 0), arc(125, 15), cookies(126.3, 2, 25), arc(128, 45), cookies(128.95, 2, 50), star(131.55, 208), cookies(131.4, 2.35, 0),
-      jump(136, 'cupcake'), arc(136),
-      jump(139, 'gbox-2'), arc(139),
-      jump(141.5, 'mintroll'), arc(141.5),
+      jump(90, 'cupcake'), arc(90),
+      jump(92.5, 'gspike-1'), arc(92.5),
+      jump(95, 'mallow'), arc(95),
+      pad(98), ...boing(98),
+      jump(101.5, 'cookiesaw'), arc(101.5),
+      gap(104.25, 10.5),
+      cookies(104.25, 2.5, 0), arc(106, 15), cookies(107.3, 2, 25), arc(109, 45), cookies(109.95, 2, 50), star(112.55, 208), cookies(112.4, 2.35, 0),
+      jump(117, 'cupcake'), arc(117),
+      jump(120, 'gbox-2'), arc(120),
+      jump(122.5, 'mintroll'), arc(122.5),
 
-      // 5. The candy-cane run home
+      // 5. Up over the castle towers
+      { b: 124.5, t: 'fly' },
+      pinwheel(128.6, 130, 30), gift(128.6, 320),
+      line(130.1, 4, 140, 24),
+      machines(133, 240, 208), star(133, 190),
+      machines(136.2, 280, 210), star(136.2, 150),
+      pinwheel(138.6, 200, 20), line(138, 4, 90, 10),
+      machines(141, 250, 212), star(141, 185),
+
+      // 6. Down for the candy-cane run home
+      { b: 142.5, t: 'run' },
       { b: 144, t: 'speed', k: FAST },
       quick(147, 'cookieman'), quickArc(147),
       quick(150, 'gspike-3'), quickArc(150),
@@ -117,8 +120,8 @@
     ].flat(),
     // Only on Turbo: more to jump, filling the quiet moments
     extra: [
-      jump(5, 'gspike-1'), jump(26.5, 'gspike-1'), jump(36, 'gbox-1'), jump(49.5, 'gspike-1'), jump(134.5, 'gspike-1'),
-      quick(56.5, 'gspike-1'), quick(60.5, 'cookiesaw'), quick(145.3, 'gspike-1'), quick(166.5, 'gspike-1'), jump(171.5, 'gspike-1'),
+      jump(5, 'gspike-1'), jump(26.5, 'gspike-1'), jump(65.5, 'gspike-1'), jump(115.5, 'gspike-1'),
+      quick(72.5, 'gspike-1'), quick(76.5, 'cookiesaw'), quick(145.3, 'gspike-1'), quick(166.5, 'gspike-1'), jump(171.5, 'gspike-1'),
     ],
   };
 })());

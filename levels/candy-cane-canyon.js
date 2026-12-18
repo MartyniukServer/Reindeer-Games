@@ -31,12 +31,12 @@
   const boing = (b, h, k) => [.2, .35, .5, .65, .8].map(t => star(b - .2 + t * 2 * (k || 1), (h || 0) + 1100 * t * (1 - t) + 30));
   return {
     id: 'candy-cane-canyon', name: 'Candy Cane Canyon', beats: 160,
-    checkpoints: [0, 32, 64, 97, 111, 129],
+    checkpoints: [0, 32, 65, 80, 112, 129],
     hints: [
       { from: 7.5, to: 12.5, text: 'Jump over bad guys… or land ON them!' },
       { from: 13.8, to: 18, text: 'Bouncy gumdrop! Run right onto it' },
-      { from: 62.5, to: 67.5, text: 'Candy arch: here we go FAST!' },
-      { from: 94, to: 101, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 61.5, to: 68, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 79.5, to: 84, text: 'Candy arch: here we go FAST!' },
     ],
     music: [
       { at: 0, song: 'plum', style: 'musicbox' },
@@ -44,7 +44,7 @@
       { at: 96, song: 'plum', skip: 32, up: 3, style: 'musicbox' },
       { at: 128, song: 'plum', skip: 32, up: 2, style: 'big' },
     ],
-    scenes: [{ b: 0, name: 'gumhills' }, { b: 32, name: 'striped' }, { b: 64, name: 'gumhills' }, { b: 95, name: 'sugarsky' }, { b: 127, name: 'sweetnight' }],
+    scenes: [{ b: 0, name: 'gumhills' }, { b: 32, name: 'striped' }, { b: 63, name: 'sugarsky' }, { b: 79, name: 'gumhills' }, { b: 110.5, name: 'sugarsky' }, { b: 127, name: 'sweetnight' }],
     events: [
       // 1. Gumdrop hills - meet the candy gang and the first bouncy gumdrops
       line(3.5, 4, 50),
@@ -70,29 +70,33 @@
       jump(60, 'gumdrop'), arc(60),
       line(62.2, 4, 45),
 
-      // 3. Sugar rush - a quarter faster
-      { b: 65, t: 'speed', k: 1.25 },
-      quick(68, 'cone'), quickArc(68),
-      quick(71, 'gumdrop'), quickArc(71),
-      quick(74, 'cones-tall'),
-      pad(77), lolly(78.05, 185, true), ...boing(77, 0, 1.25),
-      quick(81, 'mint'), quickArc(81),
-      quick(84, 'cone'),
-      gap(87.3, 3.9), ledge(88.1, 2.6, 40), quickArc(87, 20), quickArc(90, 20),
-      { b: 94, t: 'speed', k: 1 },
+      // 3. Sugar sky - a first flight
+      { b: 64, t: 'fly' },
+      line(66, 4, 160, 16),
+      lolly(70.5, 165), star(70.5, 250),
+      hangcane(74.3, 205, { range: .45 }), line(73.6, 3, 110),
+      { b: 78, t: 'wheel-spiked', h: 150, sway: 35, swayBeats: 4 }, line(77.4, 3, 60),
 
-      // 4. Sugar sky - flying into the sunset
-      { b: 96, t: 'fly' },
-      line(98, 4, 160, 16),
-      lolly(102.5, 165), star(102.5, 250),
-      hangcane(106.3, 205, { range: .45 }), line(105.6, 3, 110),
-      { b: 110, t: 'wheel-spiked', h: 150, sway: 35, swayBeats: 4 }, line(109.4, 3, 60),
+      // 4. Back down for a sugar rush - a quarter faster
+      { b: 79.5, t: 'run' },
+      { b: 81, t: 'speed', k: 1.25 },
+      quick(84, 'cone'), quickArc(84),
+      quick(87, 'gumdrop'), quickArc(87),
+      quick(90, 'cones-tall'),
+      pad(93), lolly(94.05, 185, true), ...boing(93, 0, 1.25),
+      quick(97, 'mint'), quickArc(97),
+      quick(100, 'cone'),
+      gap(103.3, 3.9), ledge(104.1, 2.6, 40), quickArc(103, 20), quickArc(106, 20),
+      { b: 110, t: 'speed', k: 1 },
+
+      // 5. Up into the sugar sky again, into the sunset
+      { b: 111, t: 'fly' },
       lolly(114, 195, true), star(114, 280), gift(116, 305),
       { b: 118.4, t: 'wheel-spiked', h: 200, sway: 0 }, line(117.8, 3, 90),
       hangcane(121.8, 190, { range: .45 }), line(121.1, 3, 95),
       lolly(125.2, 160), star(125.2, 245),
 
-      // 5. Candy night - one last sugar rush
+      // 6. Candy night - one last sugar rush
       { b: 128, t: 'run' },
       { b: 131, t: 'speed', k: 1.25 },
       quick(134, 'gumdrop'), quickArc(134),

@@ -24,20 +24,20 @@
   const under = b => ({ b, t: 'bunny', up: true });
   return {
     id: 'frosty-forest', name: 'Frosty Forest', beats: 160,
-    checkpoints: [0, 32, 64, 97, 112, 129],
+    checkpoints: [0, 33, 50, 83, 99, 129],
     hints: [
       { from: 8, to: 13, text: 'Jump over penguins… or land ON them!' },
       { from: 19.5, to: 24, text: 'Run UNDER the bunny when he hops!' },
-      { from: 30, to: 35.5, text: 'After a bonk: TAP in the air to jump again!' },
-      { from: 70.5, to: 76, text: 'High snowball: stay down!' },
-      { from: 93.5, to: 101, text: 'HOLD to fly up  \u2022  LET GO to drop' },
+      { from: 26.5, to: 30.5, text: 'After a bonk: TAP in the air to jump again!' },
+      { from: 30.5, to: 38, text: 'HOLD to fly up  \u2022  LET GO to drop' },
+      { from: 104.5, to: 110, text: 'High snowball: stay down!' },
     ],
     music: [
       { at: 0, song: 'king' }, { at: 64, song: 'king', skip: 32 },
       { at: 96, song: 'king', len: 32, style: 'musicbox' },
       { at: 128, song: 'king', skip: 32, up: 2, style: 'big' },
     ],
-    scenes: [{ b: 0, name: 'woods' }, { b: 32, name: 'frosthills' }, { b: 64, name: 'snowmen' }, { b: 95, name: 'treetops' }, { b: 127, name: 'grove' }],
+    scenes: [{ b: 0, name: 'woods' }, { b: 31.5, name: 'treetops' }, { b: 48.5, name: 'frosthills' }, { b: 81.5, name: 'treetops' }, { b: 97, name: 'snowmen' }, { b: 127, name: 'grove' }],
     events: [
       // 1. Edge of the forest - meet the penguin who walks and the bunny who hops
       line(3.5, 4, 50),
@@ -51,38 +51,42 @@
       under(27.5), line(26.7, 4, 45),
       jump(29, 'walker'), arc(29),
 
-      // 2. Frosty hills - sliding penguins, and walkers up on the hilltops
-      jump(34, 'penguin'), arc(34),
-      jump(36, 'spike-double'),
-      gap(38.25, 14.7),
-      hill(38.95, 5.3, 40), jump(41, 'walker', { h: 40 }), arc(41, 40),
-      hill(44.95, 7.3, 75), arc(44, 55), jump(47, 'walker', { h: 75 }), jump(49, 'frosty', { h: 75 }), gift(49.66, 262),
-      arc(52, 50),
-      jump(55, 'penguin'), arc(55),
-      jump(58, 'penguin'), arc(58),
-      under(61), line(60.2, 4, 45),
+      // 2. Up over the treetops already
+      { b: 32, t: 'fly' },
+      line(34, 4, 160, 16),
+      pines(38.5, 195, 230), star(38.5, 235),
+      pines(42.5, 318, 225), star(42.5, 112),
+      { b: 46.3, t: 'snowball-giant', h: 150, sway: 30, swayBeats: 4 }, line(45.8, 3, 318), gift(47.6, 300),
 
-      // 3. Snowmen! - low snowballs to jump, high ones to duck
-      jump(69, 'snowman', { throws: [[66.66, 0]] }), arc(66), arc(69),
-      jump(77, 'snowman', { throws: [[72.66, 0], [75.1, 100]] }), arc(72), line(74.4, 4, 45), arc(77),
-      jump(80, 'frosty'),
-      jump(87, 'snowman', { throws: [[83.66, 0], [85.66, 0]] }), arc(83), arc(85), arc(87),
-      jump(90, 'penguin'), arc(90),
-      jump(92.5, 'spike-small'),
+      // 3. Down to the frosty hills - sliding penguins, and walkers up on the hilltops
+      { b: 48.5, t: 'run' },
+      jump(52, 'penguin'), arc(52),
+      jump(54, 'spike-double'),
+      gap(56.25, 14.7),
+      hill(56.95, 5.3, 40), jump(59, 'walker', { h: 40 }), arc(59, 40),
+      hill(62.95, 7.3, 75), arc(62, 55), jump(65, 'walker', { h: 75 }), jump(67, 'frosty', { h: 75 }), gift(67.66, 262),
+      arc(70, 50),
+      jump(73, 'penguin'), arc(73),
+      jump(76, 'penguin'), arc(76),
+      under(79), line(78.2, 4, 45),
 
-      // 4. Over the treetops
-      { b: 96, t: 'fly' },
-      line(98, 4, 160, 16),
-      pines(102.5, 195, 230), star(102.5, 235),
-      pines(106.5, 318, 225), star(106.5, 112),
-      { b: 110.3, t: 'snowball-giant', h: 150, sway: 30, swayBeats: 4 }, line(109.8, 3, 318), gift(111.6, 300),
-      { b: 116.2, t: 'snowman', throws: [[114.4, 190]] }, line(114, 3, 110),
-      pines(119.5, 175, 230, { open: true }), star(119.5, 250),
-      { b: 122.6, t: 'snowball-giant', h: 60, sway: 24, swayBeats: 3 }, line(122, 3, 225),
-      pines(126, 220, 225), star(126, 210),
+      // 4. Up again, over the treetops - a snowman throws from below
+      { b: 82, t: 'fly' },
+      { b: 86.2, t: 'snowman', throws: [[84.4, 190]] }, line(84, 3, 110),
+      pines(89.5, 175, 230, { open: true }), star(89.5, 250),
+      { b: 92.6, t: 'snowball-giant', h: 60, sway: 24, swayBeats: 3 }, line(92, 3, 225),
+      pines(96, 220, 225), star(96, 210),
 
-      // 5. Christmas grove - everybody at once
-      { b: 128, t: 'run' },
+      // 5. Down among the snowmen! - low snowballs to jump, high ones to duck
+      { b: 97, t: 'run' },
+      jump(103, 'snowman', { throws: [[100.66, 0]] }), arc(100), arc(103),
+      jump(111, 'snowman', { throws: [[106.66, 0], [109.1, 100]] }), arc(106), line(108.4, 4, 45), arc(111),
+      jump(114, 'frosty'),
+      jump(121, 'snowman', { throws: [[117.66, 0], [119.66, 0]] }), arc(117), arc(119), arc(121),
+      jump(124, 'penguin'), arc(124),
+      jump(126.5, 'spike-small'),
+
+      // 6. Christmas grove - everybody at once
       jump(132, 'walker'), arc(132),
       jump(134, 'penguin'), arc(134),
       under(137.3), line(136.5, 4, 45),
@@ -96,9 +100,9 @@
     // Only on Turbo: more to jump, filling the quiet moments
     extra: [
       jump(5.5, 'spike-small'), jump(8.5, 'spike-small'), jump(11.5, 'spike-small'), jump(16.5, 'spike-small'), jump(19.5, 'spike-small'),
-      jump(30.5, 'stump'), jump(32, 'spike-small'),
-      jump(56.5, 'spike-small'), jump(62.5, 'log'), jump(64, 'spike-small'),
-      jump(78.5, 'spike-small'), jump(88.5, 'spike-small'), jump(130, 'spike-double'),
+      jump(30.5, 'stump'),
+      jump(74.5, 'spike-small'),
+      jump(112.5, 'spike-small'), jump(122.5, 'spike-small'), jump(130, 'spike-double'),
     ],
   };
 })());

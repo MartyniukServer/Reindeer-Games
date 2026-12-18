@@ -26,22 +26,22 @@
   const flake = (b, h, sway) => ({ b, t: 'ice-flake-big', h, sway, swayBeats: 4 });
   return {
     id: 'frostbite-caverns', name: 'Frostbite Caverns', beats: 180, cave: true,
-    checkpoints: [0, 32, 64, 89, 112, 133, 154],
+    checkpoints: [0, 33.5, 57, 89, 112, 133, 154],
     hints: [
       { from: 11.6, to: 16, text: 'Icicles fall! Jump when they land' },
       { from: 23.8, to: 27.6, text: 'High bat: stay DOWN!' },
-      { from: 38, to: 42, text: 'Cracking ice! Hop across' },
-      { from: 62.5, to: 68, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 30.5, to: 36, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 64, to: 68, text: 'Cracking ice! Hop across' },
     ],
     music: [
       { at: 0, song: 'bells', len: 32, style: 'musicbox' },
-      { at: 32, song: 'bells', skip: 16, len: 32 },
-      { at: 64, song: 'bells', len: 24, style: 'musicbox' },
+      { at: 32, song: 'bells', len: 24, style: 'musicbox' },
+      { at: 56, song: 'bells', skip: 16, len: 32 },
       { at: 88, song: 'bells', skip: 16, len: 24, style: 'big' },
       { at: 112, song: 'bells', len: 20, style: 'musicbox' },
       { at: 132, song: 'bells', skip: 16, style: 'big' },
     ],
-    scenes: [{ b: 0, name: 'icecave' }, { b: 32, name: 'grotto' }, { b: 63, name: 'windcave' }, { b: 87, name: 'icehall' }, { b: 111, name: 'windcave' }, { b: 131, name: 'yetiden' }],
+    scenes: [{ b: 0, name: 'icecave' }, { b: 31.5, name: 'windcave' }, { b: 55.5, name: 'grotto' }, { b: 87, name: 'icehall' }, { b: 111, name: 'windcave' }, { b: 131, name: 'yetiden' }],
     events: [
       // 1. Into the mountain - crystal critters, the first icicles and the first bats
       line(3.5, 4, 50),
@@ -54,28 +54,28 @@
       high(27), line(26, 5, 45),
       jump(30, 'ice-spikes'), arc(30),
 
-      // 2. Crystal grotto - across the cracking ice
-      jump(34, 'hopper'), arc(34),
-      jump(37, 'icicle'), arc(37),
-      gap(40.25, 10.5),
-      ice(40.25, 2.5, 0), arc(42, 15), ice(43.3, 2, 25), arc(45, 45), ice(45.95, 2, 50), gift(48.55, 208), ice(48.4, 2.35, 0),
-      jump(53, 'crystal'), arc(53),
-      jump(55.5, 'crystal', { first: 1 }), arc(55.5),
-      high(59), line(58, 5, 45),
-      jump(61, 'ice-spikes'), arc(61),
+      // 2. The narrow way - flying between ice and ice
+      { b: 32.5, t: 'fly' },
+      line(33.5, 4, 140, 12),
+      stal(37, 250, 215), star(37, 180),
+      stal(40.5, 300, 208), star(40.5, 130),
+      { b: 44, t: 'bat', h: 170 }, line(43.4, 3, 70),
+      stal(47.5, 215, 205), star(47.5, 215),
+      flake(51, 85, 25), gift(51, 300),
+      stal(54.3, 262, 205), star(54.3, 168),
 
-      // 3. The narrow way - flying between ice and ice
-      { b: 64, t: 'fly' },
-      line(65.5, 4, 140, 12),
-      stal(69, 250, 215), star(69, 180),
-      stal(72.5, 300, 208), star(72.5, 130),
-      { b: 76, t: 'bat', h: 170 }, line(75.4, 3, 70),
-      stal(79.5, 215, 205), star(79.5, 215),
-      flake(83, 85, 25), gift(83, 300),
-      stal(86.3, 262, 205), star(86.3, 168),
+      // 3. Down into the crystal grotto - across the cracking ice
+      { b: 56, t: 'run' },
+      jump(60, 'hopper'), arc(60),
+      jump(63, 'icicle'), arc(63),
+      gap(66.25, 10.5),
+      ice(66.25, 2.5, 0), arc(68, 15), ice(69.3, 2, 25), arc(71, 45), ice(71.95, 2, 50), gift(74.55, 208), ice(74.4, 2.35, 0),
+      jump(79, 'crystal'), arc(79),
+      jump(81.5, 'crystal', { first: 1 }), arc(81.5),
+      high(85), line(84, 5, 45),
+      jump(87, 'ice-spikes'), arc(87),
 
       // 4. The great ice hall - here is the yeti
-      { b: 88, t: 'run' },
       jump(91, 'icicle'), arc(91),
       jump(93.5, 'icicle'), arc(93.5),
       jump(99, 'yeti', { throws: [[96.66, 0]] }), arc(96), arc(99),
@@ -108,8 +108,8 @@
     ],
     // Only on Turbo: more to jump, filling the quiet moments
     extra: [
-      jump(8.5, 'ice-spikes'), jump(12, 'ice-spikes'), jump(15.5, 'ice-spikes'), jump(18.5, 'icicle'), jump(21.5, 'ice-spikes'), jump(25, 'icicle'), jump(28.5, 'icicle'), jump(32, 'icicle'),
-      jump(35.5, 'ice-spikes'), jump(38.5, 'ice-spikes'), jump(57, 'icicle'),
+      jump(8.5, 'ice-spikes'), jump(12, 'ice-spikes'), jump(15.5, 'ice-spikes'), jump(18.5, 'icicle'), jump(21.5, 'ice-spikes'), jump(25, 'icicle'), jump(28.5, 'icicle'),
+      jump(61.5, 'ice-spikes'), jump(64.5, 'ice-spikes'), jump(83, 'icicle'),
       jump(97.5, 'ice-spikes'), jump(100.5, 'icicle'), jump(103.5, 'ice-spikes'),
       jump(156.8, 'ice-spikes'), jump(168, 'ice-spikes'), jump(171.2, 'icicle'),
     ],

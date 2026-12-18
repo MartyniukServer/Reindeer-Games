@@ -21,11 +21,11 @@
 
   return {
     id: 'snowflake-summit', name: 'Snowflake Summit', beats: 182,
-    checkpoints: [0, 35, 65, 98, 124, 153],
+    checkpoints: [0, 35, 66, 91, 123, 153],
     hints: [
       { from: 2, to: 13, text: 'TAP to jump!' },
       { from: 36, to: 40, text: 'Red sweater blocks are safe to land on' },
-      { from: 94, to: 106, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 62, to: 73, text: 'HOLD to fly up  •  LET GO to drop' },
       { from: 150, to: 154, text: 'Back to running... final sprint!' },
     ],
     music: [
@@ -33,8 +33,8 @@
       { at: 96, song: 'jingle-verse', skip: 8, style: 'musicbox' }, { at: 152, song: 'jingle-chorus', style: 'big' },
     ],
     scenes: [
-      { b: 0, name: 'forest' }, { b: 35, name: 'mountains' }, { b: 64, name: 'village' },
-      { b: 97, name: 'aurora' }, { b: 123, name: 'canyon' }, { b: 151, name: 'finale' },
+      { b: 0, name: 'forest' }, { b: 35, name: 'mountains' }, { b: 64.5, name: 'aurora' },
+      { b: 89, name: 'village' }, { b: 121.5, name: 'canyon' }, { b: 151, name: 'finale' },
     ],
     events: [
       // 1. Snowy forest - one jump at a time, lots of room
@@ -59,28 +59,30 @@
       { b: 58.2, t: 'gift', h: 245 },
       jump(62.6, 'spike-small'),
 
-      // 3. Christmas village - rhythm combinations
-      jump(66, 'candy-cane'), arc(66),
-      jump(68, 'spike-small'),
-      jump(71, 'log'), arc(71),
-      jump(73, 'spike-double'),
-      plat(76.6, 4, 60), jump(76.6, 'spike-triple'), line(77, 3, 115), jump(79.2, 'spike-small'),
-      jump(82, 'stump'), arc(82),
-      jump(84, 'spike-medium'),
-      jump(86, 'log'), arc(86),
-      gap(89, 1.1), arc(88.9),
-      jump(92, 'spike-small'),
+      // 3. Take-off - wide open sky, and already the first flight
+      { b: 65, t: 'fly' },
+      line(66, 4, 150, 18), line(68.5, 4, 205, -18),
+      gate(73, 250, 235), star(73, 180),
+      gate(77, 200, 225), star(77, 230),
+      gate(81, 300, 225), star(81, 130),
+      { b: 84, t: 'snowflake', h: 45, sway: 0 }, line(83.4, 3, 265),
+      gate(88, 235, 215), star(88, 195),
 
-      // 4. Take-off - wide open sky
-      { b: 97, t: 'fly' },
-      line(99, 4, 150, 18), line(101.5, 4, 205, -18),
-      gate(106, 250, 235), star(106, 180),
-      gate(110, 200, 225), star(110, 230),
-      gate(114, 300, 225), star(114, 130),
-      { b: 117, t: 'snowflake', h: 45, sway: 0 }, line(116.4, 3, 265),
-      gate(121, 235, 215), star(121, 195),
+      // 4. Down into the Christmas village - rhythm combinations
+      { b: 89.5, t: 'run' },
+      jump(93, 'candy-cane'), arc(93),
+      jump(95, 'spike-small'),
+      jump(98, 'log'), arc(98),
+      jump(100, 'spike-double'),
+      plat(103.6, 4, 60), jump(103.6, 'spike-triple'), line(104, 3, 115), jump(106.2, 'spike-small'),
+      jump(109, 'stump'), arc(109),
+      jump(111, 'spike-medium'),
+      jump(113, 'log'), arc(113),
+      gap(116, 1.1), arc(115.9),
+      jump(119, 'spike-small'),
 
-      // 5. Frozen canyon - tighter, with spinning snowflakes
+      // 5. Up again: the frozen canyon - tighter, with spinning snowflakes
+      { b: 122, t: 'fly' }, line(122.8, 3, 90, 25),
       gate(126, 290, 205), star(126, 140),
       gate(129.5, 200, 205), star(129.5, 230),
       { b: 132.5, t: 'snowflake', h: 205 }, line(132, 3, 90),
@@ -107,7 +109,7 @@
     extra: [
       jump(6, 'spike-small'), jump(10, 'stump'), jump(14, 'spike-small'), jump(21.5, 'spike-small'), jump(24.5, 'spike-small'), jump(29.5, 'spike-small'),
       jump(34, 'spike-small'), jump(36, 'spike-small'),
-      jump(69.5, 'spike-small'), jump(94, 'spike-double'),
+      jump(96.5, 'spike-small'),
       jump(153, 'spike-small'), jump(160.5, 'spike-small'),
     ],
   };

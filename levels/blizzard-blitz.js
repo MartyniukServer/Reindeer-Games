@@ -31,14 +31,14 @@
   const hail = (b, y, gap) => ({ b, t: 'hail', y, gap });
   return {
     id: 'blizzard-blitz', name: 'Blizzard Blitz', beats: 170, flags: true, chase: { from: 115, to: 143.3, avalanche: true },
-    slopes: [{ from: 3, to: 30.5, deg: -3.2 }, { from: 30, to: 62, deg: 5.5 }, { from: 92, to: 114, deg: -2.5 }, { from: 114.5, to: 147.5, deg: 6.5 }],
-    checkpoints: [0, 31, 63, 91, 114, 147.5],
+    slopes: [{ from: 17, to: 44.5, deg: -3.2 }, { from: 44, to: 76, deg: 5.5 }, { from: 92, to: 114, deg: -2.5 }, { from: 114.5, to: 147.5, deg: 6.5 }],
+    checkpoints: [0, 18.5, 45, 78, 91, 114, 147.5],
     hints: [
-      { from: 13.4, to: 16.6, text: 'A hat in the snow? Jump over it!' },
-      { from: 19.4, to: 22, text: 'Ice is falling! Jump over the heap' },
-      { from: 33, to: 36, text: 'Penguin behind you! JUMP!' },
-      { from: 63, to: 68, text: 'HOLD to fly up  •  LET GO to drop' },
-      { from: 69.6, to: 73, text: 'The wind blows you UP: let go!' },
+      { from: 0, to: 6, text: 'HOLD to fly up  •  LET GO to drop' },
+      { from: 7, to: 11, text: 'The wind blows you UP: let go!' },
+      { from: 27.4, to: 30.6, text: 'A hat in the snow? Jump over it!' },
+      { from: 33.4, to: 36, text: 'Ice is falling! Jump over the heap' },
+      { from: 47, to: 50, text: 'Penguin behind you! JUMP!' },
       { from: 114.4, to: 119, text: 'RUN! AVALANCHE!' },
     ],
     music: [
@@ -49,44 +49,48 @@
       { at: 116, song: 'orient', skip: 32, len: 32, style: 'big' },
       { at: 148, song: 'orient', skip: 32, len: 32, style: 'musicbox' },
     ],
-    scenes: [{ b: 0, name: 'stormfoot' }, { b: 31, name: 'downhill' }, { b: 63, name: 'whiteout' }, { b: 89.5, name: 'buried' }, { b: 113.5, name: 'avalanche' }, { b: 146.5, name: 'aftermath' }],
+    scenes: [{ b: 0, name: 'whiteout' }, { b: 16.5, name: 'stormfoot' }, { b: 45, name: 'downhill' }, { b: 76.5, name: 'whiteout' }, { b: 89.5, name: 'buried' }, { b: 113.5, name: 'avalanche' }, { b: 146.5, name: 'aftermath' }],
     events: [
-      // 1. Up the mountain - the storm is coming
-      line(3.5, 4, 50),
-      jump(7, 'wreck'), arc(7),
-      jump(9.5, 'barrier'), arc(9.5),
-      jump(13, 'woolball'), arc(13),
-      jump(16, 'digger'), arc(16),
-      jump(18.5, 'snowblocks'), arc(18.5),
-      jump(21.5, 'icefall'), arc(21.5),
-      jump(24.5, 'digger'), arc(24.5),
+      // 1. Straight into the white-out - flying through the wind
+      { b: 2, t: 'fly' },
+      line(3.5, 4, 140, 12),
+      hail(7, 255, 215), star(7, 175),
+      gust(8, 2.4, -620), line(8.3, 5, 150, 22),
+      hail(11.3, 235, 212), star(11.3, 195),
+      gust(12.4, 2.4, 620), line(12.7, 5, 250, -30),
+      hail(15.8, 300, 210), star(15.8, 130),
+
+      // 2. Down, and up the mountain - the storm is coming
+      { b: 17.5, t: 'run' },
+      line(17.5, 4, 50),
+      jump(21, 'wreck'), arc(21),
+      jump(23.5, 'barrier'), arc(23.5),
       jump(27, 'woolball'), arc(27),
-      jump(29.5, 'wreck'), arc(29.5),
+      jump(30, 'digger'), arc(30),
+      jump(32.5, 'snowblocks'), arc(32.5),
+      jump(35.5, 'icefall'), arc(35.5),
+      jump(38.5, 'digger'), arc(38.5),
+      jump(41, 'woolball'), arc(41),
+      jump(43.5, 'wreck'), arc(43.5),
 
-      // 2. Down the other side - the penguins are racing too
-      { b: 32, t: 'speed', k: DOWN },
-      quick(35, 'racer'), quickArc(35),
-      quick(38, 'barrier'), quickArc(38),
-      quick(41, 'racer'), quickArc(41),
-      gap(43.25, 6.75), quickArc(43, 10), rock(44, 1.5, 20), quickArc(45, 30), rock(46, 1.5, 45), gift(46.79, 225), rock(48, 1.5, 20), quickArc(49, 10),
-      gap(52.2, 5.1), bridge(52, 5.5), quick(54, 'racer'), quickArc(54),
-      quick(59, 'wreck'), quickArc(59),
-      { b: 62, t: 'speed', k: 1 },
+      // 3. Down the other side - the penguins are racing too
+      { b: 46, t: 'speed', k: DOWN },
+      quick(49, 'racer'), quickArc(49),
+      quick(52, 'barrier'), quickArc(52),
+      quick(55, 'racer'), quickArc(55),
+      gap(57.25, 6.75), quickArc(57, 10), rock(58, 1.5, 20), quickArc(59, 30), rock(60, 1.5, 45), gift(60.79, 225), rock(62, 1.5, 20), quickArc(63, 10),
+      gap(66.2, 5.1), bridge(66, 5.5), quick(68, 'racer'), quickArc(68),
+      quick(73, 'wreck'), quickArc(73),
+      { b: 76, t: 'speed', k: 1 },
 
-      // 3. White-out - flying through the wind
-      { b: 64, t: 'fly' },
-      line(65.5, 4, 140, 12),
-      hail(69, 255, 215), star(69, 175),
-      gust(70, 2.4, -620), line(70.3, 5, 150, 22),
-      hail(73.3, 235, 212), star(73.3, 195),
-      gust(74.4, 2.4, 620), line(74.7, 5, 250, -30),
-      hail(77.8, 300, 210), star(77.8, 130),
+      // 4. Back up into the white-out
+      { b: 77.5, t: 'fly' },
       { b: 80.6, t: 'storm-flake-big', h: 130, sway: 30, swayBeats: 4 }, gift(80.6, 320),
       gust(81.8, 2.4, -620), line(82.1, 4, 140, 24),
       hail(85, 240, 208), star(85, 190),
       hail(88.2, 280, 210), star(88.2, 150),
 
-      // 4. The village under the snow
+      // 5. The village under the snow
       { b: 90, t: 'run' },
       jump(93, 'barrier'), arc(93),
       jump(95.5, 'digger'), arc(95.5),
@@ -97,7 +101,7 @@
       jump(110.5, 'digger'), arc(110.5),
       jump(113, 'wreck'), arc(113),
 
-      // 5. RUN! - the avalanche
+      // 6. RUN! - the avalanche
       { b: 116, t: 'speed', k: DOWN },
       quick(119, 'barrier'), quickArc(119),
       quick(121.5, 'wreck'), quickArc(121.5),
@@ -107,7 +111,7 @@
       gap(143.3, 2.85), quickArc(143, 20), rock(144, 1.35, 40), quickArc(145, 30),
       { b: 148, t: 'speed', k: 1 },
 
-      // 6. The storm is over
+      // 7. The storm is over
       jump(150.5, 'digger'), arc(150.5),
       jump(153, 'racer'), arc(153),
       jump(155.5, 'barrier'), arc(155.5),
@@ -117,8 +121,8 @@
     ].flat(),
     // Only on Turbo: more to jump, filling the quiet moments
     extra: [
-      jump(5.2, 'wreck'), jump(11.2, 'barrier'), jump(91.3, 'wreck'), jump(148.8, 'wreck'),
-      quick(33, 'wreck'), quick(50.8, 'wreck'), quick(56.7, 'wreck'), quick(61, 'wreck'), quick(117.4, 'wreck'), quick(131.8, 'wreck'),
+      jump(25.2, 'barrier'), jump(91.3, 'wreck'), jump(148.8, 'wreck'),
+      quick(47, 'wreck'), quick(64.8, 'wreck'), quick(70.7, 'wreck'), quick(75, 'wreck'), quick(117.4, 'wreck'), quick(131.8, 'wreck'),
     ],
   };
 })());

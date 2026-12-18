@@ -1148,10 +1148,17 @@
   }
 
   function hint(L, s, tip) {
-    const b = s.x / C.BEAT_PX, h = L.def.hints.find(q => b >= q.from && b < q.to) || (tip && b > .4 && b < 5.4 ? { from: .4, to: 5.4, text: tip } : null); if (!h || s.dead || s.won) return;
+    if (s.dead || s.won) return;
+    const b = s.x / C.BEAT_PX, h = L.def.hints.find(q => b >= q.from && b < q.to), own = tip && b > .4 && b < 5.4 ? { from: .4, to: 5.4, text: tip } : null;
+    // Levels that take off at once need their own sign then: the reindeer's skill goes underneath it, not away
+    if (h) sign(h, b, 118);
+    if (own) sign(own, b, h ? 182 : 118);
+  }
+
+  function sign(h, b, y) {
     const a = Math.min(1, (b - h.from) * 1.5, (h.to - b) * 1.5);
     g.globalAlpha = Math.max(0, a); g.font = '800 27px "Arial Rounded MT Bold", ui-rounded, "Trebuchet MS", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const w = g.measureText(h.text).width + 56, x = W / 2, y = 118;
+    const w = g.measureText(h.text).width + 56, x = W / 2;
     g.fillStyle = '#a51c2e'; g.beginPath(); g.roundRect ? g.roundRect(x - w / 2, y - 27, w, 54, 18) : g.rect(x - w / 2, y - 27, w, 54); g.fill();
     g.setLineDash([9, 6]); g.strokeStyle = '#f5e7c8'; g.lineWidth = 3; g.stroke(); g.setLineDash([]);
     g.fillStyle = '#fff6df'; g.fillText(h.text, x, y + 1); g.globalAlpha = 1;

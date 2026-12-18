@@ -22,6 +22,7 @@ Plain scripts loaded in order, no modules, so the page also works from `file://`
 | `tests/checkpoints.js` | Proves practice checkpoints never trap the player |
 | `tests/enemies.js` | Proves every hazard and enemy really stops the player, and that the run-under ones do not |
 | `tests/skills.js` | Proves the reindeer's skills are fair on every level. One level only: `node tests/skills.js thin-ice` |
+| `tools/move_beats.js` | Moves and reorders whole stretches of a level file: `node tools/move_beats.js levels/x.js 75-83:-64 43-74:+32` (line ranges, beats to move) |
 
 ### Enemies
 Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one is. **Position is always a function of the player's x, never of time or chance**, so every attempt is identical and the solver can prove the level. In level files `b` is the beat where player and enemy meet. Everything with a face (`STOMP`) can be landed on: it is flattened, the player bounces (higher when holding) and may jump once more in the air (`s.again`). Without that second jump, landings on Turbo lead straight into the next obstacle. Moves: walk (back and forth), slide, hop, pop (crate), swing (wreath, hanging cane), swoop (bat: dives to height `h` where you meet), throw (snowballs and presents are separate enemies made from `throws`). A new enemy needs: a row in `ENEMIES`, its pictures in the level's pack, and poses in `enemy()`. Drawings are chosen in `enemy()` in `render.js`; enemy art faces left.
@@ -128,6 +129,12 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 ### Bouncy gumdrops, speed arches, foreground
 - `pad` throws the player up by itself (2 beats in the air). `speed` changes `s.speed`; music follows the player's x, so it speeds up too. `Sim.placeAt(L, x)` gives a correct player anywhere in a level (used by `?seek=` and tests).
 - Foreground must stand out from the scenery (the owner asked for this): everything the player touches is drawn with `bold()` (rim and shadow made in `outline`: warm = danger, gold = good). The reindeer have a plain off-white border that is part of the picture (the owner chose this over white stitches): `tools/build_borders.py` adds it and writes `assets/game/bordered`, which is what the game loads. `assets/game/rudolph` and `heroes` are its input; run it again (old folder moved away first), and then `tools/build_gallop.py`, after changing a reindeer. Scenery goes through `tint` and `soften`, then the `veil`. Keep new scenery duller than the things in front.
+
+### Where the flights go
+- The owner asked (2026-12-17) for no more "run half the level, fly once, run": every level has its own pattern. Levels 1-11 were rearranged from their own stretches: some take off at the very start (Tinsel Town, Blizzard Blitz), most fly twice, Elf Village three short times, Midnight Express right before the dash home. A new level picks a pattern of its own. Never end a level in the air.
+- Seams: at least 3 beats from a `run` portal to the first tap (he falls from up to the top of the screen first), at least 3 from a `fly` portal to the first gate, and no ground danger in the 1.5 beats before a portal.
+- `tools/move_beats.js` moves and reorders whole stretches of a level file (beats in helper calls, `b:` and `throws`). By hand afterwards: portals at the seams, hints, scenes, checkpoints, the Turbo `extra` list, `chase`, `slopes`. Then `node tests/solve.js <level>`.
+- A level hint shown while the skill sign is up (beats .4-5.4 of the first attempt) pushes the skill sign underneath it (`hint()` in render.js), so a level may take off at once.
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
