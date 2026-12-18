@@ -70,6 +70,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - Enemies: `cat` (walk), `owl` and `giftbird` (swoop; the winged present uses its flying drawings for the dive too, via `HOP`), `postelf` (throws presents), `dashelf` (race: comes from behind; drawings shared with postelf through `LOOK`), `lantern` (swing: run under it).
 - The backdrop is cut through the middle of the moon before it is mirrored, so there is one moon instead of two side by side.
 - Music: Up on the Housetop (Hanby, 1864).
+- Chord lists (`ch` in `SONGS`) may have extra spaces between groups. Until 2026-12-17 a double space counted as a silent bar, so the chords of Levels 10 and 11 ran one bar late.
 
 ### Aurora Ascension (level 12)
 - Three flights (16-50, 78-127, 150-184). The knitted ceiling is drawn over every flight now, not only the first (levels with one flight look the same).
@@ -86,6 +87,13 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - `arrows: true` = the fast stretches (`speed` 1.2, `quick()`) get neon arrows on the floor, not over holes. Five short flights with `machines` (`column: ['hazards/swblock', 'hazards/swcap']`) and spiky snowflake mines (`swmine`).
 - `scane` has `fireworks`: bursts (`effects/fw-1..5`) in the sky, drawing only.
 - Enemies: `monster` (slide: charges at you), `octopus` (walk, 7 frames), `rorn` (red ornament, hop), `gorn` (green ornament, swing: run under it). Dangers: `swspike-1..5`, spinning `swsaw`, `zap` (lightning flickers, 3 drawings; kept small so the tap window stays 233 ms).
+
+### The Night Before Christmas (level 14, the finale)
+- 200 beats, five parts of 40 (Joy to the World is 40 beats, played five times, the last two 2 semitones higher): village, toys, ice, one long night flight, sunrise.
+- Mostly enemies and dangers of the earlier levels with their own rules and pictures: after `PACKS`, one line adds every earlier picture whose name matches a list (`enemies/walker-`, `hazards/ornfall`, `objects/arch-`, `effects/fw-` ...). To bring back another one, add its name there.
+- New: `gifts: true` = `roof` platforms are a row of whole presents (`presents()`), `pads: 'objects/fspring-'` (c = 1..3), `finish: 'objects/fgate'`, `sleigh: true` = Santa's sleigh ahead of him over the last 18 beats, slower than he runs, so he reaches it at the finish (drawn only). `dawn` scene layer: warm light and the sun (`effects/sun-1..3`, drawn with 'screen' so its dark paper melts into the sky).
+- New enemies: `fairy` (swoop from above, flying drawings also used for the dive via `HOP`), `flamp` (lantern, swing). Dangers: `fgift-1..3`, `fdrum`, `fhorse`, `fsaw-1..3` (only on the fast stretches: at normal speed the tap window is too short), `fmine-1..3`.
+- The backdrop is cut through the moon and through the workshop's gear door before it is mirrored: one moon, one workshop.
 
 ### A skill for every reindeer
 - `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
@@ -110,7 +118,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -133,7 +141,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files

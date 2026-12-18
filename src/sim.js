@@ -120,6 +120,18 @@
     'swspike-5':  { w: 62, h: 43, boxes: [[0, 0, 52, 18], [0, 18, 28, 14]] },
     'swsaw':      { w: 85, h: 84, r: 31, spin: 3 },
     'swmine':     { w: 75, h: 75, r: 28, spin: 1.5 },
+    // The Night Before Christmas: presents, a drum and a rocking horse to jump, saws in three colours, spiked balls in the air
+    'fgift-1':    { w: 62, h: 64, boxes: [[0, 0, 50, 40], [0, 40, 30, 14]] },
+    'fgift-2':    { w: 62, h: 65, boxes: [[0, 0, 50, 40], [0, 40, 30, 14]] },
+    'fgift-3':    { w: 62, h: 64, boxes: [[0, 0, 50, 40], [0, 40, 30, 14]] },
+    'fdrum':      { w: 65, h: 66, boxes: [[0, 0, 56, 40], [0, 40, 30, 14]] },
+    'fhorse':     { w: 75, h: 69, boxes: [[0, 0, 58, 24], [6, 24, 26, 30]] },
+    'fsaw-1':     { w: 85, h: 84, r: 31, spin: 3 },
+    'fsaw-2':     { w: 85, h: 84, r: 31, spin: 3 },
+    'fsaw-3':     { w: 85, h: 84, r: 31, spin: 3 },
+    'fmine-1':    { w: 75, h: 76, r: 28, spin: 1.5 },
+    'fmine-2':    { w: 75, h: 76, r: 28, spin: 1.5 },
+    'fmine-3':    { w: 75, h: 76, r: 28, spin: 1.5 },
     'zap':        { w: 72, h: 51, boxes: [[0, 0, 58, 14], [0, 14, 42, 16], [-25, 14, 10, 24], [25, 14, 10, 24]] },
     'gear-big':     { w: 136, h: 136, r: 48, spin: 1.5, pic: 'gear' },
     'spikes':       { w: 115, h: 44, boxes: [[0, 0, 84, 16], [-30, 16, 10, 12], [0, 16, 10, 14], [30, 16, 10, 12]] },
@@ -207,6 +219,9 @@
     sprite: { move: 'swoop', w: 160, h: 75, boxes: [[-15, 12, 44, 44]], speed: 1, lead: 4, high: 0 },
     aorn: { move: 'swing', w: 60, h: 58, r: 26, range: .3, every: 3 },
     // Sweater Overload: the sweater monster charges at you, the yarn octopus crawls back and forth, the red ornament hops, the green one swings
+    // The Night Before Christmas: the fairy dives from the sky, the lantern swings (run under it). Everybody else comes from the earlier levels
+    fairy: { move: 'swoop', w: 160, h: 80, boxes: [[-10, 14, 42, 38]], speed: .5, lead: 3, high: 160 },
+    flamp: { move: 'swing', w: 50, h: 79, r: 22, range: .3, every: 3 },
     monster: { move: 'slide', w: 140, h: 100, boxes: [[0, 0, 54, 60]], speed: .6, lead: 2.6 },
     octopus: { move: 'walk', w: 150, h: 90, boxes: [[0, 0, 60, 40]], range: .5, every: 6 },
     rorn: { move: 'hop', w: 75, h: 80, boxes: [[0, 4, 46, 46]], every: 2, air: 1.2, high: 150 },

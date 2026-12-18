@@ -1,14 +1,6 @@
 # Reindeer Dash Ideas & Backlog
 
 ## 🔥 In Progress
-- [ ] **Build the last six levels** (started Dec 17: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
-  - [x] 9 **Workshop Mayhem** — done Dec 17. Conveyor belts, presses, hammers, gears, a lift, flying through the rafters; nutcracker, toy robot, jester elf throwing presents, jack-in-the-box. Music is Ding Dong Merrily on High (see below)
-  - [x] 10 **Gingerbread Gauntlet** — done Dec 17. Cookie ground, springs, cookie bridges that crumble behind you, rolling peppermints and gumballs, spinning candy, flying over the rooftops; gingerbread man, marshmallow, cupcake. Music: The Twelve Days of Christmas
-  - [x] 11 **Midnight Express** — done Dec 17. Roof to roof under the moon, smoking chimneys, swinging lanterns, falling ornaments, flying over chimney stacks, two fast stretches; cat, owl, presents with wings, postman elf who throws presents or races up from behind. Music: Up on the Housetop
-  - [x] 12 **Aurora Ascension** — done Dec 17. Three flights through the northern lights between ice-block gates with crystal tips, spinning snowflakes, wisps that rise from below, snowy owls, star sprites that fly straight at you; runs over floating islands and icy bars, a crystal gate that grows. Music: Silent Night, last verse a step higher
-  - [x] 13 **Sweater Overload** (done Dec 17) — Christmas medley. Sweater patterns that keep changing, neon speed arrows, lots of run-to-fly switches; sweater monster, angry ornaments, yarn octopus
-  - [ ] 14 **The Night Before Christmas** — Joy to the World. Finale with a bit of every level, ends catching Santa's sleigh at sunrise with fireworks
-  - Each level: cut the art, new enemies and dangers, music, lay it out on the beat, robot proves it on every speed and with every reindeer, play it to the end in a browser, publish, check the live link
 - [ ] **Try it on real phones** — iPhone, iPad, Android. Watch for: sound starting, taps feeling instant, smoothness, full screen.
 
 ## ⏭️ Up Next
@@ -33,6 +25,14 @@
 - [ ] The 12 expansion characters
 
 ## ✅ Recently Completed
+- [x] **Build the last six levels** — completed Dec 17, all six published. (started Dec 17: "split all the pieces and build out the rest of the levels"). All the art is in: `assets/source/2026-12-17-batch8` and `batch9`, each file name starts with its level. One level at a time; each one goes live as soon as it is done, so the kids get them as they come:
+  - [x] 9 **Workshop Mayhem** — done Dec 17. Conveyor belts, presses, hammers, gears, a lift, flying through the rafters; nutcracker, toy robot, jester elf throwing presents, jack-in-the-box. Music is Ding Dong Merrily on High (see below)
+  - [x] 10 **Gingerbread Gauntlet** — done Dec 17. Cookie ground, springs, cookie bridges that crumble behind you, rolling peppermints and gumballs, spinning candy, flying over the rooftops; gingerbread man, marshmallow, cupcake. Music: The Twelve Days of Christmas
+  - [x] 11 **Midnight Express** — done Dec 17. Roof to roof under the moon, smoking chimneys, swinging lanterns, falling ornaments, flying over chimney stacks, two fast stretches; cat, owl, presents with wings, postman elf who throws presents or races up from behind. Music: Up on the Housetop
+  - [x] 12 **Aurora Ascension** — done Dec 17. Three flights through the northern lights between ice-block gates with crystal tips, spinning snowflakes, wisps that rise from below, snowy owls, star sprites that fly straight at you; runs over floating islands and icy bars, a crystal gate that grows. Music: Silent Night, last verse a step higher
+  - [x] 13 **Sweater Overload** (done Dec 17) — Christmas medley. Sweater patterns that keep changing, neon speed arrows, lots of run-to-fly switches; sweater monster, angry ornaments, yarn octopus
+  - [x] 14 **The Night Before Christmas** (done Dec 17) — Joy to the World. Finale with a bit of every level, ends catching Santa's sleigh at sunrise with fireworks
+  - Each level: cut the art, new enemies and dangers, music, lay it out on the beat, robot proves it on every speed and with every reindeer, play it to the end in a browser, publish, check the live link
 - [x] **Level 8: Blizzard Blitz**, up a mountain in a snowstorm and down the other side: sloping ground, penguins racing up from behind, snowmen hiding in the snow, falling ice, wind that blows you about while flying, rope bridges and an avalanche, with We Three Kings — 2026-12-17
 - [x] **A skill for every reindeer**, shown on the character screen on a little stage: Rudolph lucky nose (one free bump), Comet super speed (10% faster, music too), Prancer high jump (hold), Dancer air twirl (second jump), Cupid star magnet — 2026-12-17
 - [x] **Level 7: Thin Ice**, across the frozen lake: breaking ice, sinking floes, splashes, penguins, seals, a yeti who shoves ice cubes and a giant rolling snowball, with God Rest Ye Merry, Gentlemen — 2026-12-17

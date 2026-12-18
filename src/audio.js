@@ -3,7 +3,7 @@
  * Melodies are public-domain carols: Jingle Bells (Pierpont, 1857), Deck the Halls (trad.), Good King Wenceslas (1582), Jolly Old Saint Nicholas (1800s),
  * Dance of the Sugar Plum Fairy (Tchaikovsky, 1892), Carol of the Bells (Leontovych, Shchedryk, 1914), God Rest Ye Merry, Gentlemen (trad., 1700s),
  * We Three Kings (Hopkins, 1857), Ding Dong Merrily on High (Branle de l'Official, Arbeau's Orchésographie, 1589),
- * The Twelve Days of Christmas (English, with Frederic Austin's tune of 1909), Up on the Housetop (Hanby, 1864), Silent Night (Gruber, 1818),
+ * The Twelve Days of Christmas (English, with Frederic Austin's tune of 1909), Up on the Housetop (Hanby, 1864), Silent Night (Gruber, 1818), Joy to the World (Mason, 1839),
  * in new arrangements. docs/LEVEL_DESIGN.md gives each level its own carol.
  *
  * Music follows the player's position in the level, so jumps stay on the beat after a retry.
@@ -63,6 +63,12 @@
   const silent = tune(`G4 A4:.3333 G4:.6667 E4:2  G4 A4:.3333 G4:.6667 E4:2  D5:1.3333 D5:.6667 B4:2  C5:1.3333 C5:.6667 G4:2
                        A4:1.3333 A4:.6667 C5 B4:.3333 A4:.6667  G4 A4:.3333 G4:.6667 E4:2  A4:1.3333 A4:.6667 C5 B4:.3333 A4:.6667  G4 A4:.3333 G4:.6667 E4:2
                        D5:1.3333 D5:.6667 F5 D5:.3333 B4:.6667  C5:2 E5:1.3333 -:.6667  C5 G4:.3333 E4:.6667 G4 F4:.3333 D4:.6667  C4:3.3333 -:.6667`);
+  // Joy to the World: Lowell Mason's tune of 1839 ("Antioch", after Handel). In 2/4 in the original: here a quarter note is one beat,
+  // so the hymn lasts 40 beats, and 'And heaven and nature sing' comes twice before the long run down.
+  const joy = tune(`D5 C#5:.75 B4:.25 A4:1.5 G4:.5  F#4 E4 D4:1.5 A4:.5  B4:1.5 B4:.5 C#5:1.5 C#5:.5  D5:3.5
+    D5:.5 D5:.5 C#5:.5 B4:.5 A4:.5 A4:.75 G4:.25 F#4:.5  D5:.5 D5:.5 C#5:.5 B4:.5 A4:.5 A4:.75 G4:.25 F#4:.5
+    F#4:.5 F#4:.5 F#4:.5 F#4:.5 F#4:.25 G4:.25 A4:1.5 G4:.25 F#4:.25  E4:.5 E4:.5 E4:.5 E4:.25 F#4:.25 G4:1.5 F#4:.25 E4:.25
+    F#4:.5 D5 B4:.5 A4:.75 G4:.25 F#4:.5 G4:.5  F#4 E4 D4:2`);
   const SONGS = {
     'jingle-verse': { t: verse, ch: 'C C C F F G G C C C C F F G G C' },
     'jingle-chorus': { t: chorus, ch: 'C C C C F C Dm G C C C C F C G C' },
@@ -74,6 +80,7 @@
     orient: { t: orient, ch: 'Em B Em B Em G Am Em G C G C Em C G G' },
     dingdong: { t: dingdong, ch: 'Bb F Eb Bb Bb F Eb Bb Bb Cm Bb F Gm F Eb Bb' },
     silent: { t: silent, ch: 'C C G C F C F C G C G C' },
+    joy: { t: joy, ch: 'D D A D D D D A D D' },
     housetop: { t: housetop, ch: 'G G C D G G C G  C Bm Am G G C G G' },
     twelve: { t: twelve, ch: 'F C Bb F  F C C Bb F  F C G C F Bb C Bb F' },
     nick: { t: nick, ch: 'C G F C F C G G C G F C F C G C' },
@@ -87,7 +94,7 @@
       const song = SONGS[p.song], skip = p.skip || 0, up = p.up || 0, end = Math.min(list[i + 1] ? list[i + 1].at : Infinity, p.at + (p.len || song.t.beats - skip));
       const low = song.t.notes.reduce((sum, n) => sum + n.m, 0) / song.t.notes.length < 70;      // a deep tune: techno plays it an octave higher, or the bass would hide it
       for (const n of song.t.notes) { const b = p.at + n.b - skip; if (b >= p.at && b < end) notes.push({ b, m: n.m + up, len: n.len, style: p.style, low }); }
-      song.ch.split(' ').forEach((c, k) => { const b = p.at + k * 4 - skip; if (b >= p.at && b < end) chords.push({ b, at: p.at, root: midi(c.replace('m', '') + '3') + up, minor: c.endsWith('m'), style: p.style }); });
+      song.ch.trim().split(/\s+/).forEach((c, k) => { const b = p.at + k * 4 - skip; if (b >= p.at && b < end) chords.push({ b, at: p.at, root: midi(c.replace('m', '') + '3') + up, minor: c.endsWith('m'), style: p.style }); });
     });
     notes.sort((a, b) => a.b - b.b);
     // Techno does not like long notes: play them again and again in the off-beat pattern long-short-long
