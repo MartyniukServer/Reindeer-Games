@@ -215,7 +215,7 @@
     ],
     'fire-ice': [
       ...from('backgrounds', 'fireice-1', 'fireice-2', 'fireice-3'), ...['fisnow', 'fiflame', 'filava', 'fisroof', 'fifroof', 'filedge'].flatMap(k => from('terrain', k + '-left', k + '-mid', k + '-right')),
-      ...seq('effects/fiportal', 3), ...seq('effects/fw', 5), ...seq('hazards/fiice', 4), ...seq('hazards/fiburn', 4), ...seq('hazards/fiheat', 5),
+      ...seq('effects/fiportal', 3), ...seq('effects/vlights', 5), ...seq('hazards/fiice', 4), ...seq('hazards/fiburn', 4), ...seq('hazards/fiheat', 5),
       ...from('hazards', 'ficrystal', 'ficube', 'fipot', 'fivolc', 'fistar', 'fisun', 'fiflake', 'fifire', 'firoll', 'fiblock', 'ficap'),
       ...from('scenery', 'ficastle', 'fiarch', 'fivolcano', 'fivolcano2', 'ficrystals', 'ficrystals2', 'filamp', 'filamp2', 'fitree-1', 'fitree-2', 'fitree-3', 'fisnowman-1',
         'fisnowman-2', 'fisnowman-3', 'fisleigh', 'figifts', 'fifence', 'fifountain', 'fibrazier', 'ficane'),
@@ -610,7 +610,7 @@
     fiheat:    { '@fireice-2': 1, ground: 'fiflame', props: ['fivolcano2', 'ficrystals2', 'fibrazier', 'fivolcano', 'ficrystals2'] },
     filava:    { '@fireice-2': 1, ground: 'filava', props: ['fivolcano', 'fibrazier', 'ficrystals2', 'fivolcano2'] },
     fiskyhot:  { '@fireice-2': 1, violet: .1, ground: 'filava', props: [] },
-    fifinale:  { '@fireice-3': 1, fireworks: 1, ground: 'fisnow', props: ['filamp', 'fitree-2', 'figifts', 'ficane', 'filamp2', 'fisnowman-2'] },
+    fifinale:  { '@fireice-3': 1, garland: 1, ground: 'fisnow', props: ['filamp', 'fitree-2', 'figifts', 'ficane', 'filamp2', 'fisnowman-2'] },
     gsquare:   { '@gremlins-2': 1, garland: 1, ground: 'gstone', props: ['gtree', 'gmhouse-2', 'ggifts', 'gmhouse-1'] },
     apeak:     { ...NORTH, curtain: 1, aqua: .15, props: ['acloud-1', 'aisle-1', 'agarland-2', 'acloud-2', 'aisle-3', 'ahang-2'] },
     // Level 3
