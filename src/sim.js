@@ -190,6 +190,12 @@
     'grpile-1':   { w: 72, h: 57, boxes: [[0, 0, 58, 46]] }, 'grpile-2': { w: 70, h: 55, boxes: [[0, 0, 56, 44]] },
     'grpile-3':   { w: 76, h: 41, boxes: [[0, 0, 62, 34]] }, 'grpile-4': { w: 80, h: 24, boxes: [[0, 0, 66, 20]] },
     'grvac':      { w: 105, h: 45, boxes: [[-6, 0, 66, 32]] },
+    // Christmas in the Big City (Elf): maple syrup, cookies, pancakes, gumdrops, newspaper boxes, mailboxes, trash cans, presents, barriers, trees in planters
+    'esyrup':     { w: 40, h: 52, boxes: [[0, 0, 32, 42]] }, 'ecookie': { w: 56, h: 34, boxes: [[0, 0, 48, 26]] }, 'epancake': { w: 56, h: 41, boxes: [[0, 0, 46, 32]] },
+    'egum':       { w: 56, h: 33, boxes: [[0, 0, 48, 28]] }, 'enews': { w: 42, h: 60, boxes: [[0, 0, 34, 50]] }, 'email': { w: 42, h: 58, boxes: [[0, 0, 34, 48]] },
+    'etrash':     { w: 38, h: 50, boxes: [[0, 0, 30, 42]] }, 'egift': { w: 50, h: 43, boxes: [[0, 0, 42, 36]] }, 'egifts': { w: 60, h: 35, boxes: [[0, 0, 52, 28]] },
+    'ebar':       { w: 70, h: 33, boxes: [[0, 0, 60, 26]] }, 'etree-1': { w: 50, h: 63, boxes: [[0, 0, 38, 50]] }, 'etree-2': { w: 46, h: 53, boxes: [[0, 0, 36, 42]] },
+    'etree-3':    { w: 41, h: 47, boxes: [[0, 0, 32, 38]] },
     'zap':        { w: 72, h: 51, boxes: [[0, 0, 58, 14], [0, 14, 42, 16], [-25, 14, 10, 24], [25, 14, 10, 24]] },
     'gear-big':     { w: 136, h: 136, r: 48, spin: 1.5, pic: 'gear' },
     'spikes':       { w: 115, h: 44, boxes: [[0, 0, 84, 16], [-30, 16, 10, 12], [0, 16, 10, 14], [30, 16, 10, 12]] },
@@ -333,6 +339,14 @@
     grfly: { move: 'swoop', w: 110, h: 75, boxes: [[-20, 14, 50, 36]], speed: 1, lead: 4, high: 0 },
     grbell: { move: 'swing', w: 58, h: 61, r: 24, range: .3, every: 3 }, grstar: { move: 'swing', w: 54, h: 60, r: 24, range: .3, every: 3 },
     grwreath: { move: 'swing', w: 58, h: 67, r: 25, range: .3, every: 3 },
+    // Christmas in the Big City: an elf throws snowballs (drawn as Rooftop Rescue's elf), taxis charge at you, giant snowballs roll, lamps, stars and ornaments swing.
+    // The racing elf, the wind-up robot, the toy bear and the winged presents are Rooftop Rescue's own
+    eelf: { move: 'throw', w: 180, h: 103, boxes: [[0, 0, 34, 52]], ammo: 'esball' },
+    esball: { move: 'ball', w: 30, h: 30, r: 13, up: 14, speed: .8 },
+    etaxi: { move: 'slide', w: 150, h: 91, boxes: [[0, 0, 96, 44]], speed: .5, lead: 3 },
+    esnow: { move: 'roll', w: 92, h: 91, r: 34, speed: .55, lead: 5 },
+    elamp: { move: 'swing', w: 58, h: 57, r: 24, range: .3, every: 3 }, estar: { move: 'swing', w: 50, h: 63, r: 22, range: .3, every: 3 },
+    eorn: { move: 'swing', w: 45, h: 71, r: 21, range: .3, every: 3 },
     monster: { move: 'slide', w: 140, h: 100, boxes: [[0, 0, 54, 60]], speed: .6, lead: 2.6 },
     octopus: { move: 'walk', w: 150, h: 90, boxes: [[0, 0, 60, 40]], range: .5, every: 6 },
     rorn: { move: 'hop', w: 75, h: 80, boxes: [[0, 4, 46, 46]], every: 2, air: 1.2, high: 150 },
