@@ -116,6 +116,14 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 - `portal: 'effects/nportal-', portals: 3` = a turning swirl. `baubles: ['hazards/npump']` = pumpkins hang over the chimney gates.
 - No sheet of bad guys exists for this movie yet, so they come from the danger and effects sheets: `nghost` (walk, floats up and down: `bounce`), `zero` (race, from behind; his nose is the fixed point of his drawings), `nchomp` (pop: a present that snaps its jaws), `jackfly` (swoop `high: 0`, flies straight at you), `nbat` (swoop from above), `npump` (swing). Swooping enemies with only 3 drawings use `FLAP3` in `HOP`. Dangers: `ntomb-1..4`, `npkn-1..3`, `ngift-1..3`, `nspin` (spins in the air, `r`), `nbones` (a heap of bones that builds itself into a fence as he comes and falls apart behind him: drawn only, the rules see the whole fence).
 - Art: `tools/build_nightmare_noel.py` (sheets 16-20 of batch11). Music: We Three Kings as a music box, God Rest Ye Merry Gentlemen, Joy to the World.
+- **Runaway Railway** (The Polar Express): the picked reindeer rides the train to the North Pole. Pattern: a long run (station, dining car, carriage roofs), fly over the mountains (61.5-80.5), tunnels and bridges, fast over the frozen lake (`slick`), fly under the northern lights (131-147.5), the North Pole station. `roofs: ['pcar']` (carriage roofs), `ledge: 'pledge'` (floating ice), `column: ['hazards/pblock', 'hazards/pcap']`, `portal: 'effects/pportal-', portals: 4` (a glowing sleigh bell), `cracks: 'terrain/pcrack-'` = the `ice` slabs crack with these drawings instead of `terrain/crack-`.
+- Enemies: `conductor` (walk, 3 steps), `hobo` (race: along the roofs from behind), `waiter` (throw, ammo `pcocoa`: a mug of hot chocolate), `ploco` (slide: the runaway engine, drawn like `strain`), `pticket` (swoop `high: 0`, a golden ticket), `pbell` (swing). Dangers: `pcase-1..4` (suitcases), `pbox` (hatbox), `pgift`, `pmug-1/2`.
+- Art: `tools/build_polar_express.py` from `assets/source/2026-12-18-batch12` (polar-1..6). Music: Jingle Bells, verse then chorus, the last chorus 2 semitones up.
+
+### Less to change for each new level (2026-12-18)
+- `'@name': 1` in a scene = backdrop `backgrounds/name` as a layer of its own, crossfading like the others, down to the bottom of the screen (`BACKS` in render.js). No more `LAYERS` entry, `fade()` line or sky condition per backdrop.
+- `WIDE` in render.js: every danger and enemy in the listed levels' `PACKS` gets the wide warm rim. Add a new level's id there instead of growing the name pattern in `polish()`.
+- `floors: true` only changes the floor at a scene that starts more than 200 px into a piece of ground. A scene that starts just after a gap keeps the floor from before the gap: start it a little before the gap ends.
 
 ### A skill for every reindeer
 - `SKILL` in `src/sim.js` has the numbers; `HEROES` in `src/render.js` has who has which skill and all the texts. `Sim.create(L, skill)` starts a run with one; without it there is no skill (what `solve.js` uses).
@@ -146,7 +154,7 @@ Defined in `ENEMIES` in `src/sim.js`; `enemyAt(enemy, playerX)` says where one i
 
 ### Artwork pipeline
 `assets/source` (original sheets) → `tools/cut_assets.py` → `assets/cut` (715 separate pieces) → `tools/build_game_art.py` → `assets/game` (small WebP files, about 21 MB in all, loaded level by level).
-Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`, `tools/build_booby_trap.py`, `tools/build_holiday_meltdown.py`, `tools/build_rooftop_rescue.py`, `tools/build_nightmare_noel.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
+Newer sheets have their own tools, from `assets/source/<date>-batchN` straight to `assets/game`: `tools/build_heroes.py` (playable reindeer), `tools/build_frosty_forest.py`, `tools/build_elf_village.py`, `tools/build_candy_canyon.py`, `tools/build_frostbite_caverns.py`, `tools/build_thin_ice.py`, `tools/build_blizzard_blitz.py`, `tools/build_workshop_mayhem.py`, `tools/build_gingerbread_gauntlet.py`, `tools/build_midnight_express.py`, `tools/build_aurora_ascension.py`, `tools/build_sweater_overload.py`, `tools/build_night_before.py`, `tools/build_booby_trap.py`, `tools/build_holiday_meltdown.py`, `tools/build_rooftop_rescue.py`, `tools/build_nightmare_noel.py`, `tools/build_polar_express.py`. They share helpers in `cut_assets.py` and `build_heroes.py`.
 Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the PC: **back them up, git does not have them.**
 
 ## Conventions
@@ -171,7 +179,7 @@ Only `assets/game` is in git. `source` (140 MB) and `cut` (129 MB) stay on the P
 - Tap windows are 200 ms or more everywhere on Easy, 130 ms on Turbo (`solve.js` also lists shorter ones next to bouncy gumdrops in Candy Cane Canyon: ignore those, no tap is needed there). Keep it that way: the players are children.
 
 ## Current state (2026-12-17)
-Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, the Christmas Movie Collection (4 of 18: Booby Trap Blitz, Holiday Meltdown, Rooftop Rescue, Nightmare Noel), three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
+Working: Snowflake Summit, Tinsel Town, Frosty Forest, Elf Village, Candy Cane Canyon, Frostbite Caverns, Thin Ice, Blizzard Blitz, Workshop Mayhem, Gingerbread Gauntlet, Midnight Express, Aurora Ascension, Sweater Overload, The Night Before Christmas, the Christmas Movie Collection (5 of 18: Booby Trap Blitz, Runaway Railway, Holiday Meltdown, Rooftop Rescue, Nightmare Noel), three speeds, jumping on enemies, five reindeer with a skill each, practice, medals, saving, touch, keyboard, music, Santa mode.
 Tested in desktop Chrome and Chrome's phone emulation. Not yet tested on a real iPhone, iPad or Android phone.
 
 ## Related files
