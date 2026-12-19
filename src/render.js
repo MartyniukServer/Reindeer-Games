@@ -196,7 +196,7 @@
     ],
     'midnight-mischief': [
       ...from('backgrounds', 'gremlins-1', 'gremlins-2'), ...['gstone', 'gbrick', 'gcarpet', 'gledge'].flatMap(k => from('terrain', k + '-left', k + '-mid', k + '-right')),
-      ...seq('effects/gportal', 3), ...seq('effects/arrows', 5), ...seq('effects/fw', 5), ...seq('hazards/ggift', 4), ...seq('hazards/gtv', 6), ...seq('hazards/gsplash', 3),
+      ...seq('effects/gportal', 3), ...seq('effects/arrows', 5), ...seq('effects/vlights', 5), ...seq('hazards/ggift', 4), ...seq('hazards/gtv', 6), ...seq('hazards/gsplash', 3),
       ...from('hazards', 'gpopcorn', 'gspill', 'gseat', 'gprojector', 'gvhs', 'gclock', 'gball', 'gmblock', 'gmcap'),
       ...from('scenery', 'gchimney', 'gmhouse-1', 'gmhouse-2', 'gmachine', 'grope', 'gseats', 'gshelf-1', 'gshelf-2', 'gtree', 'ggifts', 'gtvset', 'gvent'),
       ...from('enemies', 'gizmo-stand', 'gizmo-shock', 'gizmo-cheer', 'gpop-shut', 'gpop-peek', 'gpop-hat', 'gpop-scared'),
@@ -571,7 +571,7 @@
     groofs:    { '@gremlins-2': 1, violet: .2, ground: 'gbrick', props: ['gchimney', 'gvent', 'gmhouse-1', 'gchimney'] },
     gmsky:     { '@gremlins-2': 1, violet: .3, ground: 'gstone', props: [] },
     gcinema:   { '@gremlins-1': 1, room: .45, ground: 'gcarpet', props: ['gseats', 'gmachine', 'grope', 'gshelf-2', 'gseats', 'grope'] },
-    gsquare:   { '@gremlins-2': 1, fireworks: 1, ground: 'gstone', props: ['gtree', 'gmhouse-2', 'ggifts', 'gmhouse-1'] },
+    gsquare:   { '@gremlins-2': 1, garland: 1, ground: 'gstone', props: ['gtree', 'gmhouse-2', 'ggifts', 'gmhouse-1'] },
     apeak:     { ...NORTH, curtain: 1, aqua: .15, props: ['acloud-1', 'aisle-1', 'agarland-2', 'acloud-2', 'aisle-3', 'ahang-2'] },
     // Level 3
     woods:      { ...FROST, woods: 1, aurora: .35, props: ['bush-1', 'fence-2', 'bush-2', 'bush-3', 'fence-1'] },
